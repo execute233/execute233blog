@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="storage-layout" name="128 MiB 闪存上的分区与 UBI 卷">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="720" pageHeight="1000" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;strokeColor=none;rounded=0;container=1;pointerEvents=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="720" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="col-addr" value="起始地址" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#666666;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="10" width="100" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="col-part" value="分区（设备树中的 label）" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#666666;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="173" y="10" width="460" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="bl2-addr" value="0x0000000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="56" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bl2" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;bl2&lt;/b&gt; · 1 MiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;上电后最先执行的一段程序&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="50" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="env-addr" value="0x0100000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="144" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="env" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;u-boot-env&lt;/b&gt; · 512 KiB&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;U-Boot 使用的环境变量&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="138" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="factory-cap-addr" value="0x0180000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="232" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="factory-cap" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;Factory&lt;/b&gt; · 2 MiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;无线校准数据等出厂信息&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="226" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="fip-addr" value="0x0380000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="320" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fip" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;fip&lt;/b&gt; · 2 MiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;U-Boot 本体&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="314" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="ubi-addr" value="0x0580000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="406" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ubi" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=top;shadow=0;spacingTop=10;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="402" width="470" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="ubi-label" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;ubi&lt;/b&gt; 分区 · 108 MiB · 可写&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;内核与根文件系统的容器&lt;/div&gt;&lt;/div&gt;" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=21;fontColor=#222222;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="181" y="407" width="440" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="fit" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;b&gt;fit&lt;/b&gt; 卷：FIT 镜像（内核 + 根文件系统）&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=20;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="183" y="474" width="430" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="rootfs-data" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;b&gt;rootfs_data&lt;/b&gt; 卷：可写层&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=20;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="183" y="540" width="430" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="config-addr" value="0x7180000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="626" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="config" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;config&lt;/b&gt; · 1 MiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;出厂固件留下的配置&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="620" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="factory-low-addr" value="0x7280000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="714" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="factory-low" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;factory&lt;/b&gt; · 512 KiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;出厂固件留下的数据&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="708" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="log-addr" value="0x7300000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="802" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="log" value="&lt;div style=&quot;line-height:1.35&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;log&lt;/b&gt; · 7 MiB · 只读&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;出厂固件留下的日志&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=left;verticalAlign=middle;shadow=0;spacingLeft=16;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="796" width="470" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="end-addr" value="0x7a00000" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Consolas;fontSize=18;fontColor=#444444;align=right;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="53" y="890" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="end-label" value="设备树分区到此结束（122 MiB），其余空间不在分区表里" style="text;html=1;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=19;fontColor=#666666;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="890" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="" style="group;html=1;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="163" y="942" width="500" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green" value="" style="rounded=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="8" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green-text" value="引导与出厂分区" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="0" width="140" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue" value="" style="rounded=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="180" y="8" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue-text" value="内核与只读根" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="212" y="0" width="140" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow" value="" style="rounded=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="360" y="8" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow-text" value="可写层" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="392" y="0" width="100" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

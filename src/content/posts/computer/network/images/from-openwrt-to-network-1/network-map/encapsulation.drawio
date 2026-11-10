@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="encapsulation" name="封装：每向下一层，就增加一层信息">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="980" pageHeight="615" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;strokeColor=none;rounded=0;container=1;pointerEvents=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="980" height="615" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-application" value="应用层" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fontSize=22;" vertex="1" parent="canvas">
+          <mxGeometry x="25" y="35.0" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="application" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;group;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="150" y="35.0" width="790" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="application-data" value="应用数据" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="application">
+          <mxGeometry x="420" y="0" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-udp" value="传输层" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fontSize=22;" vertex="1" parent="canvas">
+          <mxGeometry x="25" y="195.0" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="udp" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;group;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="150" y="195.0" width="790" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="udp-data" value="应用数据" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="udp">
+          <mxGeometry x="420" y="0" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="udp-udp" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;UDP 首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18px&quot;&gt;8 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="udp">
+          <mxGeometry x="280" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-ip" value="网络层" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fontSize=22;" vertex="1" parent="canvas">
+          <mxGeometry x="25" y="355.0" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ip" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;group;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="150" y="355.0" width="790" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-data" value="应用数据" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ip">
+          <mxGeometry x="420" y="0" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-udp" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;UDP 首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18px&quot;&gt;8 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ip">
+          <mxGeometry x="280" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-ip" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;IPv4 首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;20 至 60 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ip">
+          <mxGeometry x="140" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-ethernet" value="链路层" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fontSize=22;" vertex="1" parent="canvas">
+          <mxGeometry x="25" y="515.0" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ethernet" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;group;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="150" y="515.0" width="790" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ethernet-data" value="应用数据" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ethernet">
+          <mxGeometry x="420" y="0" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ethernet-udp" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;UDP 首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18px&quot;&gt;8 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ethernet">
+          <mxGeometry x="280" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ethernet-ip" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:21px&quot;&gt;&lt;b&gt;IPv4 首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;20 至 60 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ethernet">
+          <mxGeometry x="140" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="eth-header" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:20px&quot;&gt;&lt;b&gt;以太网首部&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18px&quot;&gt;14 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ethernet">
+          <mxGeometry x="0" y="0" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="eth-padding" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:18px&quot;&gt;&lt;b&gt;填充&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:16px&quot;&gt;如需&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;dashed=1;" vertex="1" parent="ethernet">
+          <mxGeometry x="640" y="0" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="eth-fcs" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:20px&quot;&gt;&lt;b&gt;FCS&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;4 字节&lt;/div&gt;&lt;/div&gt;" style="rounded=0;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="ethernet">
+          <mxGeometry x="710" y="0" width="80" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="udp-unit" value="UDP 数据报" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;text;fillColor=none;strokeColor=none;spacing=0;fontSize=19;fontStyle=0;align=left;fontColor=#333333;" vertex="1" parent="canvas">
+          <mxGeometry x="805" y="215.0" width="145" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-unit" value="IPv4 包" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;text;fillColor=none;strokeColor=none;spacing=0;fontSize=19;fontStyle=0;align=left;fontColor=#333333;" vertex="1" parent="canvas">
+          <mxGeometry x="805" y="375.0" width="145" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="application-udp" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontColor=#333333;fontFamily=Microsoft YaHei;fontSize=19;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="application-data" target="udp-data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="step-application" value="添加 UDP 首部" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;text;fillColor=none;strokeColor=none;spacing=0;fontSize=18;fontStyle=0;align=left;fontColor=#333333;" vertex="1" parent="canvas">
+          <mxGeometry x="715" y="158" width="240" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="udp-ip" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontColor=#333333;fontFamily=Microsoft YaHei;fontSize=19;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="udp-data" target="ip-data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="step-udp" value="添加 IPv4 首部" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;text;fillColor=none;strokeColor=none;spacing=0;fontSize=18;fontStyle=0;align=left;fontColor=#333333;" vertex="1" parent="canvas">
+          <mxGeometry x="715" y="295.0" width="240" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-ethernet" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontColor=#333333;fontFamily=Microsoft YaHei;fontSize=19;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="ip-data" target="ethernet-data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="step-ip" value="添加当前链路的信息" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;text;fillColor=none;strokeColor=none;spacing=0;fontSize=18;fontStyle=0;align=left;fontColor=#333333;" vertex="1" parent="canvas">
+          <mxGeometry x="715" y="455.0" width="240" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="" style="group;html=1;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="805" y="15" width="150" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green" value="" style="rounded=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="9" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green-text" value="应用数据" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="0" width="118" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue" value="" style="rounded=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="43" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue-text" value="UDP 首部" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="34" width="118" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow" value="" style="rounded=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="77" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow-text" value="IPv4 首部" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="68" width="118" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-purple" value="" style="rounded=0;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="111" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-purple-text" value="以太网字段" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="102" width="118" height="34" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

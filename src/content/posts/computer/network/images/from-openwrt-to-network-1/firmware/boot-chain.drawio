@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="boot-chain" name="从按下电源到 LuCI 出现">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="720" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;strokeColor=none;rounded=0;container=1;pointerEvents=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1000" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="power" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;上电 / 复位&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;CPU 从片内 BootROM 取指&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="40" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="bootrom" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;BootROM&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;芯片内固化，不可修改&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;从 NAND 读取下一阶段&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="360" y="40" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="bl2" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;BL2（TF-A）&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;初始化 DRAM 等最小环境&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;加载下一阶段固件&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="690" y="40" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uboot" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;U-Boot&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;读取环境变量与启动参数&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;从存储加载内核与 DTB&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="690" y="205" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="fit" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;FIT 镜像&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;kernel + DTB 打包为 itb&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;由 U-Boot 校验并解出&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="360" y="205" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kernel" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;Linux 内核启动&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;probe 驱动、挂载根文件系统&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;执行 /sbin/init&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="205" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="procd" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;procd 启动服务&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;network（netifd）、dnsmasq、uhttpd 等&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;按 /etc/config 生成运行状态&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="375" width="280" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="luci" value="&lt;div style=&quot;line-height:1.4&quot;&gt;&lt;div style=&quot;font-size:22px&quot;&gt;&lt;b&gt;LuCI 可用&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;浏览器访问 192.168.10.1&lt;/div&gt;&lt;div style=&quot;font-size:19px&quot;&gt;界面背后仍是这些服务&lt;/div&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#222222;fontFamily=Microsoft YaHei;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="690" y="375" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="power-bootrom" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="canvas" source="power" target="bootrom">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bootrom-bl2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="canvas" source="bootrom" target="bl2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bl2-uboot" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;" edge="1" parent="canvas" source="bl2" target="uboot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="85" />
+              <mxPoint x="1000" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uboot-fit" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="canvas" source="uboot" target="fit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fit-kernel" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="canvas" source="fit" target="kernel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kernel-procd" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;" edge="1" parent="canvas" source="kernel" target="procd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="procd-luci" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;endArrow=block;endSize=8;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="canvas" source="procd" target="luci">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="530" />
+              <mxPoint x="830" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" value="" style="group;html=1;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="246" y="620" width="508" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green" value="" style="rounded=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="9" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-green-text" value="固件自带" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="32" y="0" width="80" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue" value="" style="rounded=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="144" y="9" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-blue-text" value="内核与根文件系统" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="176" y="0" width="152" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow" value="" style="rounded=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="legend">
+          <mxGeometry x="360" y="9" width="22" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-yellow-text" value="运行中的服务" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#333333;align=left;verticalAlign=middle;spacing=0;" vertex="1" parent="legend">
+          <mxGeometry x="392" y="0" width="116" height="34" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
