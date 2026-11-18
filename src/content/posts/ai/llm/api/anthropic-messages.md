@@ -20,7 +20,7 @@ tabGroup:
 
 `POST https://api.anthropic.com/v1/messages`
 
-调用这个接口，提交对话消息，得到一条包含内容块数组的助手消息。系统指令放在顶层 `system`，常规对话放在 `messages`。
+提交对话消息列表 `messages`，让 Claude 生成一条由内容块数组（`content[]`）组成的助手回复。注意在 Anthropic 的接口设计里，系统提示词不塞在 `messages` 数组里，而是单独放在顶层的 `system` 字段。
 
 ```http
 POST /v1/messages HTTP/1.1
@@ -41,54 +41,54 @@ Content-Type: application/json
 
 | 名称                          | 必填     | 说明                                                  |
 |-----------------------------|--------|-----------------------------------------------------|
-| `x-api-key`                 | 是      | Anthropic API 密钥                                    |
-| `anthropic-version`         | 建议显式指定 | API 版本，示例使用 `2023-06-01`                            |
+| `x-api-key`                 | 是      | Anthropic API 密钥（注意不是 `Authorization: Bearer`）      |
+| `anthropic-version`         | 建议显式指定 | 接口协议版本，通常填 `2023-06-01`                             |
 | `Content-Type`              | 是      | `application/json`                                  |
-| `anthropic-beta`            | 否      | 特定 Beta 能力的标识                                       |
-| `anthropic-workspace-id`    | 否      | 需要从多个 Workspace 中选择时使用；SDK 的 `workspace_id` 参数映射到此头 |
-| `anthropic-user-profile-id` | 否      | 请求归属的用户档案，需要相应 Beta 权限；SDK 参数名为 `user_profile_id`   |
+| `anthropic-beta`            | 否      | 开启特定 Beta 新特性时传对应的特性标识（多个用逗号分隔）                     |
+| `anthropic-workspace-id`    | 否      | 当密钥关联多个 Workspace 时指定归属空间（对应 SDK 的 `workspace_id`）  |
+| `anthropic-user-profile-id` | 否      | 指定请求归属的用户档案，需对应 Beta 权限（对应 SDK 的 `user_profile_id`） |
 
-响应头里的 `request-id` 用于定位请求；限流信息见 `retry-after` 和 `anthropic-ratelimit-*`。
+排查问题时，响应头里的 `request-id` 可用于定位具体请求；限流与冷却时间见 `retry-after` 和 `anthropic-ratelimit-*`。
 
 ## 请求参数
 
 ### 必填字段
 
-| 字段           | 类型       | 说明                                              |
-|--------------|----------|-------------------------------------------------|
-| `model`      | string   | 模型 ID                                           |
-| `max_tokens` | integer  | 最大生成 token 数。模型可以提前结束；在支持缓存预热的配置里，也可以用 `0` 请求预热 |
-| `messages`   | object[] | 对话消息，包含 `role` 与 `content`                      |
+| 字段           | 类型       | 说明                                                 |
+|--------------|----------|----------------------------------------------------|
+| `model`      | string   | 要调用的模型 ID                                          |
+| `max_tokens` | integer  | 最大输出 token 数（必填，模型说完会自然停笔；在支持缓存预热的配置下也可传 `0` 仅做预热） |
+| `messages`   | object[] | 对话消息列表，每条包含 `role` 与 `content`                     |
 
 ### 指令、生成与工具
 
-| 字段               | 类型                | 说明                                                |
-|------------------|-------------------|---------------------------------------------------|
-| `system`         | string / object[] | 系统提示词，数组形式为文本块                                    |
-| `stop_sequences` | string[]          | 自定义停止序列；命中时在响应中返回 `stop_reason` 与 `stop_sequence` |
-| `stream`         | boolean           | 是否通过 SSE 增量返回                                     |
-| `thinking`       | object            | 推理配置，支持的类型与默认行为由模型决定                              |
-| `output_config`  | object            | 输出格式与 effort 配置                                   |
-| `tools`          | object[]          | 客户端工具和服务端工具定义                                     |
-| `tool_choice`    | object            | 自动选择、强制调用、指定工具或禁用工具                               |
+| 字段               | 类型                | 说明                                                                               |
+|------------------|-------------------|----------------------------------------------------------------------------------|
+| `system`         | string / object[] | 顶层系统提示词；既可以直接传字符串，也可以传文本块数组（比如要给系统提示加缓存断点时）                                      |
+| `stop_sequences` | string[]          | 自定义停止词列表；命中时响应的 `stop_reason` 为 `"stop_sequence"`，并在 `stop_sequence` 字段告诉你撞到了哪个词 |
+| `stream`         | boolean           | 是否开启 SSE 流式返回                                                                    |
+| `thinking`       | object            | 扩展思考（Extended Thinking）配置，支持的模式与默认行为依模型而定                                        |
+| `output_config`  | object            | 控制输出格式（如 JSON Schema）和思考力度 `effort`                                              |
+| `tools`          | object[]          | 供模型调用的客户端工具和服务端内置工具定义                                                            |
+| `tool_choice`    | object            | 控制工具调用策略：自动决策、强制必调、指定某一个工具，或彻底禁用工具                                               |
 
 ### 缓存与执行配置
 
-| 字段              | 类型            | 说明                                     |
-|-----------------|---------------|----------------------------------------|
-| `cache_control` | object / null | 顶层自动缓存控制，将标记应用到最后一个可缓存块                |
-| `metadata`      | object        | 请求元数据，例如 `user_id`                     |
-| `container`     | object / null | 容器引用与复用配置，适用于支持容器工具的请求                 |
-| `diagnostics`   | object / null | 通过 `previous_message_id` 请求缓存差异诊断      |
-| `inference_geo` | string / null | 推理处理区域；省略时使用 Workspace 默认配置            |
-| `service_tier`  | string        | `auto` 或 `standard_only`，控制是否使用可用的优先容量 |
-| `speed`         | string / null | `standard` 或 `fast`；部分模型需要相应 Beta 头    |
+| 字段              | 类型            | 说明                                            |
+|-----------------|---------------|-----------------------------------------------|
+| `cache_control` | object / null | 顶层自动缓存开关，会自动把缓存断点打在请求里最后一个可缓存的内容块上            |
+| `metadata`      | object        | 请求元数据（比如传脱敏后的 `user_id` 供风控排查）                |
+| `container`     | object / null | 容器引用与复用配置（搭配代码执行等容器类工具时使用）                    |
+| `diagnostics`   | object / null | 传入 `previous_message_id`，让服务端诊断两次请求的缓存为什么没对上  |
+| `inference_geo` | string / null | 指定推理计算所在的地理区域（不填则走 Workspace 默认设置）            |
+| `service_tier`  | string        | 服务容量档位：`auto` 或 `standard_only`（控制是否使用优先容量池）  |
+| `speed`         | string / null | 速度模式：`standard` 或 `fast`（部分模型需配合对应的 Beta 请求头） |
 
 ## 消息与内容块
 
 ### `messages[]`
 
-常规对话使用 `user`、`assistant` 两种角色。`content` 可以是字符串，也可以是内容块数组；字符串等价于只有一个 `text` 块。
+`messages` 数组里只用 `user` 和 `assistant` 两种角色。每条消息的 `content` 可以直接写字符串，也可以写成内容块（content block）数组——传字符串其实就等价于只放了一个 `{"type": "text", "text": "..."}` 块：
 
 ```json
 [
@@ -108,28 +108,30 @@ Content-Type: application/json
 ]
 ```
 
-连续的同角色消息可能合并为同一轮；助手消息预填能不能用，取决于模型。
+如果数组里连续放了两条相同 `role` 的消息，服务端会自动把它们合并成同一轮对话；至于能不能在末尾放一条未写完的 `assistant` 消息做「预填引导（prefill）」，取决于具体模型是否支持。
 
 ### 输入块目录
 
-| `type`                                                                     | 主要字段                                                   | 说明                         |
-|----------------------------------------------------------------------------|--------------------------------------------------------|----------------------------|
-| `text`                                                                     | `text`、`cache_control`、可选 `citations`                  | 普通文本                       |
-| `image`                                                                    | `source`、`cache_control`                               | 图片来源为 URL、base64 或受支持的文件引用 |
-| `document`                                                                 | `source`、`title`、`context`、`citations`、`cache_control` | PDF、文本或其他受支持的文档来源          |
-| `search_result`                                                            | `source`、`title`、`content`、引用设置                        | 调用方提供的检索结果，供引用与生成使用        |
-| `thinking`                                                                 | `thinking`、`signature`                                 | 历史推理块，继续对话时应原样回传           |
-| `redacted_thinking`                                                        | `data`                                                 | 已隐去的推理内容，回传时保留原值           |
-| `tool_use`                                                                 | `id`、`name`、对象形式的 `input`                              | 助手要求客户端执行工具                |
-| `tool_result`                                                              | `tool_use_id`、`content`、可选 `is_error`                  | 用户侧回传工具执行结果                |
-| `server_tool_use`                                                          | 工具名称、标识和输入                                             | 服务端工具调用                    |
-| `web_search_tool_result`、`web_fetch_tool_result`                           | 工具关联 ID、结果或错误                                          | 服务端搜索与抓取结果                 |
-| `code_execution_tool_result`                                               | 代码执行结果或错误                                              | 由对应服务端工具产生                 |
-| `bash_code_execution_tool_result`、`text_editor_code_execution_tool_result` | 终端或编辑器结果                                               | 按各自结果类型处理                  |
-| `tool_search_tool_result`                                                  | 工具搜索结果                                                 | 返回按需加载的工具引用等内容             |
-| `container_upload`                                                         | 上传到容器的文件引用                                             | 用于对应容器流程                   |
+| `content[].type`                                                           | 主要字段                                                   | 用途与说明                            |
+|----------------------------------------------------------------------------|--------------------------------------------------------|----------------------------------|
+| `text`                                                                     | `text`、可选 `cache_control`、可选 `citations`               | 普通文本内容块                          |
+| `image`                                                                    | `source`、可选 `cache_control`                            | 图片输入（支持远程 URL、base64 或已上传文件引用）   |
+| `document`                                                                 | `source`、`title`、`context`、`citations`、`cache_control` | PDF、纯文本等文档输入，可开启精准原文引用           |
+| `search_result`                                                            | `source`、`title`、`content`、引用设置                        | 调用方自己检索出来的资料块，塞给模型做回答和引用         |
+| `thinking`                                                                 | `thinking`、`signature`                                 | 上一轮模型输出的扩展思考块（多轮/工具续接时需连同签名原样传回） |
+| `redacted_thinking`                                                        | `data`                                                 | 被安全脱敏的加密思考块（多轮续接时同样原样传回）         |
+| `tool_use`                                                                 | `id`、`name`、JSON 对象形式的 `input`                         | 助手历史消息里发起的客户端工具调用                |
+| `tool_result`                                                              | `tool_use_id`、`content`、可选 `is_error`                  | 在 `user` 消息里回传客户端工具的执行结果         |
+| `server_tool_use`                                                          | 工具名称、调用 ID 和输入参数                                       | 服务端内置工具的调用记录                     |
+| `web_search_tool_result`、`web_fetch_tool_result`                           | 关联调用 ID、搜索/网页抓取结果或错误                                   | 服务端联网搜索与网页抓取的返回块                 |
+| `code_execution_tool_result`                                               | 代码执行输出或错误                                              | 服务端代码执行工具产生的结果块                  |
+| `bash_code_execution_tool_result`、`text_editor_code_execution_tool_result` | 终端或文件编辑器执行结果                                           | 对应内置工具产生的结果块                     |
+| `tool_search_tool_result`                                                  | 工具检索结果                                                 | 返回按需匹配到的工具引用                     |
+| `container_upload`                                                         | 上传至容器的文件引用                                             | 供容器内工具读取使用                       |
 
 ### 图片
+
+传图片时，推荐把图片块放在同一条 `user` 消息的文本提问前面：
 
 ```json
 {
@@ -150,10 +152,11 @@ Content-Type: application/json
 }
 ```
 
-base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 base64 编码，不带 data URL 前缀。图片尺寸、数量和 MIME
-类型受当前模型约束。
+如果用 base64 传图，`source` 要包含 `type: "base64"`、`media_type`（如 `"image/jpeg"`）和 `data`。注意这里的 `data` **只放纯 base64 字符串，不要带 `data:image/jpeg;base64,` 前缀**。图片的最大分辨率、张数和支持的格式以所选模型为准。
 
 ### 文档与引用
+
+传文档并开启原文引用的示例：
 
 ```json
 {
@@ -170,13 +173,11 @@ base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 bas
 }
 ```
 
-文档来源还包括 URL PDF、base64 PDF、内容块和文件引用。引用位置可以是字符区间、页码、内容块区间或搜索结果位置，由
-`citations[].type` 区分。
+文档的 `source` 除了纯文本，还可以传 PDF URL、base64 PDF、自定义内容块数组或已上传的文件 ID。开启 `citations.enabled: true` 后，模型回复的文本块里会附带 `citations[]`，通过不同的 `type` 标明这句话引用了原文的哪段字符区间、哪一页 PDF 或哪条检索结果。
 
 ### 多轮消息
 
-多轮消息要把模型看到的历史一起发过来。响应体里的 `id` 只是这条返回消息的标识，不能拿它自动恢复对话；继续工具轮次或服务端暂停的轮次时，把对应的助手内容按原始结构加回
-`messages`。
+Messages 接口同样是无状态的，多轮对话要把之前的对话历史完整放进 `messages` 里。返回里的 `id` 只是单条消息的编号，不能拿来自动恢复上下文；在工具调用轮次或长任务暂停（`pause_turn`）后续接时，记得把上一轮助手返回的完整 `content` 数组（包括里面的 `thinking` 和 `tool_use` 块）原封不动拼进历史里。
 
 ```json
 {
@@ -235,52 +236,51 @@ base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 bas
 
 ### Message 字段
 
-| 字段              | 类型            | 说明                        |
-|-----------------|---------------|---------------------------|
-| `id`            | string        | 消息标识                      |
-| `type`          | string        | 固定为 `message`             |
-| `role`          | string        | 固定为 `assistant`           |
-| `model`         | string        | 使用的模型                     |
-| `content`       | object[]      | 按类型区分的内容块，可以混合文本、工具调用和推理等 |
-| `stop_reason`   | string / null | 结束原因；流式开始阶段可能为空           |
-| `stop_sequence` | string / null | 实际命中的自定义停止序列              |
-| `stop_details`  | object / null | 结束原因的额外结构化细节，例如拒绝信息       |
-| `usage`         | object        | token、缓存、服务等级和工具用量        |
-| `container`     | object / null | 本次使用的容器信息                 |
-| `diagnostics`   | object / null | 请求开启诊断时的差异信息，未发现差异也可能为空   |
+| 字段              | 类型            | 说明                                                            |
+|-----------------|---------------|---------------------------------------------------------------|
+| `id`            | string        | 本条消息的唯一 ID                                                    |
+| `type`          | string        | 固定为 `message`                                                 |
+| `role`          | string        | 固定为 `assistant`                                               |
+| `model`         | string        | 实际生成回复的模型版本                                                   |
+| `content`       | object[]      | 内容块数组，按 `type` 区分（一条回复里可能依次包含 `thinking`、`tool_use` 和 `text`） |
+| `stop_reason`   | string / null | 为什么停止生成（流式刚开篇的 `message_start` 事件里为 `null`）                   |
+| `stop_sequence` | string / null | 当 `stop_reason` 为 `"stop_sequence"` 时，记录具体撞到了哪个停止词            |
+| `stop_details`  | object / null | 停止原因的补充结构化信息（如特定拒答细节）                                         |
+| `usage`         | object        | 本次请求的输入、输出、缓存及服务端工具用量统计                                       |
+| `container`     | object / null | 本次代码执行等使用的容器信息（含容器 ID 与过期时间）                                  |
+| `diagnostics`   | object / null | 开启缓存诊断时返回的差异对比结果                                              |
 
 ### `stop_reason`
 
-| 值                               | 含义                      |
-|---------------------------------|-------------------------|
-| `end_turn`                      | 模型自然结束当前轮次              |
-| `max_tokens`                    | 达到请求或模型的输出上限；内容可能未完成    |
-| `stop_sequence`                 | 命中自定义停止序列               |
-| `tool_use`                      | 需要处理工具调用                |
-| `pause_turn`                    | 长任务暂停；按服务端工具的继续方式发送后续请求 |
-| `refusal`                       | 模型拒绝请求                  |
-| `model_context_window_exceeded` | 达到模型上下文限制               |
+| 值                               | 代表什么情况                                     |
+|---------------------------------|--------------------------------------------|
+| `end_turn`                      | 模型自然说完了本轮回复                                |
+| `max_tokens`                    | 撞到了请求的 `max_tokens` 上限被截断（回复可能没写完）         |
+| `stop_sequence`                 | 遇到了你设置的 `stop_sequences` 停止词               |
+| `tool_use`                      | 模型发起工具调用，停下来等你执行并回传 `tool_result`          |
+| `pause_turn`                    | 服务端长耗时工具轮次暂停，把当前助手消息放回 `messages` 再发一次即可继续 |
+| `refusal`                       | 模型因安全策略拒绝回答                                |
+| `model_context_window_exceeded` | 撞到了模型自身的上下文窗口天花板                           |
 
 ### 输出块
 
-文本位于 `content` 数组的 `text` 块中。其他块包括 `thinking`、`redacted_thinking`、`tool_use`、`server_tool_use`
-、搜索、抓取、代码执行和工具搜索结果等，按 `type` 解析。
+模型的普通文字回复在 `content` 数组里 `type: "text"` 的块中。如果开了扩展思考或调了工具，同一个 `content` 数组里还会出现 `thinking`、`redacted_thinking`、`tool_use`、`server_tool_use` 以及各种服务端工具的结果块，解析时一律按每个块的 `type` 分发处理。
 
 ### `usage`
 
-| 字段                            | 说明                                     |
-|-------------------------------|----------------------------------------|
-| `input_tokens`                | 当前用量定义中的普通输入 token                     |
-| `output_tokens`               | 输出 token 总量，包含相关推理用量，是计费用量的总口径         |
-| `cache_creation_input_tokens` | 用于创建缓存的输入 token                        |
-| `cache_read_input_tokens`     | 从缓存读取的输入 token                         |
-| `cache_creation`              | 按缓存 TTL 区分的写入明细                        |
-| `output_tokens_details`       | 输出分类明细，不应再次与 `output_tokens` 相加        |
-| `server_tool_use`             | 服务端工具请求次数等                             |
-| `service_tier`                | 实际服务等级，如 `standard`、`priority`、`batch` |
-| `inference_geo`、`speed`       | 实际处理区域与速度模式                            |
+| 字段                            | 说明                                             |
+|-------------------------------|------------------------------------------------|
+| `input_tokens`                | **未命中缓存**的那部分新增输入 token 数                      |
+| `output_tokens`               | 输出 token 总数（已包含思考块消耗的 token，即输出侧的总计费口径）        |
+| `cache_creation_input_tokens` | 本次新写入提示词缓存的输入 token 数                          |
+| `cache_read_input_tokens`     | 本次从提示词缓存直接命中的输入 token 数                        |
+| `cache_creation`              | 按不同缓存 TTL（如 `5m`、`1h`）拆分的缓存写入明细                |
+| `output_tokens_details`       | 输出 token 的分类明细（已经包含在 `output_tokens` 里了，别重复相加） |
+| `server_tool_use`             | 服务端内置工具（如联网搜索）的调用次数统计                          |
+| `service_tier`                | 实际走的服务档位（如 `standard`、`priority`、`batch`）      |
+| `inference_geo`、`speed`       | 实际推理区域与速度模式                                    |
 
-总输入用量要把普通输入、缓存写入和缓存读取都算进去。
+算一次请求总共喂了多少输入 token 时，记得把三块加起来：**总输入 token = `input_tokens` + `cache_creation_input_tokens` + `cache_read_input_tokens`**。
 
 ## 工具定义
 
@@ -320,27 +320,32 @@ base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 bas
 }
 ```
 
-| 工具字段                    | 必填 | 说明                             |
-|-------------------------|----|--------------------------------|
-| `name`                  | 是  | 工具名，与返回的 `tool_use.name` 对应    |
-| `input_schema`          | 是  | 输入的 JSON Schema，根类型为对象         |
-| `description`           | 否  | 描述工具用途、输入约束及使用条件               |
-| `strict`                | 否  | 严格验证工具名称与输入，要求模型支持             |
-| `type`                  | 否  | 自定义工具可使用 `custom`              |
-| `cache_control`         | 否  | 工具定义的缓存断点                      |
-| `defer_loading`         | 否  | 延迟加载，配合工具搜索                    |
-| `allowed_callers`       | 否  | 允许直接调用或指定代码执行环境调用              |
-| `input_examples`        | 否  | 示例输入对象数组                       |
-| `eager_input_streaming` | 否  | 是否尽早流式发送输入参数，默认行为由相关 Beta 配置决定 |
+| 工具定义字段                  | 必填 | 说明                                                     |
+|-------------------------|----|--------------------------------------------------------|
+| `name`                  | 是  | 工具名称，对应返回块里的 `tool_use.name`                           |
+| `input_schema`          | 是  | 入参的 JSON Schema（注意字段名叫 `input_schema`，不叫 `parameters`） |
+| `description`           | 否  | 建议尽量写清楚工具的用途、参数含义和适用边界                                 |
+| `strict`                | 否  | 开启严格 Schema 校验，确保模型生成的参数百分百符合定义（需模型支持）                 |
+| `type`                  | 否  | 普通自定义工具可省略，或显式填 `"custom"`                             |
+| `cache_control`         | 否  | 在工具定义列表末尾打上缓存断点                                        |
+| `defer_loading`         | 否  | 设为 `true` 时先不塞进初始上下文，配合工具搜索按需加载                        |
+| `allowed_callers`       | 否  | 限制允许谁调这个工具（模型直接调，或允许在代码执行环境里调）                         |
+| `input_examples`        | 否  | 给模型看的入参示例数组                                            |
+| `eager_input_streaming` | 否  | 流式模式下是否尽早推送工具入参片段                                      |
 
 ### `tool_choice`
 
-`{"type":"auto"}` 让模型选择；`{"type":"any"}` 要求调用工具；`{"type":"tool","name":"get_weather"}` 指定工具；
-`{"type":"none"}` 禁用工具。支持相应配置时，可通过 `disable_parallel_tool_use` 禁止并行工具使用。
+注意 Anthropic 的 `tool_choice` 传的是**对象**而不是字符串：
+- `{"type": "auto"}`：由模型自己决定调不调工具；
+- `{"type": "any"}`：强制模型必须调用至少一个工具（类似 OpenAI 的 `required`）；
+- `{"type": "tool", "name": "get_weather"}`：强制调用指定的工具；
+- `{"type": "none"}`：禁止调用任何工具。
+在上述对象里还可以顺带加上 `"disable_parallel_tool_use": true`，强制模型一次只调一个工具。
 
 ### `tool_use` 与 `tool_result`
 
-模型的工具输入已经是 JSON 对象。客户端校验、执行后，把原助手块和工具结果一起加入历史，结果放在后续的 `user` 消息中。
+跟 OpenAI 返字符串不同，Claude 返回的 `tool_use.input` **已经是解析好的 JSON 对象**。
+客户端执行完工具后，注意在 Anthropic 里没有单独的 `tool` 角色——工具结果要包装成 `type: "tool_result"` 的内容块，放在下一条 **`role: "user"`** 的消息里传回去：
 
 ```json
 [
@@ -370,34 +375,34 @@ base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 bas
 ]
 ```
 
-回传工具结果时，有几条顺序要求：
+回传 `tool_result` 时，有四条很容易踩坑的格式规矩：
+1. **必须紧挨着**：带有 `tool_use` 的那条 `assistant` 消息后面，紧跟着的下一条 `user` 消息里就必须给出对应的 `tool_result`；
+2. **`tool_result` 排在前面**：如果这条 `user` 消息里既要回传 `tool_result` 又要附带普通 `text` 文本，**`tool_result` 块必须排在 `text` 块前面**；
+3. **一个都不能少**：如果上一条 `assistant` 消息并行发起了多个 `tool_use`，这条 `user` 消息里必须把每一个 `tool_use_id` 的结果都交代清楚；
+4. **思考块原样保留**：如果上一条 `assistant` 消息开头带有 `thinking` 或 `redacted_thinking` 块，拼回历史时必须连同 `signature` 原封不动放在 `tool_use` 前面。
 
-1. 工具结果要紧跟对应的工具调用；
-2. 在同一条用户消息里，工具结果排在普通文本之前；
-3. 并行调用的每个结果都要对应回传；
-4. 历史推理块及其签名按原样回传。
-
-工具失败时可以设置 `is_error: true`。
+要是工具执行报错了，可以在 `tool_result` 里加上 `"is_error": true`，把报错信息填进 `content` 让模型自己调整重试。
 
 ### 服务端工具目录
 
-服务端工具以带版本的 `type` 选择 Schema，`name` 使用对应工具名。当前类型目录包含网页搜索、网页抓取、代码执行、Bash、文本编辑器、记忆、工具搜索以及浏览器或计算机工具集。
+服务端内置工具通过带日期版本号的 `type` 字段来指定 Schema，同时附上固定的 `name`。目前提供的内置工具包括：联网搜索（`web_search`）、网页抓取（`web_fetch`）、代码执行（`code_execution`）、Bash、文本编辑器、记忆（`memory`）、工具搜索以及 Computer Use。
 
-例如网页搜索类型 `web_search_20250305` 配合 `name: "web_search"`，还可包含使用次数、域名和位置配置。完整版本集合和字段见官方
-`ToolUnionParam` 目录。
+比如开启内置联网搜索时，传 `{"type": "web_search_20250305", "name": "web_search"}`，里面还可以配单次最多搜几次（`max_uses`）、允许/屏蔽的域名列表以及用户所在地区。各内置工具的具体版本号与参数见文末的官方 `ToolUnionParam` 定义。
 
 ## 推理、结构化输出与缓存
 
 ### `thinking`
 
-自适应模式的结构是 `{"type":"adaptive"}`。手动扩展推理使用 `{"type":"enabled","budget_tokens":2048}`，预算至少为
-1024；模型是否接受、预算与 `max_tokens` 怎么配合，要按模型确认。关闭模式为 `{"type":"disabled"}`。
+- **自适应思考**（推荐支持该模式的模型使用）：`{"type": "adaptive"}`，由模型根据题目难度自动决定要不要深入思考；
+- **手动指定思考预算**：`{"type": "enabled", "budget_tokens": 2048}`（`budget_tokens` 最小为 `1024`，且一般要求小于 `max_tokens`；具体支持哪种模式、预算怎么配以对应模型文档为准）；
+- **关闭扩展思考**：`{"type": "disabled"}`。
 
-输出里可能带 `signature` 的 `thinking`，也可能是 `redacted_thinking`，继续对话时原样回传。
+开启后，回复的 `content` 数组开头会出现带 `signature` 签名的 `thinking` 块（或者触发安全策略时变成 `redacted_thinking` 块）。多轮工具调用续接时，把它们原样放回 `assistant` 消息即可，千万别手动删改里面的文字或签名。
 
 ### `output_config`
 
-`effort` 的类型包含 `low`、`medium`、`high`、`xhigh`、`max`，模型只接受其中一部分。JSON 输出格式放在 `format`：
+- **`effort`**：控制模型的投入程度，可选 `low`、`medium`、`high`、`xhigh`、`max`（具体支持哪几档看模型）；
+- **`format`**：要求模型严格按 JSON Schema 输出结构化数据：
 
 ```json
 {
@@ -421,19 +426,19 @@ base64 来源包含 `type: "base64"`、`media_type`、`data`。`data` 只放 bas
 }
 ```
 
-除了 JSON 本身，还要检查 `stop_reason`：达到 token 上限时，文本可能不是完整的 JSON。
+同样提醒：解析返回的 JSON 字符串之前，先看一眼 `stop_reason` 是不是 `"end_turn"`——如果撞到了 `"max_tokens"`，拿到的 JSON 可能是半截的。
 
 ### `cache_control` 与诊断
 
-缓存标记的结构是 `{"type":"ephemeral"}`，可使用支持的 `ttl`（如 `5m`、`1h`
-）。顶层标记自动作用于最后一个可缓存块，显式标记也可以放在文本、文档、系统块或工具定义等支持的位置。缓存命中还依赖模型、工具、系统提示和内容前缀是否一致。
-
-`diagnostics` 可以包含 `previous_message_id`，用于比较前一次请求的缓存差异；它不会恢复那次对话。
+Anthropic 的提示词缓存标记写成 `{"type": "ephemeral"}`，还可以按需指定保留期 `ttl`（如默认的 `"5m"` 或延长的 `"1h"`）：
+- **省心写法**：直接在请求顶层传 `cache_control: {"type": "ephemeral"}`，服务端会自动把缓存断点打在最后一个可缓存的块上；
+- **精细写法**：手动把 `cache_control` 加在 `tools`、`system`、或者 `messages` 里的特定内容块上（最多支持几个断点以及最低起缓 token 数见官方文档）。
+注意缓存按「`tools` → `system` → `messages`」的完整前缀顺序匹配，前面任何一处改动都会导致后面的缓存失效。如果发现缓存莫名其妙没命中，可以在请求里传 `diagnostics: {"previous_message_id": "msg_..."}` 让服务端帮你比对差异（它只做缓存比对，不会帮你恢复那条消息的上下文）。
 
 ## 流式事件
 
-请求设置 `stream: true`。常见顺序为 `message_start`，随后多组内容块事件，再到 `message_delta` 与 `message_stop`。服务端还可能发送
-`ping` 或错误。
+传 `stream: true` 开启 SSE 流式输出后，事件会按固定节奏推过来：
+先是一条 `message_start`（给空壳消息和输入 token 用量） → 接着每个内容块依次走一遍 `content_block_start`、若干条 `content_block_delta`、以及 `content_block_stop` → 最后推 `message_delta`（给停止原因和累计输出 token 数）和 `message_stop` 收尾。期间还可能穿插保活用的 `ping` 事件或 `error` 事件。
 
 ```json
 event: message_start
@@ -457,28 +462,30 @@ data: {"type":"message_stop"}
 
 ### 事件对象
 
-| 事件                    | 主要字段                         | 处理                 |
-|-----------------------|------------------------------|--------------------|
-| `message_start`       | `message`                    | 初始化消息和初始用量         |
-| `content_block_start` | `index`、`content_block`      | 为索引创建内容块，保留类型和已有字段 |
-| `content_block_delta` | `index`、`delta`              | 更新对应块，按增量类型解析      |
-| `content_block_stop`  | `index`                      | 对应内容块结束            |
-| `message_delta`       | `delta`、`usage`              | 更新结束原因和累计用量        |
-| `message_stop`        | `type`                       | 消息流结束              |
-| `ping`                | `type`                       | 保活，不追加到内容          |
-| `error`               | `error.type`、`error.message` | 流内错误，不能当作正常结束      |
+| 事件名称                  | 核心字段                         | 客户端该怎么处理                                                      |
+|-----------------------|------------------------------|---------------------------------------------------------------|
+| `message_start`       | `message`                    | 初始化本条消息对象，记录初始的输入/缓存 token 用量                                 |
+| `content_block_start` | `index`、`content_block`      | 在 `content[index]` 位置新建对应类型的块（如 `text`、`thinking`、`tool_use`） |
+| `content_block_delta` | `index`、`delta`              | 按 `index` 找到对应的块，根据 `delta.type` 往里追加增量                       |
+| `content_block_stop`  | `index`                      | 标记 `content[index]` 这个块已经生成完毕（工具入参可在此刻 `JSON.parse`）          |
+| `message_delta`       | `delta`、`usage`              | 更新整条消息的 `stop_reason` 和最终输出 token 用量                          |
+| `message_stop`        | `type`                       | 整条消息流正常结束                                                     |
+| `ping`                | `type`                       | 心跳保活包，直接忽略即可                                                  |
+| `error`               | `error.type`、`error.message` | 流中途报错中断，按异常处理                                                 |
 
 ### `content_block_delta.delta`
 
-| 类型                 | 增量字段           | 处理                    |
-|--------------------|----------------|-----------------------|
-| `text_delta`       | `text`         | 追加到文本块                |
-| `input_json_delta` | `partial_json` | 追加字符串，工具块完整后再解析为 JSON |
-| `thinking_delta`   | `thinking`     | 累计推理块内容               |
-| `signature_delta`  | `signature`    | 保存推理签名                |
-| `citations_delta`  | `citation`     | 为文本块追加引用              |
+| `delta.type`       | 增量字段名          | 怎么拼接                                                     |
+|--------------------|----------------|----------------------------------------------------------|
+| `text_delta`       | `text`         | 追加到当前文本块后面                                               |
+| `input_json_delta` | `partial_json` | 先当普通字符串一路拼起来，等收到 `content_block_stop` 再解析为工具的 `input` 对象 |
+| `thinking_delta`   | `thinking`     | 追加到当前思考块后面                                               |
+| `signature_delta`  | `signature`    | 保存到当前思考块的 `signature` 字段上                                |
+| `citations_delta`  | `citation`     | 往当前文本块的 `citations` 数组里追加一条引用                            |
 
-用 `index` 定位内容块，不能把所有增量拼成一个字符串。流里的用量是累计值，不要把每次 `message_delta.usage.output_tokens`再相加。
+写流式解析时有两个常见细节要注意：
+1. 一定要按 `index` 区分不同的内容块，别把思考块、工具参数和正文文本全混进同一个字符串里；
+2. `message_delta.usage.output_tokens` 给出的是**截至当前的累计总值**，直接拿它覆盖旧值就行，千万别把每次收到的数字再累加一遍。
 
 ## 错误
 
@@ -493,17 +500,17 @@ data: {"type":"message_stop"}
 }
 ```
 
-| HTTP 状态 | 错误类型                    | 检查方向                          |
-|---------|-------------------------|-------------------------------|
-| `400`   | `invalid_request_error` | 参数、消息结构、模型能力                  |
-| `401`   | `authentication_error`  | API 密钥                        |
-| `402`   | `billing_error`         | 账户计费状态与额度                     |
-| `403`   | `permission_error`      | 资源或功能权限                       |
-| `404`   | `not_found_error`       | 资源或模型是否存在且可访问                 |
-| `413`   | `request_too_large`     | 请求体大小限制                       |
-| `429`   | `rate_limit_error`      | 请求和 token 限速，结合 `retry-after` |
-| `500`   | `api_error`             | 服务端内部错误                       |
-| `529`   | `overloaded_error`      | 服务过载，有限次数退避重试                 |
+| HTTP 状态码 | `error.type`            | 常见排查方向                                      |
+|----------|-------------------------|---------------------------------------------|
+| `400`    | `invalid_request_error` | 参数格式不对、消息顺序不合规（如漏传 `tool_result`），或模型不支持该特性 |
+| `401`    | `authentication_error`  | `x-api-key` 没传、写错或已失效                       |
+| `402`    | `billing_error`         | 账户余额不足或计费方式未激活                              |
+| `403`    | `permission_error`      | 当前密钥或 Workspace 没有访问该模型/资源的权限               |
+| `404`    | `not_found_error`       | 模型名称拼错，或引用的文件/容器 ID 不存在                     |
+| `413`    | `request_too_large`     | 请求体体积超过上限（比如塞了太多大图或大 PDF）                   |
+| `429`    | `rate_limit_error`      | 触发请求数或 token 速率限制，按响应头的 `retry-after` 等待重试  |
+| `500`    | `api_error`             | 服务端内部偶发错误                                   |
+| `529`    | `overloaded_error`      | 服务端当前高负载繁忙，建议做有限次数的指数退避重试                   |
 
 ## 参考文档
 
