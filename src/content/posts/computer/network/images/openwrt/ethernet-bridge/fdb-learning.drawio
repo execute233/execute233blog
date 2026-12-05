@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="fdb-learning" name="fdb-learning">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="840" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1000" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="canvas">
+          <mxGeometry x="785" y="15" width="185" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0-swatch" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;rounded=0;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="10" width="25" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0-text" value="帧的发送者" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=19;align=left;" vertex="1" parent="legend">
+          <mxGeometry x="38" y="5" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1-swatch" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;rounded=0;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="45" width="25" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1-text" value="转发结果" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=19;align=left;" vertex="1" parent="legend">
+          <mxGeometry x="38" y="40" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2-swatch" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;rounded=0;" vertex="1" parent="legend">
+          <mxGeometry x="0" y="80" width="25" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2-text" value="FDB 动态项" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=19;align=left;" vertex="1" parent="legend">
+          <mxGeometry x="38" y="75" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="stage-0" value="① A 发给 B，尚未学到 B" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=23;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="65" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-0" value="&lt;div style=&quot;line-height:1.45&quot;&gt;A → B&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="170" width="180" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="fdb-0" value="&lt;div style=&quot;line-height:1.45&quot;&gt;学习后的 FDB&lt;br&gt;A → p1&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="290" y="145" width="290" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="result-0" value="&lt;div style=&quot;line-height:1.45&quot;&gt;p2 → B&lt;br&gt;p3 → C&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="695" y="160" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="learn-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="frame-0" target="fdb-0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="forward-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="fdb-0" target="result-0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage-1" value="② B 回复 A，学到 B" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=23;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="335" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-1" value="&lt;div style=&quot;line-height:1.45&quot;&gt;B → A&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="415" width="180" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="fdb-1" value="&lt;div style=&quot;line-height:1.45&quot;&gt;学习后的 FDB&lt;br&gt;A → p1&lt;br&gt;B → p2&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="290" y="390" width="290" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="result-1" value="&lt;div style=&quot;line-height:1.45&quot;&gt;p1 → A&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="695" y="405" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="learn-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="frame-1" target="fdb-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="forward-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="fdb-1" target="result-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage-2" value="③ A 再发给 B，命中表项" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;fillColor=none;strokeColor=none;rounded=0;spacing=0;fontSize=23;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="580" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-2" value="&lt;div style=&quot;line-height:1.45&quot;&gt;A → B&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="35" y="660" width="180" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="fdb-2" value="&lt;div style=&quot;line-height:1.45&quot;&gt;学习后的 FDB&lt;br&gt;A → p1&lt;br&gt;B → p2&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="290" y="635" width="290" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="result-2" value="&lt;div style=&quot;line-height:1.45&quot;&gt;p2 → B&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;spacing=10;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="canvas">
+          <mxGeometry x="695" y="650" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="learn-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="frame-2" target="fdb-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="forward-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.7;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;fontSize=19;endArrow=block;endSize=8;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="canvas" source="fdb-2" target="result-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
