@@ -3,7 +3,22 @@
         @apply !shadow-none;
     }
 
+    /* 代码块标题常含中文，纯等宽字体栈没有中文字形，会回退到系统默认字体。
+       --font-site 仍以 JetBrains Mono 打头，英文与路径保持等宽，中文落到 Noto Sans SC / 微软雅黑。 */
     .title {
-        font-family: var(--font-code);
+        font-family: var(--font-site);
+    }
+
+    /* 终端标题栏的三个圆点由一张单色三圆遮罩绘制，默认是 15% 不透明度的灰色。
+       用硬分界的横向渐变按遮罩里的三圆位置分别上色，得到红、黄、绿三色。 */
+    .frame.is-terminal .header::before {
+        background-color: transparent !important;
+        background-image: linear-gradient(
+            to right,
+            #ff5f57 0 31.67%,
+            #febc2e 31.67% 68.33%,
+            #28c840 68.33% 100%
+        ) !important;
+        opacity: 1 !important;
     }
 }

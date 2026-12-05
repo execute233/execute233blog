@@ -13,3 +13,7 @@
 .pswp__button--close {
     @apply mr-4 !important;
 }
+
+.pswp__img[src*=".svg"] {
+    background: light-dark(#fff8fa, #100d14);
+}
