@@ -26,19 +26,19 @@
         <mxCell id="legend-2" value="数据" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
           <mxGeometry x="572" y="78" width="145" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="type" value="Type&lt;br&gt;1 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="type" value="Type&lt;br&gt;1 byte" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="24" y="121" width="168" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="code" value="Code&lt;br&gt;1 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="code" value="Code&lt;br&gt;1 byte" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="192" y="121" width="168" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="checksum" value="Checksum&lt;br&gt;2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="checksum" value="Checksum&lt;br&gt;2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="360" y="121" width="336" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="id" value="Identifier · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="id" value="Identifier · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="24" y="181" width="336" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="sequence" value="Sequence · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="sequence" value="Sequence · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="360" y="181" width="336" height="64" as="geometry" />
         </mxCell>
         <mxCell id="data" value="Data · 可变长度" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">

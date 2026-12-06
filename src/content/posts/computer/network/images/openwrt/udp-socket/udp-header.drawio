@@ -26,19 +26,19 @@
         <mxCell id="legend-2" value="应用数据" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
           <mxGeometry x="563" y="78" width="145" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="src" value="源端口 · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="src" value="源端口 · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="24" y="112" width="331" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="dst" value="目的端口 · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="dst" value="目的端口 · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="355" y="112" width="331" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="length" value="长度 · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="length" value="长度 · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="24" y="154" width="331" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="checksum" value="校验和 · 2 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="checksum" value="校验和 · 2 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="355" y="154" width="331" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="data" value="数据 · 可为 0 字节" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+        <mxCell id="data" value="数据 · 可为 0 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
           <mxGeometry x="24" y="196" width="662" height="42" as="geometry" />
         </mxCell>
       </root>

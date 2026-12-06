@@ -29,7 +29,7 @@ lang: "zh-CN"
 
 ![三条重叠的路由前缀同时匹配 192.0.2.80，最终选中 /32 的下一跳](./images/openwrt/routing-arp/longest-prefix.svg)
 
-上面的选路是在同一张路由表里比的；如果设备配了策略路由（比如按源 IP 或防火墙标记分表走），得先用 `ip -4 rule show` 看它挑了哪张表。不过日常排查不用对着 `ip route show` 一行行肉眼匹配，直接敲一条 `ip -4 route get <目的 IP>`，内核会直接告诉你「真要发给这个 IP，我会选哪个网口、交给哪个下一跳」——这条命令只是查表，不会真的往外发包。[^ip-route] [^ip-rule]
+上面的选路是在同一张路由表里比的；如果设备配了策略路由（比如按源 IP 或防火墙标记分表走），得先用 `ip -4 rule show` 看它挑了哪张表。不过日常排查不用对着 `ip route show` 一行行肉眼匹配，直接敲一条 `ip -4 route get <目的 IP>`，内核会直接告诉你「真要发给这个 IP，我会选哪个网口、交给哪个下一跳」。[^ip-route] [^ip-rule]
 
 ## ARP：只问当前链路上的下一跳
 
@@ -41,7 +41,7 @@ lang: "zh-CN"
 
 ### 把 ARP 请求的 28 个字节拆开
 
-ARP 报文直接塞在以太网帧里，外层帧头的 EtherType 填 `0x0806`；而 ARP 自己里面也有一个协议类型字段填 `0x0800`，意思是「我想查的是 IPv4 地址对应的 MAC」。新手刚开始看抓包很容易把这两个字段看串。把外层 14 字节以太网帧头剥掉，IPv4 用的 ARP 报文一共固定 28 字节：[^arp] [^ethertypes]
+ARP 报文直接塞在以太网帧里，外层帧头的 EtherType 填 `0x0806`；而 ARP 自己里面也有一个协议类型字段填 `0x0800`，意思是「我想查的是 IPv4 地址对应的 MAC」。把外层 14 字节以太网帧头剥掉，IPv4 用的 ARP 报文一共固定 28 字节：[^arp] [^ethertypes]
 
 ![以太网上的 IPv4 ARP 报文共 28 字节，按顺序排列类型、长度、操作码及双方地址](./images/openwrt/routing-arp/arp-format.svg)
 
@@ -147,15 +147,6 @@ tcpdump -eni eth0 '(arp or icmp) and (host 192.168.10.80 or host 192.168.10.1 or
 
 想亲眼看看解析失败长什么样，可以随便 `ping` 一个局域网里没人用的空 IP（比如 `192.168.10.250`），同时在另一个终端盯着 `ip -4 neigh show to 192.168.10.250 dev eth0`：发 ARP 请求那几秒状态是 `INCOMPLETE`，等超时没人理就会变成 `FAILED`。到了 `FAILED` 这一步，包其实压根没离开发包机，这和「帧已经发给对方了、但对方没回 `ping`」完全是两回事。[^linux-neigh]
 
-:::note[从 WSL 抓包时先确认看到的是哪一跳]
-WSL 2 使用 NAT 网络、Windows 又通过 OpenWrt 出口时，这两跳要分开看：[^wsl]
-
-```text
-WSL 虚拟网卡 ──虚拟网络──▶ Windows 侧虚拟网关 ──LAN──▶ OpenWrt
-```
-
-在 WSL 里抓包，看到的 ARP 往往只是在问 Windows 侧的虚拟网关；想看 Windows 怎么找 OpenWrt 的 MAC，得在宿主机或路由器 LAN 口上抓。如果你开了 WSL 的镜像网络模式，拓扑又不一样，拿 `ip -4 route get` 看一眼实际的 `via` 和 `dev` 就不会搞混。
-:::
 
 到这一步，数据包已经算出了网段、查好了路由、也拿 ARP 换到了下一跳的 MAC，终于能顺着网线发到下一跳了。可真实排查时经常遇到：出站方向的路由和 ARP 全都没毛病，`ping` 过去却还是没回音。这时候到底是谁把包丢了、中途有没有路由器回复「不可达」，就得靠下一篇的 ICMP 来帮忙说话了。[^icmp]
 

@@ -10,38 +10,38 @@ draft: true
 lang: "zh-CN"
 ---
 
-[DHCP](/posts/computer/network/从openwrt到计网七dhcp设备为什么能自动获得地址/) 可以把 OpenWrt 的 LAN 地址发给电脑当 DNS 服务器。于是电脑要找 `printer.home.arpa`，先问路由器；换成一个公网域名，也先问同一个地址。两条查询长得差不多，路由器为什么有时自己回答，有时把问题交给上游？
+[DHCP](/posts/computer/network/从openwrt到计网七dhcp设备为什么能自动获得地址/) 可以把 OpenWrt 的 LAN 地址发给电脑当 DNS 服务器。于是电脑找 `printer.home.arpa` 时先问路由器，查公网域名时也先问这同一个地址。两条查询长得差不多，路由器怎么决定是自己直接回答，还是转交给上游？
 
 ## 电脑、路由器和上游各在做什么
 
 ![电脑将 DNS 查询交给 OpenWrt，OpenWrt 可用本地记录或缓存应答，也可将查询转交上游递归解析器](./images/openwrt/dns/dns-roles.svg)
 
-普通 DNS 客户端通常把问题交给配置好的解析器，请它给出最终结果。OpenWrt 常用的 `dnsmasq` 会先尝试用本地数据或缓存回答。需要上游帮助时，它把查询转发给所选的上游服务器，再把结果交还给客户端。电脑问的服务器和路由器问的服务器是两个配置入口。[^terminology] [^dnsmasq]
+电脑上的 DNS 客户端一般不自己满世界找答案，而是把问题直接交给配置好的解析器。在 OpenWrt 上，这个角色默认是 `dnsmasq`：它先翻自己的本地记录和缓存，命中就直接应答；答不上来，再把查询转发给上游服务器，拿到结果后再转交回电脑。电脑配的 DNS 地址和路由器配的上游 DNS，其实是两套分开的配置。[^terminology] [^dnsmasq]
 
-上游递归解析器在缓存未命中、又没有再转交其他解析器时，可以自己沿着 DNS 的委派查找。它从已知的服务器开始，按需向根、顶级域和下一级权威服务器发查询。沿途收到的可能是「去问这些服务器」的委派信息，直到有服务器给出答案或确认没有对应数据。解析器也会缓存委派，所以查询并不总是从根开始。`RD=1` 表示请求递归，`RA=1` 表示响应方提供递归服务；仅凭这两个标志看不出路由器这次有没有转发，更看不出上游查了几层。[^terminology] [^dns-wire]
+如果上游递归解析器自己也没有缓存，就会顺着 DNS 的层级一路往下查：先问根服务器，再问顶级域服务器，最后找到负责这个域名的权威服务器，直到拿到答案或确认没有这条记录。因为沿途拿到的委派信息也会被解析器缓存下来，所以查起来也不用每次都从根起步。报文里的 `RD=1` 表示客户端希望对方「递归查到底」，`RA=1` 表示解析器「支持提供递归服务」。[^terminology] [^dns-wire]
 
 ## DNS 报文怎样读
 
 ![DNS 消息先放 12 字节首部，后面依次是问题、回答、权威和附加区](./images/openwrt/dns/dns-message.svg)
 
-DNS 消息的固定首部是 12 字节。事务 ID 占 2 字节，用来对应查询和应答；标志区再占 2 字节，包含 `QR`（查询或响应）、`Opcode`、`AA`（权威应答）、`TC`（截断）、`RD`、`RA` 和基本的 `RCODE`。最后四个 16 位计数字段，分别告诉解析器后面的四个区各有多少条：问题（Question）、回答（Answer）、权威（Authority）和附加（Additional）。查询通常只有一个问题，但启用 EDNS 时，查询也能带附加区。[^dns-wire] [^edns]
+DNS 报文开头是一个固定 12 字节的首部。最前面 2 字节是事务 ID，用来把问出去的包和收回来的包对上号；接着 2 字节是标志位，装着 `QR`（查询还是响应）、`Opcode`、`AA`（是否权威应答）、`TC`（是否被截断）、`RD`、`RA` 和返回码 `RCODE`。最后 8 字节分成四个 2 字节计数器，分别写明后面的四个区各有多少条内容：问题（Question）、回答（Answer）、权威（Authority）和附加（Additional）。[^dns-wire] [^edns]
 
-问题由 `QNAME`、`QTYPE` 和 `QCLASS` 组成。`cache.example.test.` 的名字按「长度字节 + 标签」排开，末尾用 `00` 表示根标签；查 IPv4 地址时，`QTYPE` 是 `A`（`1`），通常使用 `IN` 类（`1`）。回答、权威和附加区可包含资源记录，布局是 `NAME`、`TYPE`、`CLASS`、`TTL`、`RDLENGTH` 和 `RDATA`。其中 `TTL` 占 4 字节，单位是秒；`RDLENGTH` 占 2 字节，告诉解析器如何跳到下一条记录。[^dns-wire]
+问题区里写着三样东西：域名 `QNAME`、记录类型 `QTYPE` 和类别 `QCLASS`。比如 `cache.example.test.` 在报文里不会直接放带点的字符串，而是按「长度 + 标签」拆成 `5` + `cache`、`7` + `example`、`4` + `test` 排开，最后补一个 `00` 表示根标签结尾；查 IPv4 地址时 `QTYPE` 是 `A`（`1`），`QCLASS` 是互联网类 `IN`（`1`）。后面的回答、权威和附加区放的是资源记录，字段统一为 `NAME`、`TYPE`、`CLASS`、`TTL`、`RDLENGTH` 和 `RDATA`。其中 `TTL` 占 4 字节，单位是秒；`RDLENGTH` 占 2 字节，标明后面的 `RDATA` 有多长，方便解析器读完直接跳到下一条记录。[^dns-wire]
 
 | 记录类型 | `RDATA` 表示什么 |
 | --- | --- |
-| `A`、`AAAA` | 分别为 4 字节和 16 字节的 IP 地址 |
-| `CNAME` | 这个名称指向的规范名称，仍可继续查目标的地址记录 |
-| `NS` | 负责这一域的服务器名称，委派应答也会用到它 |
-| `MX` | 邮件服务器名称及优先值，数值越小越优先 |
-| `PTR` | 指向另一个域名，常用于反查 |
-| `SOA` | 区域起始记录，包含序列号等参数，也参与确定负缓存的有效期 |
+| `A`、`AAAA` | 分别是 4 字节的 IPv4 地址和 16 字节的 IPv6 地址 |
+| `CNAME` | 别名指向的规范域名，拿到后可继续查目标的地址记录 |
+| `NS` | 负责管辖这一级域名的服务器名称，委派应答也会返回它 |
+| `MX` | 邮件服务器名称及优先级数值，数字越小越优先 |
+| `PTR` | 指向另一个域名，常用于 IP 反查域名 |
+| `SOA` | 区域权威起始记录，包含版本号等参数，也决定负缓存的有效期 |
 
 ### `c0 0c` 为什么能代替一个名字
 
 ![应答中的名称指针 c0 0c 跳回 DNS 消息开头之后的第 12 字节，复用问题区里的名称](./images/openwrt/dns/dns-compression.svg)
 
-假设问题紧接在固定首部之后，应答的第一条记录和它同名，就可以用 `c0 0c` 代替再写一遍名字。前两位 `11` 标明这是指针，剩下 14 位是偏移 `12`，从 **DNS 消息的第一个字节**起算。读取记录时，名称只在当前位置消耗这 2 字节，去偏移处读出名称之后，还得回到指针后面读 `TYPE`。在 TCP 上看同样的消息时，偏移也不会把外面的 2 字节长度前缀算进去。[^dns-wire] [^dns-tcp]
+应答记录里的域名十有八九和问题区重复，为了省空间，DNS 用 2 字节的名称指针来复用。常见到不能再常见的 `c0 0c` 就是这么来的：前两位 `11` 标明这是个指针，剩下 14 位算出来偏移是 `12`，意思是从 **DNS 报文的第一个字节**往后数 12 字节——恰好跳过 12 字节固定首部，落在问题区 `QNAME` 的开头。解析器在当前位置读到 `c0 0c`，只消耗 2 字节，去偏移处把名字读出来之后，再回到指针后面继续读 `TYPE`。[^dns-wire]
 
 ```text title="一条 A 应答记录的编码"
 c0 0c        # NAME：引用问题区的名称
@@ -53,39 +53,39 @@ c0 00 02 50  # 192.0.2.80
 
 ## 缓存里也会记「没有」
 
-正缓存保存已得到的记录。比如转发器收到 `120` 秒的 TTL，两秒后再次从缓存应答，返回的剩余 TTL 可以是 `118`。客户端和上游也可能各有缓存，单看查询变快或 TTL 变小，不能确定是哪一层回答，最好再对照转发器日志。由 OpenWrt 自己配置的主机名来自本地数据，可以有自己的 `local_ttl`，不会因为连续查询就像转发缓存那样逐次递减。[^dns-wire] [^dnsmasq]
+查回来的正常结果会存进正缓存。比如上游返回的 TTL 是 `120` 秒，两秒后你再向路由器查同一个域名，它会直接用缓存回答，并把剩下的 TTL（`118` 秒）返给你，等倒计时归零再重新向上游问。至于 OpenWrt 自己配置的主机名，走的是本地静态数据，每次返回的 TTL 都是设好的 `local_ttl`，不会像转发缓存那样一秒秒往下减。[^dns-wire] [^dnsmasq]
 
-负缓存存的是「名字不存在」或「名字存在，但没有所查询的记录类型」。前者是 `NXDOMAIN`，可以用于该名字的其他类型查询；后者通常表现为 `NOERROR` 但没有该类型的答案，也叫 `NODATA`。比如只有 `A` 的名字，查 `AAAA` 时可能得到 `NODATA`。从权威应答保存这两类结果时，负缓存的 TTL 取 SOA 记录自身的 TTL 和 `SOA.MINIMUM` 的较小值。`SERVFAIL` 是解析失败，不证明名字不存在。[^negative] [^dns-failures]
+缓存里除了记「是什么」，还会记「没有」——也就是负缓存，分成两种：一种是域名压根不存在（`NXDOMAIN`），这之后无论查它什么类型的记录都能直接判无；另一种是域名确实存在，但没有你查的那种记录（比如有 IPv4 的 `A` 记录、没配 IPv6 的 `AAAA` 记录），这叫 `NODATA`，返回状态是 `NOERROR`，只是回答区是空的。这两类否定结果能缓存多久，由权威服务器返回的 `SOA` 记录决定，取 `SOA` 自身的 TTL 和 `SOA.MINIMUM` 里较小的那个。至于 `SERVFAIL`，那是解析过程出故障了，不代表域名不存在。[^negative] [^dns-failures]
 
 ## UDP 放不下时，还有 TCP
 
-普通 DNS 可以用 UDP 或 TCP，服务端通常都在 `53` 端口。没有 EDNS 时，传统 DNS 的 UDP 消息上限是 512 字节；EDNS 通过附加区里 `TYPE=41` 的 `OPT` 伪记录通告可接收的 UDP 负载大小。这个数不是路径 MTU，也不能保证沿途不会分片或丢包。应答收到 `TC=1` 时，客户端通常改用 TCP 重问，以取得完整内容；它也可以一开始就用 TCP。[^dns-wire] [^edns] [^dns-tcp]
+普通 DNS 无论走 UDP 还是 TCP，服务端一般都监听在 `53` 端口。传统 DNS 的 UDP 报文上限是 512 字节；后来记录越来越长，引入了 EDNS 扩展，通过附加区里 `TYPE=41` 的 `OPT` 伪记录告诉对方自己能接收多大的 UDP 负载（比如常用的 `1232` 字节）。真遇到连 EDNS 上限也装不下的大应答，服务器会把 `TC` 截断标志置为 `1` 发回来，客户端看到 `TC=1` 就换 TCP 重查一次，把完整内容拉回来。[^dns-wire] [^edns] [^dns-tcp]
 
-TCP 传递的是字节流，所以每条 DNS 消息前另有 2 字节长度字段。一条连接可以承载多条 DNS 消息，读取方按长度取完整一条，不能假定一次 `read()` 就返回一条应答。下一篇会讲 TCP 怎样把连接建起来。[^dns-tcp]
+UDP 一个包就是一条消息，边界天然清楚；TCP 传的是字节流，所以每条 DNS 消息前面要多加 2 字节的长度字段。这样接收方先读长度、再按长度取完整一条，同一条 TCP 连接就能连续承载多条 DNS 消息。下一篇就会讲 TCP 怎样把这条连接建起来。[^dns-tcp]
 
-DNSSEC 让验证方能检查已签名 DNS 数据的来源与完整性，也支持验证否定应答，但不会加密查询。DoT 和 DoH 分别用 TLS 和 HTTPS 保护客户端到对应解析器的传输；它们与 DNSSEC 可以同时使用。`dig @某个地址` 查看的是这条命令指定的服务器。浏览器可能命中自己的缓存，或使用另一个加密解析器，不能用 `dig` 的结果直接推断浏览器走的路径。[^dnssec] [^dot] [^doh] [^dig]
+顺便把几个经常混在一起的概念拆开：DNSSEC 负责给 DNS 数据加签名，让验证方确认记录没被篡改（也包括验证否定应答），但它不加密查询内容；想给传输加密，得靠 DoT（基于 TLS）和 DoH（基于 HTTPS），它们保护客户端到解析器之间的通信，和 DNSSEC 可以同时打开。排障时如果发现 `dig @某个地址` 查出来的结果和浏览器不一样，多半是因为浏览器有自己的缓存，或者走了自带的加密解析器。[^dnssec] [^dot] [^doh] [^dig]
 
 ## OpenWrt 上应该看哪项设置
 
 ![LuCI 的 DHCP/DNS 限制页显示 EDNS0 负载、并发查询、缓存容量和 TTL 的配置项](./images/openwrt/dns/luci-dns-limits.png)
 
-OpenWrt 的「网络 → DHCP/DNS」里，转发、本地主机映射和缓存限制各管一段。WAN 上的「自动获取 DNS 服务器」决定是否采用 WAN 获得的 DNS；LAN 设备最终问谁，要看它收到或自行配置的 DNS 地址。对使用 `dnsmasq` 的 OpenWrt，可以按这几组字段追到实际配置：[^openwrt] [^luci] [^wan]
+OpenWrt 的「网络 → DHCP/DNS」页面把转发、本地映射和缓存限制拆在了不同页签里。另外 WAN 口的「自动获取 DNS 服务器」开关决定了路由器要不要采用运营商下发的 DNS；LAN 设备最终问谁，取决于它收到或自己填的 DNS 地址。排查 OpenWrt 上的 `dnsmasq` 时，可以对照这几组 UCI 设置：[^openwrt] [^luci] [^wan]
 
 | 想确认什么 | 对应设置与影响 |
 | --- | --- |
-| 上游问谁 | `server` 指定上游，也能指定某个域交给哪台上游。`noresolv` 打开时不读取 `resolvfile`；仅添加 `server` 不等于停用文件里的上游。 |
-| 本机如何回答 | 主机名映射、hosts 文件和 DHCP 租约可提供本地数据；`local_ttl` 调整本地记录下发的 TTL。 |
-| 哪些接口能收到查询 | 看 `interface`、`notinterface`、`listen_address` 和 `port`，再核对防火墙。服务监听与流量能到达是两件事。 |
-| 缓存怎样保留 | `cachesize` 控制条目容量，`0` 关闭这类缓存；`min_cache_ttl`、`max_cache_ttl` 调整在缓存里保留的时间，`max_ttl` 限制返回给客户端的 TTL。 |
-| 大应答怎么处理 | `ednspacket_max` 限制 dnsmasq 使用的 EDNS UDP 负载大小，与缓存容量无关。 |
+| 上游问谁 | `server` 用来指定上游，也可以按域名分流给指定服务器；`noresolv` 打开后才不读 `resolvfile`，光加 `server` 不会停掉上游文件里的服务器。 |
+| 本机如何回答 | 主机名映射、hosts 文件和 DHCP 租约都能提供本地解析；`local_ttl` 控制本地记录下发的 TTL。 |
+| 哪些接口能收到查询 | 看 `interface`、`notinterface`、`listen_address` 和 `port`，别忘了同时核对防火墙规则是否放行。 |
+| 缓存怎样保留 | `cachesize` 控制缓存条目数，设 `0` 关掉缓存；`min_cache_ttl` 和 `max_cache_ttl` 控制缓存保留时长，`max_ttl` 限制返回给客户端的 TTL 上限。 |
+| 大应答怎么处理 | `ednspacket_max` 限制 dnsmasq 声明的 EDNS UDP 负载上限，和缓存容量互不相干。 |
 
-LuCI 将这些选项写进 UCI。启动 `dnsmasq` 时，`dnsmasq.init` 读出 `server`、`cachesize` 和 `ednspacket_max` 等字段，分别转换成 `server`、`cache-size` 和 `edns-packet-max` 等 dnsmasq 配置。是否真的加载了这组设置，还要对照对应实例的运行状态。[^openwrt] [^luci]
+LuCI 会把这些选项写进 UCI。启动 `dnsmasq` 时，`dnsmasq.init` 脚本再把 `server`、`cachesize` 和 `ednspacket_max` 等字段转成 `server`、`cache-size` 和 `edns-packet-max` 交给 `dnsmasq` 加载。[^openwrt] [^luci]
 
-收发报文走的是另一条路径：`forward.c` 的 `receive_query()` 收到 UDP 请求，请 `rfc1035.c` 的 `answer_request()` 尝试回答，其中会查找本地数据和缓存。需要上游时，`forward_query()` 选择服务器并记录这笔转发；回包到达后，`reply_query()` 找回原请求，再由 `process_reply()` 处理响应。符合缓存条件的记录会被提取和保存。DNS over TCP 则从 `tcp_request()` 进入，先按长度读完消息，再处理查询。[^forward] [^records] [^cache]
+如果往下翻一层看 `dnsmasq` 源码，处理查询的路线很清晰：`forward.c` 里的 `receive_query()` 接到 UDP 请求，交给 `rfc1035.c` 的 `answer_request()` 尝试用本地数据和缓存（通过 `cache.c` 的 `cache_find_by_name()`）直接回答；本地答不出来，再由 `forward_query()` 选一台上游转发出去并记下这笔请求；等上游回包到了，`reply_query()` 把回包和原请求对上号，交给 `process_reply()` 和 `extract_addresses()` 处理并写入缓存。走 TCP 的查询则从 `tcp_request()` 进门，按长度读完消息再走后续解析。[^forward] [^records] [^cache]
 
 ## 同一个名字查两遍
 
-用 `dig @服务器` 可以指定要查询的 DNS 服务。下面两条命令可以在独立 Linux 环境里启动两个只监听回环地址的 `dnsmasq`。上游和转发器各占一个终端；观察完后用 `Ctrl+C` 结束。对照 OpenWrt 时，把查询地址和端口换成实际监听地址，并结合该实例的查询日志。[^dig] [^dnsmasq]
+下面我们在 Linux 本机开两个只监听回环地址 `127.0.0.1` 的 `dnsmasq` 实例：一个在 `15354` 端口充当上游，一个在 `15353` 端口充当路由器转发器。两个实例各占一个终端跑着，看清过程后用 `Ctrl+C` 关掉即可。[^dig] [^dnsmasq]
 
 ```sh
 # 终端一：上游只提供这个名字，不读取系统的 DNS 配置。
@@ -110,7 +110,7 @@ dig @127.0.0.1 -p 15353 printer.home.arpa. A +noall +answer
 dig @127.0.0.1 -p 15353 printer.home.arpa. A +tcp +noall +answer
 ```
 
-两个相连的 dnsmasq 实例中，`15353` 上的实例负责转发，`15354` 上的实例提供 `cache.example.test.`。查询结果和日志能一一对应：
+接着用 `dig` 分别查一遍，把返回的答案和 `15353` 终端打印的日志对照着看：
 
 | 查询 | 返回的 A 记录 | TTL | 转发器的处理 |
 | --- | --- | --- | --- |
@@ -118,7 +118,7 @@ dig @127.0.0.1 -p 15353 printer.home.arpa. A +tcp +noall +answer
 | 间隔两秒再查 | `192.0.2.80` | `118` | 日志出现 `cached`，上游未再收到该查询 |
 | 用 UDP 和 TCP 分别查 `printer.home.arpa.` | `192.0.2.20` | 两次均为 `10` | 两次都由转发器用本地配置回答 |
 
-有了这几条证据，再看「IP 能通，域名打不开」就比较具体：先确认客户端问的是哪个 DNS 地址，再看返回了答案、否定应答还是根本没收到回复。即使拿到了正确地址，应用还得连上那个地址的服务端口。这一步就轮到 [TCP 握手](/posts/computer/network/从openwrt到计网九tcp报文与三次握手内核怎样建立连接/)。
+再遇到「IP 能通，域名打不开」时，排查顺序就很明确了：先确认设备问的是哪个 DNS 地址，再看服务器是回了正常记录、否定应答，还是根本没回包。就算拿到了正确 IP，程序真正去连对面的端口时，下一步就轮到 [TCP 握手](/posts/computer/network/从openwrt到计网九tcp报文与三次握手内核怎样建立连接/) 出场了。
 
 [^terminology]: [RFC 9499：DNS Terminology](https://www.rfc-editor.org/rfc/rfc9499.html)，见递归解析器、转发器与权威服务器。
 [^dns-wire]: [RFC 1035 §4.1：DNS 消息布局与名称压缩](https://www.rfc-editor.org/rfc/rfc1035.html#section-4.1)，另见 §3 的记录定义和 §4.2 的传输。
