@@ -9,15 +9,15 @@ draft: true
 lang: "zh-CN"
 ---
 
-接着[上一篇](/posts/computer/network/从openwrt到计网三ipv4子网与地址读懂一个ip包/)的例子：电脑 A 的地址是 `192.168.10.23/24`，同网段的电脑 B 是 `192.168.10.80`。A 要是改去访问另一个网段的 `192.0.2.80`，这一帧就要先送给 OpenWrt 的 LAN 口 `192.168.10.1`。那发出去的包里，到底写 `.80` 还是 `.1`？
+接着[上一篇](/posts/computer/network/从openwrt到计网三ipv4子网与地址读懂一个ip包/)的例子往下走：电脑 A 的地址是 `192.168.10.23/24`，同网段的电脑 B 是 `192.168.10.80`。要是 A 改去访问另一个网段的 `192.0.2.80`，数据就得先送到 OpenWrt 的 LAN 口（`192.168.10.1`）再往外转。这时候问题来了：发出去的包里，目的地址到底写 `192.0.2.80`，还是写网关 `192.168.10.1`？
 
-两个地址都有用，只是出现在不同地方。IPv4 首部的目的地址还是 `192.0.2.80`。A 会先用 ARP 查询网关 `192.168.10.1` 的 MAC，再把查到的 MAC 填进以太网帧头。要知道 ARP 该问谁，得先看路由表。[^forwarding] [^arp]
+答案是两个地址都要用，只是填在不同的层：IPv4 包头里的目的 IP 写死是 `192.0.2.80`，代表「最终要送到谁手里」；外面包着的以太网帧头，目的 MAC 填的是网关 `192.168.10.1` 的 MAC，代表「这一跳先交给谁」。至于电脑怎么知道该去找网关、又怎么把网关的 IP 变成 MAC，全靠路由表和 ARP 打配合。[^forwarding] [^arp]
 
 ## 查路由：目标 IP 能匹配哪条前缀
 
-给 A 配上 `192.168.10.23/24` 后，Linux 通常会有一条通往 `192.168.10.0/24` 的直连路由。`192.168.10.80` 命中它，在对应的以太网上直接找 `.80` 就行。`192.0.2.80` 不在这个前缀里，假如 A 只有直连路由和默认路由，就会命中 `default via 192.168.10.1`。这里的 `via` 指这一跳要交给谁。[^ip-route] [^forwarding]
+给电脑 A 配好 `192.168.10.23/24`，系统会自动生成一条通往 `192.168.10.0/24` 的直连路由。访问 `192.168.10.80` 时正好命中这一条，A 直接在局域网里找它就行；访问 `192.0.2.80` 时这条直连路由够不着，包就会落到默认路由 `default via 192.168.10.1` 上——这里的 `via`，意思就是「下一跳先交给谁」。[^ip-route] [^forwarding]
 
-路由表里也可以有重叠的前缀。比如 OpenWrt 的同一张表已经有这三条路由，两个网关都能通过 `wan0` 直接到达：[^forwarding] [^ip-route]
+路由器里的路由表经常有几条范围重叠的规则。比如 OpenWrt 的同一张路由表里同时躺着下面三条，这三个网关都能从 `wan0` 直接连上：[^forwarding] [^ip-route]
 
 | 目的前缀 | 下一跳 | metric |
 | --- | --- | ---: |
@@ -25,23 +25,23 @@ lang: "zh-CN"
 | `192.0.2.0/24` | `198.51.100.2` | 50 |
 | `192.0.2.80/32` | `198.51.100.3` | 200 |
 
-要发给 `192.0.2.80`，三条路由都能匹配，但 `/32` 指的就是这一个地址，最具体，所以选 `198.51.100.3`。换成 `192.0.2.81`，`/32` 就不匹配了，剩下的两条里选 `/24`。要是换成 `203.0.113.80`，才轮到 `/0`。**路由器先比谁的前缀更长，metric 小的默认路由不会盖过 `/32`。** 在同一张表里比较同一目标前缀的普通路由时，较小的 metric 优先。[^forwarding] [^ip-route]
+现在要发包给 `192.0.2.80`，三条规则其实都算匹配。选哪条？路由表看的是谁写得更精细：**谁的前缀更长，就听谁的。** `/32` 精确指到这一个 IP，最具体，所以哪怕它的 `metric` 高达 `200`，照样赢过 `metric 10` 的默认路由 `0.0.0.0/0`，走 `198.51.100.3`。要是目标换成 `192.0.2.81`，`/32` 对不上了，就落到 `/24` 走 `198.51.100.2`；只有连 `/24` 都对不上的地址（比如 `203.0.113.80`），才轮到 `0.0.0.0/0` 这条兜底的默认路由。只有当两条路由的前缀一样长时，才轮到比谁的 `metric` 数字更小。[^forwarding] [^ip-route]
 
 ![三条重叠的路由前缀同时匹配 192.0.2.80，最终选中 /32 的下一跳](./images/openwrt/routing-arp/longest-prefix.svg)
 
-这里说的最长前缀匹配是在一张表里做的。Linux 如果配了按来源地址、入接口或标记选表的策略，得先按 `ip -4 rule show` 的顺序看这一查会用哪张表。平时想知道「发给这个地址会走哪里」，直接用 `ip -4 route get <目的 IP>`，比在 `ip route show` 的列表里猜更省事。`route get` 只查询，不发探测包。[^ip-route] [^ip-rule]
+上面的选路是在同一张路由表里比的；如果设备配了策略路由（比如按源 IP 或防火墙标记分表走），得先用 `ip -4 rule show` 看它挑了哪张表。不过日常排查不用对着 `ip route show` 一行行肉眼匹配，直接敲一条 `ip -4 route get <目的 IP>`，内核会直接告诉你「真要发给这个 IP，我会选哪个网口、交给哪个下一跳」——这条命令只是查表，不会真的往外发包。[^ip-route] [^ip-rule]
 
 ## ARP：只问当前链路上的下一跳
 
-冷缓存时，A 要找 B，就发一条 ARP 请求：「谁有 `192.168.10.80`？请告诉 `192.168.10.23`。」这是一帧以太网广播，帧头的目的 MAC 是 `ff:ff:ff:ff:ff:ff`。B 收到请求后，通常单播回复 A，告诉它 `192.168.10.80` 对应的 MAC。此后 A 就能把原本要发的 IPv4 包封进一个单播帧。[^arp]
+知道下一跳的 IP 以后，还得换成长 6 字节的 MAC 地址，才能装进以太网帧里发出去——干这活的就是 ARP。如果电脑 A 的缓存里还没有 B 的 MAC，它就会在局域网里发广播喊一嗓子：「谁是 `192.168.10.80`？请把 MAC 告诉 `192.168.10.23`。」这帧外层的目的 MAC 写着广播地址 `ff:ff:ff:ff:ff:ff`，同网段所有设备都会收到，但只有 B 会单播回一条应答，报上自己的 MAC。拿到 MAC 之后，A 就能把攒着的 IPv4 包封装成单播帧发过去了。[^arp]
 
 ![电脑 A 广播查询 B 的 MAC，收到 B 的单播应答后发送 IPv4 帧](./images/openwrt/routing-arp/arp-exchange.svg)
 
-目标换成 `192.0.2.80`，A 在 LAN 上问的是 `192.168.10.1`，也就是查路由得到的下一跳。普通三层转发不会把这条 ARP 广播原样传到另一个网段。如果 OpenWrt 出口上的直连路由指向 `192.0.2.80`，OpenWrt 会在自己的出口上另发一条 ARP 请求来找它。两次请求来自不同的设备，问的也不是同一个 IP。[^arp] [^forwarding]
+换成访问跨网段的 `192.0.2.80` 时，A 查路由得到的下一跳是 `192.168.10.1`，所以 A 在 LAN 里发 ARP 问的是网关 `192.168.10.1` 的 MAC，而不是去问 `192.0.2.80`。ARP 广播只管当前这一段二层局域网，路由器不会把它转到上游去；等包送到 OpenWrt 后，OpenWrt 自己再在出口网段上发一次 ARP，去问它那边的下一跳是谁。也就是说，每一跳都在各自所在的局域网里单独问一次 ARP。[^arp] [^forwarding]
 
 ### 把 ARP 请求的 28 个字节拆开
 
-ARP 直接装在以太网帧里，外层 EtherType 是 `0x0806`；里面的协议类型 `0x0800` 表示「要解析的地址是 IPv4」。这两个字段刚开始很容易看串。下面从 ARP 本身的第一个字节读，外层以太网头和尾部填充都不计入这 28 字节。多字节整数按网络字节序读。[^arp] [^ethertypes]
+ARP 报文直接塞在以太网帧里，外层帧头的 EtherType 填 `0x0806`；而 ARP 自己里面也有一个协议类型字段填 `0x0800`，意思是「我想查的是 IPv4 地址对应的 MAC」。新手刚开始看抓包很容易把这两个字段看串。把外层 14 字节以太网帧头剥掉，IPv4 用的 ARP 报文一共固定 28 字节：[^arp] [^ethertypes]
 
 ![以太网上的 IPv4 ARP 报文共 28 字节，按顺序排列类型、长度、操作码及双方地址](./images/openwrt/routing-arp/arp-format.svg)
 
@@ -60,11 +60,11 @@ ARP 直接装在以太网帧里，外层 EtherType 是 `0x0806`；里面的协�
 | 发送方 MAC、发送方 IP | 6 + 4 | `02:00:00:00:00:23`、`192.168.10.23` |
 | 目标 MAC、目标 IP | 6 + 4 | `00:00:00:00:00:00`、`192.168.10.80` |
 
-这条请求里，A 还不知道目标 MAC，所以 ARP 的目标 MAC 字段填了全零。广播地址 `ff:ff:ff:ff:ff:ff` 则在**外层以太网帧头**里，供二层转发识别。看应答时，先找操作码 `00 02`，再看发送方 IP 和发送方 MAC；B 要告诉 A 的地址就在这两个字段里。[^arp]
+注意看最后一个字段：因为 A 还不知道 B 的 MAC 是多少，ARP 报文里的「目标 MAC」只能先填成全零 `00:00:00:00:00:00` 占位；而让整个局域网都收到这条请求的广播地址 `ff:ff:ff:ff:ff:ff`，写在**外层的以太网帧头**里。等 B 回应答时，操作码会变成 `00 02`，并把自己的 IP 和 MAC 填进「发送方」那两格发回来。[^arp]
 
 ## 过一跳路由器，MAC 和 TTL 怎么变
 
-把抓包里的回显请求放在一起看。跨网段那两行是同一个请求：第二行来自路由器入口，第三行来自出口。这条路径没做地址转换。[^forwarding] [^linux-ip-forward]
+把抓包里的回显请求摆在一起看就更清楚了（下面先看纯路由转发，不考虑 NAT 改写地址）。跨网段那两行是同一个请求包：第二行抓在路由器入口，第三行抓在出口：[^forwarding] [^linux-ip-forward]
 
 | 在哪段链路上看 | 源 MAC → 目的 MAC | IPv4 源 → 目的 | TTL |
 | --- | --- | --- | ---: |
@@ -74,15 +74,15 @@ ARP 直接装在以太网帧里，外层 EtherType 是 `0x0806`；里面的协�
 
 ![同一个 IPv4 请求离开 A 并经路由器转发：源和目的 IP 不变，两段链路的源与目的 MAC 不同，TTL 从 64 减到 63](./images/openwrt/routing-arp/per-hop-addresses.svg)
 
-`…:01` 是网关 LAN 侧的 MAC；到了出口，路由器用自己出口的 `…:11` 作源 MAC，把对端的 `…:81` 作目的 MAC。这时 IPv4 首部里的源和目的地址都没动，但 TTL 减了 `1`，首部校验和也会一起更新。如果在同一个桥上的两个端口抓到原帧进出，桥只做二层转发，不会在这里扣 TTL。[^linux-ip-forward] [^linux-bridge]
+看跨网段这一组：在 A 到路由器这段路上，帧头的 MAC 是从 A（`…:23`）发给网关 LAN 口（`…:01`）；穿过路由器到出口链路上，帧头已经整个换了一套——源 MAC 变成了路由器出口的 `…:11`，目的 MAC 变成了对端的 `…:81`。但拆开里面的 IPv4 首部，源 IP 和目的 IP 自始至终没变过，只有 `TTL` 从 `64` 减成了 `63`，顺带更新了首部校验和。顺便对照第二篇记一笔：如果帧只是在 `br-lan` 网桥的 `lan1` 和 `lan2` 之间二层过路，连 IP 层都不进，MAC 和 TTL 都不会变。[^linux-ip-forward] [^linux-bridge]
 
 ## 在 LuCI 里分开看配置和运行状态
 
-LuCI「网络 → 路由」里的**静态 IPv4 路由**显示手工添加的路由。这里是空表很正常：配置接口地址时产生的直连路由、WAN 通过 DHCP 拿到的默认路由，都不需要在这里另填一条。想看已经生效的条目，去「状态 → 路由」查看活动 IPv4 路由。同一页的 IPv4 邻居表则回答「这个出口上的下一跳现在对应哪个 MAC」。[^luci-config] [^luci-status] [^netifd]
+点开 LuCI 的「网络 → 路由」，里面的**静态 IPv4 路由**十有八九是空的——别慌，这很正常。因为给 LAN 配完 IP 自动生成的直连路由、WAN 拨号或 DHCP 拿到的默认路由，都不会显示在这张「手工静态配置表」里。想看路由器现在真正生效的全部路由，得去「状态 → 路由」看「活动 IPv4 路由」；同一页下面的「IPv4 邻居」表，则列出了每个出口上当前缓存的「下一跳 IP → MAC」对应关系。[^luci-config] [^luci-status] [^netifd]
 
 ![LuCI 的静态 IPv4 路由列表显示尚无任何配置，表格包含接口、目标、网关和跃点数等列](./images/openwrt/routing-arp/luci-static-routes.png)
 
-假设 `192.0.2.0/24` 在上游路由器 `198.51.100.2` 的后面，而这个网关可以从 OpenWrt 的 `wan` 直接到达，就能用下面这段配置加一条静态路由。`wan` 是 OpenWrt 的逻辑接口名，实际设备名由接口状态决定。LuCI 将 `metric` 显示为「跃点数」，在这里它是路由优先级，不会随着经过的路由器个数变化。[^netifd] [^luci-config] [^ip-route]
+如果上游有台网关 `198.51.100.2`，它后面挂着 `192.0.2.0/24` 网段，而这台网关就接在 OpenWrt 的 `wan` 口外面，就可以在 `/etc/config/network` 里加一条静态路由把它指过去。顺带一提，LuCI 把 `metric` 翻译成「跃点数」，不少人会误以为它代表要经过几台路由器——其实在路由表里它就是一个纯粹的优先级数字，**数字越小越优先**，跟实际跳数没关系。[^netifd] [^luci-config] [^ip-route]
 
 ```text title="/etc/config/network"
 config route
@@ -92,57 +92,60 @@ config route
 	option metric '50'               # 同前缀的普通路由可用它区分优先级
 ```
 
+习惯敲命令的话，下面三条连起来看最顺手：
+
 ```sh title="对照路由表、查表结果和邻居表" frame="terminal" showLineNumbers=false
 ip -4 route show                 # 看主表里有哪些生效的路由
-ip -4 route get 192.0.2.80       # 读 via、dev；结果取决于当前配置
+ip -4 route get 192.0.2.80       # 读 via、dev；看内核实际选哪条路
 ip -4 neigh show                 # 用上一行的 dev 和下一跳 IP 对照 lladdr 与状态
 ```
 
 ### 邻居项过期了，还能不能用
 
-`ip neigh` 里看见 `STALE` 不用急着清缓存。这个状态表示内核还有旧的 MAC，只是近期没确认对端可达。真要用它发包时，可以先按已有 MAC 送，再走确认流程。[^ip-neigh] [^linux-neigh]
+用 `ip -4 neigh show` 查邻居表时，经常会看见一堆标着 `STALE` 的记录，很多人以为「陈旧过期了是不是断网了」，急着去清缓存。其实不用管它：`STALE` 只是说「好久没确认对方还在不在了，但旧的 MAC 还留着」，下次真要发包时，内核会先拿这个旧 MAC 把包发出去，同时悄悄走一遍状态机重新确认。[^ip-neigh] [^linux-neigh]
 
 ![Linux 邻居项可从 INCOMPLETE 解析到 REACHABLE，过期后经过 STALE、DELAY 与 PROBE，探测耗尽则进入 FAILED](./images/openwrt/routing-arp/neighbour-states.svg)
 
 | 状态 | 该怎么读 |
 | --- | --- |
-| `INCOMPLETE` | 正在解析，还没有可用的 MAC。等待解析的包可能先进入有限长度的队列。 |
-| `REACHABLE` | 已有 MAC，而且近期确认过可达。 |
-| `STALE` | MAC 仍然可用，但可达性需要重新确认。 |
-| `DELAY` / `PROBE` | 用到旧条目后先等上层确认；没有确认时才开始主动探测。 |
-| `FAILED` | 探测耗尽，没能把这个邻居解析或确认成可用状态。 |
+| `INCOMPLETE` | 正在发 ARP 问，还没拿到 MAC；刚要发出去的包先在队列里等着。 |
+| `REACHABLE` | 已经拿到 MAC，而且刚确认过对方活着，直接用就行。 |
+| `STALE` | MAC 还在，但有一阵没确认过了；下次发包先拿它发，同时转入确认流程。 |
+| `DELAY` / `PROBE` | 刚拿 `STALE` 里的旧 MAC 发了包：先在 `DELAY` 等几秒看上层有没有回音；没动静再切到 `PROBE` 主动发 ARP 单播试探。 |
+| `FAILED` | 试探全超时了还是没回音，确认这个邻居连不上，待发队列里的包也会被清掉。 |
 
-读故障时，先把 `route get` 和 `neigh show` 接起来。有 `via` 就看网关的邻居项；没有 `via` 的直连以太网路由，则看目标自己的邻居项。路由查得到、邻居却反复到 `FAILED`，说明应先查这一跳：接口、VLAN、网关是否真在这一条链路上。反过来，邻居有 MAC，也只说明当前链路这一步有了线索，不能保证后面的路由、回程或应用服务都没问题。[^ip-route] [^ip-neigh]
+排查不通的时候，把 `route get` 和 `neigh show` 串起来看最管用：结果里带 `via` 就去查网关的邻居状态，不带 `via` 就查目标 IP 自己的邻居状态。如果路由明明查得到、网口也对，邻居状态却一再掉进 `FAILED`，说明包连第一跳的网线都没过去——重点查网关 IP 有没有写错、网口或 VLAN 有没有挂对。[^ip-route] [^ip-neigh]
 
 ## netifd 装路由，Linux 用路由发包
 
-LuCI 把静态路由写入 `network` 配置。netifd 在 `interface-ip.c` 的 `interface_ip_add_route()` 里读出前缀、网关和 metric，存入接口的路由列表。更新列表时，`interface_update_proto_route()` 把条目交给 `__interface_update_route()`。如果该条目需要安装，Linux 后端的 `system_add_route()` 就用 `RTM_NEWROUTE` 把它交给内核，其中 `RTA_GATEWAY` 带网关，`RTA_PRIORITY` 带 metric。保存配置之后再看 `ip route`，才能确定这条路由是否已经生效。[^netifd]
+这条链路其实分成左右两半，左边负责把配置装进内核，右边负责真发包时查表送出去：
 
-发包时可以从 `net/ipv4/route.c` 找到 `fib_lookup()`。FIB 是转发信息库；具体到某张 IPv4 路由表，`fib_trie.c` 的 `fib_table_lookup()` 沿前缀查找匹配项。到了 `ip_output.c` 的 `ip_finish_output2()`，出口已经选好，它才调用 `ip_neigh_for_gw()` 取下一跳的邻居项。[^linux-route] [^linux-ip-output]
+- **装入路由（LuCI → `netifd` → 内核）**：在 LuCI 保存静态路由后，`netifd` 会在 `interface-ip.c` 的 `interface_ip_add_route()` 里把前缀、网关和 metric 读进接口路由列表；更新时经 `interface_update_proto_route()` 和 `__interface_update_route()` 算出差异，再由 Linux 后端的 `system_add_route()` 发一条 `RTM_NEWROUTE` Netlink 消息告诉内核（网关放在 `RTA_GATEWAY`，优先级放在 `RTA_PRIORITY`）。所以改完配置最好再敲一眼 `ip route`，确认内核里真的收下了。[^netifd]
+- **查表发包（FIB → 邻居表 → 网卡）**：包准备往外发时，`net/ipv4/route.c` 会调用 `fib_lookup()`，进到具体路由表里由 `fib_trie.c` 的 `fib_table_lookup()` 做最长前缀匹配，挑出出口设备和下一跳。等包走到 `ip_output.c` 的 `ip_finish_output2()`，它调用 `ip_neigh_for_gw()` 找到下一跳对应的邻居记录，然后交给 `neigh_output()`。[^linux-route] [^linux-ip-output]
 
 ![配置从 LuCI 和 netifd 经 Netlink 进入内核，IPv4 发包另行查 FIB、解析邻居并交付设备](./images/openwrt/routing-arp/linux-route-arp.svg)
 
-有可用的 MAC 时，内核可以直接组好二层头并发送。邻居尚未解析时，`neigh_resolve_output()` 会把这次发送交给邻居状态机，由 IPv4 的 `arp_solicit()` 发出探测。`arp_process()` 收到有效应答并更新邻居项后，等待解析的包才能继续发送。探测耗尽则进入 `FAILED`，队列里的包也不会继续等。这就是为什么 `ip route get` 已经有结果，抓包时却可能只看见 ARP 请求。[^linux-ip-output] [^linux-arp] [^linux-neigh]
+- **没 MAC 就先发 ARP**：如果邻居缓存里已经有现成的 MAC，内核直接写上以太网头就发出去了；要是还没解析出来，`neigh_output()` 会转给 `neigh_resolve_output()`，把包先压进待发队列，再由 `arp_solicit()` 广播发 ARP 请求。等 `arp_process()` 收到对方的 ARP 应答、把邻居状态更新成 `REACHABLE`，压在队列里的包才会补上帧头真正发走；要是探测全超时，邻居变成 `FAILED`，队列里的包也就丢了。这正好解释了一个常见现象：**明明 `ip route get` 查得出路由，抓包却只看见 ARP 请求、半天没看见 ICMP 发出来——因为包卡在队列里等 MAC 呢。**[^linux-ip-output] [^linux-arp] [^linux-neigh]
 
 ## 用 `route get` 和抓包对照一次
 
-先在发包端分别执行 `ip -4 route get 192.168.10.80` 和 `ip -4 route get 192.0.2.80`。两条结果都指向 `eth0`，但只有第二条带 `via`，要解析的是网关。
+先在发包端分别敲一遍 `ip -4 route get 192.168.10.80` 和 `ip -4 route get 192.0.2.80`。两条走的都是 `eth0`，但第一条没有 `via`（直接找 `.80`），第二条带着 `via 192.168.10.1`（得先问网关）：
 
 ```text title="两次路由查询，只保留用于对照的字段" frame="none"
 192.168.10.80 dev eth0 src 192.168.10.23
 192.0.2.80 via 192.168.10.1 dev eth0 src 192.168.10.23
 ```
 
-在第一个终端监听发包端的接口，设备名以 `route get` 显示的 `dev` 为准。另一个终端分别发一次 `ping -c 1 <目的 IP>`。抓取结束后可以按 `Ctrl+C` 停止。[^tcpdump]
+在第一个终端监听 `route get` 给出的那个发包网口（这里是 `eth0`），另一个终端分别发一次 `ping -c 1 <目的 IP>`：[^tcpdump]
 
 ```sh title="在选定的以太网设备上看 ARP 和 IPv4 回显" frame="terminal" showLineNumbers=false
 # -e 显示以太网头，便于把目的 MAC 和 IPv4 目的地址放在一起看
 tcpdump -eni eth0 '(arp or icmp) and (host 192.168.10.80 or host 192.168.10.1 or host 192.0.2.80)'
 ```
 
-若下一跳的 MAC 已经缓存，直接看到 ICMP 而没看到 ARP 是正常的。可以选一个受控且尚未通信的目标；确实要清缓存时，只删发包端上这一个测试邻居，不必清空整张表。检查跨网段转发时，分别在路由器入、出设备抓同一个请求，用 ICMP 的 ID 和序号对齐两边的记录。[^ip-neigh] [^tcpdump]
+如果之前刚通信过、缓存里已经有 MAC 了，抓包里可能直接跳出 ICMP 而看不到 ARP。想把 ARP 这一步也抓出来，可以用 `ip neigh del <下一跳 IP> dev eth0` 单独删掉那一条缓存再 `ping`。想对比路由器转发前后 MAC 和 TTL 的变化，就在路由器的进出两个网口同时抓包，靠 ICMP 里的 ID 和序号把同一个包对齐就行。[^ip-neigh] [^tcpdump]
 
-想看解析失败，可以在隔离网段里选一个确认未分配的地址，例如 `192.168.10.250`。发包后在另一个终端观察 `ip -4 neigh show to 192.168.10.250 dev eth0`：解析期间能看到 `INCOMPLETE`，探测结束后会变成 `FAILED`。这时连这一跳的以太网目的 MAC 都没拿到，跟「帧已经送出去了，但没有收到 Echo Reply」是两种情况。[^linux-neigh]
+想亲眼看看解析失败长什么样，可以随便 `ping` 一个局域网里没人用的空 IP（比如 `192.168.10.250`），同时在另一个终端盯着 `ip -4 neigh show to 192.168.10.250 dev eth0`：发 ARP 请求那几秒状态是 `INCOMPLETE`，等超时没人理就会变成 `FAILED`。到了 `FAILED` 这一步，包其实压根没离开发包机，这和「帧已经发给对方了、但对方没回 `ping`」完全是两回事。[^linux-neigh]
 
 :::note[从 WSL 抓包时先确认看到的是哪一跳]
 WSL 2 使用 NAT 网络、Windows 又通过 OpenWrt 出口时，这两跳要分开看：[^wsl]
@@ -151,10 +154,10 @@ WSL 2 使用 NAT 网络、Windows 又通过 OpenWrt 出口时，这两跳要分�
 WSL 虚拟网卡 ──虚拟网络──▶ Windows 侧虚拟网关 ──LAN──▶ OpenWrt
 ```
 
-WSL 里抓到的 ARP 可能只是在问 Windows 侧的虚拟网关。要看 Windows 怎样找到 OpenWrt 的 MAC，得去抓 LAN 上的帧。镜像网络模式的拓扑不同，先用 `ip -4 route get` 看实际的 `via` 和 `dev`。
+在 WSL 里抓包，看到的 ARP 往往只是在问 Windows 侧的虚拟网关；想看 Windows 怎么找 OpenWrt 的 MAC，得在宿主机或路由器 LAN 口上抓。如果你开了 WSL 的镜像网络模式，拓扑又不一样，拿 `ip -4 route get` 看一眼实际的 `via` 和 `dev` 就不会搞混。
 :::
 
-即使出站方向的 ARP、路由和转发都对上了，`ping` 还是可能没有回包。要分清回显请求有没有到、应答有没有回来，以及途中有没有人明确回复「不可达」，得继续看 ICMP。[^icmp]
+到这一步，数据包已经算出了网段、查好了路由、也拿 ARP 换到了下一跳的 MAC，终于能顺着网线发到下一跳了。可真实排查时经常遇到：出站方向的路由和 ARP 全都没毛病，`ping` 过去却还是没回音。这时候到底是谁把包丢了、中途有没有路由器回复「不可达」，就得靠下一篇的 ICMP 来帮忙说话了。[^icmp]
 
 [^forwarding]: [RFC 1812，第 5.2 节：IPv4 转发、TTL 与下一跳](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2)。
 [^arp]: [RFC 826：以太网上的地址解析协议](https://www.rfc-editor.org/rfc/rfc826.html)。
@@ -169,7 +172,7 @@ WSL 里抓到的 ARP 可能只是在问 Windows 侧的虚拟网关。要看 Wind
 [^linux-ip-output]: Linux 的 [`ip_output.c`](https://github.com/torvalds/linux/blob/master/net/ipv4/ip_output.c) 与 [`include/net/route.h`](https://github.com/torvalds/linux/blob/master/include/net/route.h)。
 [^linux-ip-forward]: Linux 的 [`ip_forward.c`](https://github.com/torvalds/linux/blob/master/net/ipv4/ip_forward.c) 和 [`include/net/ip.h`](https://github.com/torvalds/linux/blob/master/include/net/ip.h)。
 [^linux-arp]: Linux 的 [`arp.c`](https://github.com/torvalds/linux/blob/master/net/ipv4/arp.c)，关注 `arp_solicit()`、`arp_process()`。
-[^linux-neigh]: Linux 的 [`neighbour.c`](https://github.com/torvalds/linux/blob/master/net/core/neighbour.c)，包括邻居状态、重新探测和待发队列。
+[^linux-neigh]: Linux 的 [`neighbour.h`](https://github.com/torvalds/linux/blob/master/include/net/neighbour.h) 与 [`neighbour.c`](https://github.com/torvalds/linux/blob/master/net/core/neighbour.c)，包括 `neigh_output()`、邻居状态、重新探测和待发队列。
 [^linux-bridge]: [Linux 内核网桥文档](https://docs.kernel.org/networking/bridge.html)，见 Ethernet Bridging。
 [^tcpdump]: [`tcpdump(1)`](https://www.tcpdump.org/manpages/tcpdump.1.html) 与 [`pcap-filter(7)`](https://www.tcpdump.org/manpages/pcap-filter.7.html)。
 [^wsl]: [Microsoft 的 WSL 网络文档](https://learn.microsoft.com/windows/wsl/networking)，见 NAT 与镜像网络模式。
