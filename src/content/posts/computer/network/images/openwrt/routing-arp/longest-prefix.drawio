@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="longest-prefix" name="longest-prefix">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="720" pageHeight="380" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="720" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="533" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="选中的路由" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="562" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="533" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="也匹配" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="562" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="destination" value="目的 IPv4：192.0.2.80" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="28" width="329" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="head-0" value="目的前缀" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="114" width="220" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="head-1" value="metric" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="260" y="114" width="112" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="head-2" value="下一跳" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="384" y="114" width="290" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="route-0-0" value="192.0.2.80/32" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="155" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-0-1" value="200" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="260" y="155" width="112" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-0-2" value="198.51.100.3" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="384" y="155" width="290" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-1-0" value="192.0.2.0/24" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="222" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-1-1" value="50" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="260" y="222" width="112" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-1-2" value="198.51.100.2" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="384" y="222" width="290" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-2-0" value="0.0.0.0/0" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="289" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-2-1" value="10" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="260" y="289" width="112" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="route-2-2" value="198.51.100.254" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="384" y="289" width="290" height="55" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
