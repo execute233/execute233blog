@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（八）：DNS：域名查询、转发与缓存"
+title: "从OpenWRT到计网（八）：DNS"
 published: 2026-12-06
 section: blog
 description: "顺着一个 DNS 查询读懂报文、名称压缩、递归和转发，再用 dnsmasq 的日志区分本地应答与缓存。"
@@ -10,7 +10,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-[DHCP](/posts/computer/network/从openwrt到计网七dhcp设备为什么能自动获得地址/) 可以把 OpenWrt 的 LAN 地址发给电脑当 DNS 服务器。于是电脑找 `printer.home.arpa` 时先问路由器，查公网域名时也先问这同一个地址。两条查询长得差不多，路由器怎么决定是自己直接回答，还是转交给上游？
+[DHCP](/posts/computer/network/从openwrt到计网七dhcp/) 可以把 OpenWrt 的 LAN 地址发给电脑当 DNS 服务器。于是电脑找 `printer.home.arpa` 时先问路由器，查公网域名时也先问这同一个地址。两条查询长得差不多，路由器怎么决定是自己直接回答，还是转交给上游？
 
 ## 电脑、路由器和上游各在做什么
 
@@ -115,7 +115,7 @@ dig @127.0.0.1 -p 15353 printer.home.arpa. A +tcp +noall +answer
 | 间隔两秒再查 | `192.0.2.80` | `118` | 日志出现 `cached`，上游未再收到该查询 |
 | 用 UDP 和 TCP 分别查 `printer.home.arpa.` | `192.0.2.20` | 两次均为 `10` | 两次都由转发器用本地配置回答 |
 
-再遇到「IP 能通，域名打不开」时，排查顺序就很明确了：先确认设备问的是哪个 DNS 地址，再看服务器是回了正常记录、否定应答，还是根本没回包。就算拿到了正确 IP，程序真正去连对面的端口时，下一步就轮到 [TCP 握手](/posts/computer/network/从openwrt到计网九tcp报文与三次握手内核怎样建立连接/) 出场了。
+再遇到「IP 能通，域名打不开」时，排查顺序就很明确了：先确认设备问的是哪个 DNS 地址，再看服务器是回了正常记录、否定应答，还是根本没回包。就算拿到了正确 IP，程序真正去连对面的端口时，下一步就轮到 [TCP 握手](/posts/computer/network/从openwrt到计网九tcp报文与三次握手/) 出场了。
 
 [^terminology]: [RFC 9499：DNS Terminology](https://www.rfc-editor.org/rfc/rfc9499.html)，见递归解析器、转发器与权威服务器。
 [^dns-wire]: [RFC 1035 §4.1：DNS 消息布局与名称压缩](https://www.rfc-editor.org/rfc/rfc1035.html#section-4.1)，另见 §3 的记录定义和 §4.2 的传输。

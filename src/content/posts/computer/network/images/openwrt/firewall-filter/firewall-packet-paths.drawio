@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="firewall-packet-paths" name="firewall-packet-paths">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="756" pageHeight="462" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="756" height="462" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="570" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="过滤位置" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="599" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="570" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="报文去向" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="599" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="receive" value="网口收包" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="87" width="454" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="prerouting" value="prerouting → 查入站路由" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="170" width="454" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="local-send" value="本机进程发包" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="518" y="87" width="214" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="output-route" value="查出站路由" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="518" y="170" width="214" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="recv-route" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="251" y="137" as="sourcePoint" />
+            <mxPoint x="251" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local-route" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="137" as="sourcePoint" />
+            <mxPoint x="625" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="input" value="input&lt;br&gt;送本机" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="269" width="214" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="to-input" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="131" y="223" as="sourcePoint" />
+            <mxPoint x="131" y="269" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forward" value="forward&lt;br&gt;经路由器转发" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="264" y="269" width="214" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="to-forward" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="371" y="223" as="sourcePoint" />
+            <mxPoint x="371" y="269" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="output" value="output&lt;br&gt;本机发出" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="518" y="269" width="214" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="to-output" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="223" as="sourcePoint" />
+            <mxPoint x="625" y="269" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="socket" value="交给本机协议栈" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="383" width="214" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="postrouting" value="postrouting → 从网口发出" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="264" y="383" width="468" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="deliver" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="131" y="332" as="sourcePoint" />
+            <mxPoint x="131" y="383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forward-send" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="371" y="332" as="sourcePoint" />
+            <mxPoint x="371" y="383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local-send-out" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="332" as="sourcePoint" />
+            <mxPoint x="625" y="383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

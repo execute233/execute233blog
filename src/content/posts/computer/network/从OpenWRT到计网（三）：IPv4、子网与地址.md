@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（三）：IPv4、子网与地址：读懂一个IP包"
+title: "从OpenWRT到计网（三）：IPv4、子网与地址"
 published: 2026-12-05
 section: blog
 description: "用 OpenWrt 的 LAN 和 WAN 读懂 /24 与 /20，从一条回环抓包拆解 IPv4 首部，再对照 netifd 和 Linux 的收发路径。"
@@ -9,7 +9,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-[上一篇](/posts/computer/network/从openwrt到计网二以太网mac与网桥帧怎样经过br-lan/)聊完 `br-lan` 时留了个问题：电脑准备往外发帧之前，怎么知道目的 MAC 该填对方自己的，还是填网关的？
+[上一篇](/posts/computer/network/从openwrt到计网二以太网mac与网桥/)聊完 `br-lan` 时留了个问题：电脑准备往外发帧之前，怎么知道目的 MAC 该填对方自己的，还是填网关的？
 
 拿一个具体例子来看：假设电脑 A 的地址是 `192.168.10.23/24`，它访问 `192.168.10.80` 时可以直接找对方；可一旦目标换成 `192.168.11.80`，就得先把帧交给网关。两个目标 IP 看起来只差一个数字，电脑是怎么分辨「同网段」还是「跨网段」的？
 

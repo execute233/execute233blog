@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（二）：以太网、MAC与网桥：帧怎样经过br-lan"
+title: "从OpenWRT到计网（二）：以太网、MAC与网桥"
 published: 2026-11-10
 section: blog
 description: "从 br-lan 的成员端口出发，拆开以太网帧，解释 MAC 学习、FDB 查表与泛洪，再对照 OpenWrt 配置、Linux 网桥源码和实际收帧结果。"
@@ -8,10 +8,6 @@ category: "计算机网络"
 draft: false
 lang: "zh-CN"
 ---
-
-上一篇把 `lan`、`br-lan`、有线网口和无线 AP 的关系理顺了。接下来顺着看一个最基础的问题：把两台电脑 A 和 B 分别插在路由器的不同 LAN 口上，A 发给 B 的数据，网桥凭什么知道该从 B 所在的那个网口送出去？
-
-要知道，配置文件里的 `list ports` 只是把几个端口拉进了同一个网桥，可没写过「电脑 B 插在 `lan2` 上」。这件事全靠网桥自己边收包边记：每收到一个以太网帧，它就先看一眼**源 MAC**，记下「这个发送者在哪个网口方向」；再看**目的 MAC**，去表里查该往哪个网口转。
 
 ## 先把 br-lan 当成一台交换机
 
@@ -534,7 +530,6 @@ done
 
 到这里，二层网桥的故事就讲清楚了：`br-lan` 靠着源 MAC 学习和目的 MAC 查表，把以太网帧准确送到了目标端口。
 但还有一个问题没回答：**发包端 A 一开始是怎么知道「目的 MAC 该填 B 自己的 MAC，还是填网关 `192.168.10.1` 的 MAC」的？**
-要回答这个问题，就得往上走一层，先看懂 IPv4 地址、子网掩码怎么判断「目标跟我在不在同一个网段」，再看路由表和 ARP 协议是怎么打配合的——这就是我们下一篇要拆解的内容。
 
 [^ether-header]: Linux 的 [`if_ether.h`](https://github.com/gregkh/linux/blob/v5.15.167/include/uapi/linux/if_ether.h)，包括基本长度常量、EtherType 与 `struct ethhdr`；以太网同步及帧格式另见 [IEEE 802.3 资料入口](https://www.ieee802.org/3/)。
 [^type-length]: IEEE Registration Authority 的 [EtherType 说明](https://standards.ieee.org/products-programs/regauth/ethertype/)，区分长度字段与 EtherType 范围。

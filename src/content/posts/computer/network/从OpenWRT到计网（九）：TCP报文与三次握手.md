@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（九）：TCP报文与三次握手：内核怎样建立连接"
+title: "从OpenWRT到计网（九）：TCP报文与三次握手"
 published: 2026-12-06
 section: blog
 description: "对照抓包和 Linux 的监听队列，看 TCP 怎样确认双方的初始序列号，以及 connect、listen 和 accept 各做哪一步。"
@@ -10,7 +10,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-拿到 [DNS](/posts/computer/network/从openwrt到计网八dns域名查询转发与缓存/) 查出的 IP 之后，客户端就要用 TCP 去连对方的服务端口了。写过服务端代码的同学都知道，程序一般先调 `listen()`，再去调 `accept()`。假如服务端刚停在 `listen()` 这一步，故意不往下调 `accept()`，这时候客户端调 `connect()` 还能连上吗？顺着三次握手和内核里的连接队列走一遍，答案马上就清楚了。
+拿到 [DNS](/posts/computer/network/从openwrt到计网八dns/) 查出的 IP 之后，客户端就要用 TCP 去连对方的服务端口了。写过服务端代码的同学都知道，程序一般先调 `listen()`，再去调 `accept()`。假如服务端刚停在 `listen()` 这一步，故意不往下调 `accept()`，这时候客户端调 `connect()` 还能连上吗？顺着三次握手和内核里的连接队列走一遍，答案马上就清楚了。
 
 ## 一个端口能对应多少条连接
 
@@ -72,7 +72,7 @@ TCP 首部固定部分是 20 字节，后面还能再接选项。其中 `Data Of
 
 放到 OpenWrt 上排查问题时，先搞清楚目标地址是不是路由器本机：如果是连路由器自己的服务，才看本机的 `ss` 监听和入站防火墙；如果是电脑穿过路由器连公网服务器，连接不会落在本机，路由器的 `ss` 里看不到对应 socket。抓包只见 `SYN` 重传却没回包，通常是中间链路不通、防火墙直接丢弃，或者回程路由有误；而收到 `RST+ACK` 也不一定就是没监听，防火墙主动拒绝规则（如 `nft` 的 `reject with tcp reset`）一样会回 `RST`。[^tcp] [^nft]
 
-回到开头的问题：只要队列没满，就算服务端停在 `listen()`、还没调 `accept()`，客户端的 `connect()` 照样能成功——连接已经躺在内核的已完成队列里排队了。同样的问题在[下一篇可靠传输](/posts/computer/network/从openwrt到计网十tcp可靠传输确认重传与窗口/)还会再遇到一次：收到对面的 TCP `ACK`，能说明对方的应用程序已经把数据读走了吗？
+回到开头的问题：只要队列没满，就算服务端停在 `listen()`、还没调 `accept()`，客户端的 `connect()` 照样能成功——连接已经躺在内核的已完成队列里排队了。同样的问题在[下一篇可靠传输](/posts/computer/network/从openwrt到计网十tcp可靠传输/)还会再遇到一次：收到对面的 TCP `ACK`，能说明对方的应用程序已经把数据读走了吗？
 
 [^tcp]: [RFC 9293：TCP](https://www.rfc-editor.org/rfc/rfc9293.html)，见报文首部、序列空间、连接建立与重置。
 [^mss]: [RFC 6691：TCP MSS 与选项](https://www.rfc-editor.org/rfc/rfc6691.html)。

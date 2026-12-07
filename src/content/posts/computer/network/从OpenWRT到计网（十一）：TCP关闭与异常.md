@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（十一）：TCP关闭与异常：FIN、RST和TIME_WAIT"
+title: "从OpenWRT到计网（十一）：TCP关闭与异常"
 published: 2026-12-06
 section: blog
 description: "从一次还能收到回复的 EOF 讲起，顺着 FIN、RST 和 Linux 套接字状态，看清 TCP 怎样关闭连接。"
@@ -10,7 +10,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-[上一篇](/posts/computer/network/从openwrt到计网十tcp可靠传输确认重传与窗口/)里，`ACK` 已经确认了全部数据，连接却还开着。换个场景：客户端发完 `cat`，服务端读到 EOF，回了一条 `OK`，客户端还能收到。既然服务端已经读到了「文件结束」，这条回复为什么发得出去？因为 TCP 的两个发送方向各有自己的终点。[^close-rfc] [^shutdown] [^recv]
+[上一篇](/posts/computer/network/从openwrt到计网十tcp可靠传输/)里，`ACK` 已经确认了全部数据，连接却还开着。换个场景：客户端发完 `cat`，服务端读到 EOF，回了一条 `OK`，客户端还能收到。既然服务端已经读到了「文件结束」，这条回复为什么发得出去？因为 TCP 的两个发送方向各有自己的终点。[^close-rfc] [^shutdown] [^recv]
 
 ## FIN 只结束一个方向
 
@@ -43,7 +43,7 @@ lang: "zh-CN"
 
 ![半关闭和无未读数据的正常退出可以发送 FIN，启用零时长 SO_LINGER 后关闭可发送 RST](./images/openwrt/tcp-close/tcp-close-outcomes.svg)
 
-在 Linux 上，已经建立的连接如果在关闭时还有未读数据，内核可以发 `RST`，让对端知道连接被中止。也可以在单个 socket 上开启 `SO_LINGER` 并把等待时长设为 `0`，让示例中的 `close()` 走中止分支。对端收到并接受 `RST` 后，读取可能以 `ECONNRESET` 失败。此前已经读到一部分数据也有可能，不能把它看成完整请求已成功送达。[^socket] [^close-rfc] [^tcp-src] [^tcp-in]
+在 Linux 上，已经建立的连接如果在关闭时还有未读数据，内核可以发 `RST`，让对端知道连接被中止。也可以在单个 socket 上开启 `SO_LINGER` 并把等待时长设为 `0`，让 `close()` 走中止分支。对端收到并接受 `RST` 后，读取可能以 `ECONNRESET` 失败。此前已经读到一部分数据也有可能，不能把它看成完整请求已成功送达。[^socket] [^close-rfc] [^tcp-src] [^tcp-in]
 
 如果主机直接断电，内核没有机会收尾，对端不会因为断电本身立刻收到 `FIN` 或 `RST`。连接当时如果空闲，又没有启用保活或应用自己的探测，对端可能暂时感觉不到变化；有数据在传时，则可能先看到重传。收到复位和一直等不到应答，是两种不同的排查线索。[^tcp-timer] [^sysctl]
 
@@ -57,130 +57,15 @@ lang: "zh-CN"
 
 在 OpenWrt 上看这些状态，先确认连接是否终止在路由器本机。服务跑在路由器上，可以用本机的 `ss` 看端点；OpenWrt 如果只负责转发，就到客户端或服务端看 `ss`，在路由器上用抓包对照经过的报文。路由器的连接跟踪也会维护状态和超时，下一篇再把它和端点的状态分开。[^ss]
 
-## 用同一个程序观察半关闭、退出和复位
+## 对照半关闭、退出和复位
 
-这个程序用回环地址连接服务端，在 `half`、`exit`、`reset` 三种模式里都先发 `cat`。`half` 模式下，服务端读到 EOF 后等一次回车，然后回复 `OK`；另外两种模式不回复，便于单独看客户端结束连接时的报文。[^shutdown] [^recv] [^socket]
+回到开头的例子，假设客户端通过回环地址（端口 `18082`）连上服务端后先发 `cat`，再用三种方式结束连接：[^shutdown] [^recv] [^socket]
 
-```c title="tcp-close.c"
-#include <arpa/inet.h>
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <unistd.h>
+- **半关闭**：客户端发完 `cat` 后调用 `shutdown(fd, SHUT_WR)`，保持接收端打开；服务端读到 EOF 后稍作等待再回复 `OK`，随后关闭。
+- **直接退出**：客户端发完 `cat` 后不显式调用 `close()`，进程直接退出，由内核释放描述符；服务端读到 EOF 后直接关闭，不再回复。
+- **复位**：客户端发完 `cat` 后，给 socket 设置零时长 `SO_LINGER`（`l_onoff = 1, l_linger = 0`）再调用 `close()`；服务端同样不回复。
 
-static void die(const char *what)
-{
-    perror(what);
-    exit(EXIT_FAILURE);
-}
-
-static void send_text(int fd, const char *text)
-{
-    size_t left = strlen(text);
-    while (left > 0) {
-        ssize_t n = send(fd, text, left, MSG_NOSIGNAL);
-        if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) die("send");
-        text += n;
-        left -= (size_t)n;
-    }
-}
-
-static int read_until_end(int fd)
-{
-    char buf[64];
-    for (;;) {
-        ssize_t n = recv(fd, buf, sizeof buf, 0);
-        if (n > 0) {
-            printf("recv: %.*s\n", (int)n, buf);
-        } else if (n == 0) {
-            puts("recv: EOF");
-            return 0;
-        } else if (errno != EINTR) {
-            if (errno != ECONNRESET) die("recv");
-            puts("recv: ECONNRESET");
-            return 1;
-        }
-    }
-}
-
-int main(int argc, char **argv)
-{
-    if (argc != 3 ||
-        (strcmp(argv[1], "server") && strcmp(argv[1], "client")) ||
-        (strcmp(argv[2], "half") && strcmp(argv[2], "exit") &&
-         strcmp(argv[2], "reset"))) {
-        fprintf(stderr, "usage: %s server|client half|exit|reset\n", argv[0]);
-        return EXIT_FAILURE;
-    }
-    setvbuf(stdout, NULL, _IOLBF, 0);
-    int half = strcmp(argv[2], "half") == 0;
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) die("socket");
-    struct sockaddr_in addr = {
-        .sin_family = AF_INET, .sin_port = htons(18082),
-        .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
-    };
-
-    if (strcmp(argv[1], "server") == 0) {
-        int one = 1;
-        if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one) < 0)
-            die("setsockopt SO_REUSEADDR");
-        if (bind(fd, (struct sockaddr *)&addr, sizeof addr) < 0) die("bind");
-        if (listen(fd, 4) < 0) die("listen");
-        puts("listening");
-        int conn = accept(fd, NULL, NULL);
-        if (conn < 0) die("accept");
-        if (read_until_end(conn) == 0 && half) {
-            puts("press Enter to reply");
-            if (getchar() == EOF) return EXIT_FAILURE;
-            send_text(conn, "OK");
-        }
-        close(conn);
-    } else {
-        if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0)
-            die("connect");
-        send_text(fd, "cat");
-        if (half) {
-            // 只结束发送，保留描述符接收服务端的回复。
-            if (shutdown(fd, SHUT_WR) < 0) die("shutdown");
-            read_until_end(fd);
-        } else if (strcmp(argv[2], "exit") == 0) {
-            // 不显式 close，进程退出时由内核释放描述符。
-            return 0;
-        } else {
-            // 只作用于这个 socket：关闭时中止连接。
-            struct linger abort_on_close = { .l_onoff = 1, .l_linger = 0 };
-            if (setsockopt(fd, SOL_SOCKET, SO_LINGER, &abort_on_close,
-                           sizeof abort_on_close) < 0) die("setsockopt");
-        }
-    }
-    close(fd);
-    return 0;
-}
-```
-
-先编译，再分别在两个终端启动服务端和客户端。要对照退出和复位，把两边命令的 `half` 都换成 `exit` 或 `reset`，每种模式重新启动一对进程。`tcpdump` 只看这个示例用的回环端口。[^ss] [^tcpdump]
-
-```sh
-cc -std=c11 -Wall -Wextra -O2 tcp-close.c -o tcp-close
-
-# 终端一：先启动服务端。
-./tcp-close server half
-
-# 终端二：连接并关掉发送方向，然后等回复。
-./tcp-close client half
-
-# 终端三：可以在启动两端前打开抓包。
-sudo tcpdump -ni lo 'tcp port 18082'
-
-# 服务端提示按回车时，先看两个端点的状态，再让服务端回复。
-ss -tan '( sport = :18082 or dport = :18082 )'
-```
-
-等回车时，`ss` 中客户端是 `FIN-WAIT-2`，服务端是 `CLOSE-WAIT`。按下回车后，客户端先读到 `OK`，再读到 EOF；重新执行 `ss -tan` 可以看到客户端一侧的 `TIME-WAIT`。对应报文里，相对序列号各从两端自己的 `SYN` 算起。下表去掉了握手和单独确认数据的几行，保留和半关闭有关的部分。`tcpdump` 的 `[F.]` 表示 `FIN+ACK`，`[.]` 表示只有 `ACK` 标志。[^ss] [^tcpdump]
+用 `ss -tan '( sport = :18082 or dport = :18082 )'` 和 `tcpdump -ni lo 'tcp port 18082'` 可以对照这三种过程。半关闭等待回复期间，`ss` 中客户端停在 `FIN-WAIT-2`，服务端停在 `CLOSE-WAIT`；服务端发出 `OK` 并关闭后，客户端先读到 `OK`，再读到 EOF，重新执行 `ss -tan` 可以看到客户端一侧的 `TIME-WAIT`。下表去掉了握手和单独确认数据的几行，按两端各自 `SYN` 起算的相对序列号，只保留和半关闭有关的部分（`[F.]` 表示 `FIN+ACK`，`[.]` 表示只有 `ACK` 标志）：[^ss] [^tcpdump]
 
 | 方向 | `tcpdump` 摘录 | 怎样读 |
 | --- | --- | --- |
@@ -190,7 +75,7 @@ ss -tan '( sport = :18082 or dport = :18082 )'
 | 服务端 → 客户端 | `[F.] seq 3, ack 5, length 0` | 服务端发完后才结束自己的发送方向。 |
 | 客户端 → 服务端 | `[.] ack 4, length 0` | 客户端确认了 `OK` 和服务端的 `FIN`。 |
 
-换成 `exit`，服务端也是先读到 `cat`，再读到 EOF。这时它不等回复，抓包中它用 `[F.] seq 1, ack 5` 同时确认客户端的 `FIN`、送出自己的 `FIN`，加上客户端最后的确认，共三个关闭报文段。换成 `reset`，服务端已经读到 `cat`，下一次 `recv()` 却报 `ECONNRESET`；服务端确认数据到 `ack 4` 后，收到的是客户端的 `[R.]`。两种模式都读到了同一段正文，区分点在于最后一次读到的是 EOF 还是错误。
+换成直接退出，服务端也是先读到 `cat`，再读到 EOF。这时它不发回复，抓包中用 `[F.] seq 1, ack 5` 同时确认客户端的 `FIN`、送出自己的 `FIN`，加上客户端最后的确认，共三个关闭报文段。换成复位，服务端已经读到 `cat`，下一次 `recv()` 却报 `ECONNRESET`；服务端确认数据到 `ack 4` 后，收到的是客户端的 `[R.]`。两种方式都读到了同一段正文，区分点在于最后一次读到的是 EOF 还是错误。
 
 ## 沿着 Linux 源码对照这些状态
 

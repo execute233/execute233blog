@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（十二）：连接跟踪与NAT：多台设备怎样共用出口"
+title: "从OpenWRT到计网（十二）：连接跟踪与NAT"
 published: 2026-12-07
 section: blog
 description: "对照 LAN、WAN 和连接跟踪表，看 OpenWrt 怎样改写两条 TCP 连接，又怎样把回包送回各自的设备。"
@@ -9,8 +9,6 @@ category: "计算机网络"
 draft: true
 lang: "zh-CN"
 ---
-
-两台设备同时连同一个服务器，凑巧都用了本地端口 `40001`。经过 OpenWrt 发出去以后，两条连接的源 IP 都变成了同一个 WAN 口地址。要是源端口还都留着 `40001`，服务器收到的五元组就完全撞车，分不出谁是谁了。对照 LAN 和 WAN 两侧的握手包，就能直接看到路由器是怎么解开这个冲突的：一条保留 `40001`，另一条被改成了 `31410`。[^nat] [^tcp-nat]
 
 ## 同一个出口地址，两个源端口
 
@@ -63,7 +61,7 @@ B  ESTABLISHED [ASSURED]
 
 ## 三种「已建立」各自在哪看
 
-[上一篇](/posts/computer/network/从openwrt到计网十一tcp关闭与异常finrst和time_wait/)里我们用 `ss` 看过本机 TCP 连接的状态。但 OpenWrt 在这里只是帮忙转发，这两条连接既不是连向路由器自己的，也不是路由器发起的，所以在 OpenWrt 上跑 `ss` 根本找不到对应的 socket，只有 `conntrack -L` 能看到它们。
+[上一篇](/posts/computer/network/从openwrt到计网十一tcp关闭与异常/)里我们用 `ss` 看过本机 TCP 连接的状态。但 OpenWrt 在这里只是帮忙转发，这两条连接既不是连向路由器自己的，也不是路由器发起的，所以在 OpenWrt 上跑 `ss` 根本找不到对应的 socket，只有 `conntrack -L` 能看到它们。
 
 写 nftables 规则时经常看到 `ct state established`，它和 `conntrack -L` 里打印出来的 TCP 状态（比如 `ESTABLISHED`）虽然名字看着像，但压根不是一回事。[^ct-meta] [^ct-man] [^ct-tcp]
 

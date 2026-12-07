@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（六）：UDP、端口与socket：把数据交给一个进程"
+title: "从OpenWRT到计网（六）：UDP、端口与socket"
 published: 2026-12-06
 section: blog
 description: "用 OpenWrt 的 DNS 服务读懂 UDP 端口、socket 绑定与数据报边界，再沿 Linux 源码看数据怎样入队，以及端口不可达从哪儿来。"
@@ -9,7 +9,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-拿到 OpenWrt 的 IP 之后，你既能 `ping` 它，也能向它发 DNS 查询。[上一篇](/posts/computer/network/从openwrt到计网五icmp与ping能通和不能通分别说明什么/)里的 `ping` 请求由系统内核直接回掉；而发过来的 DNS 查询，内核自己答不上来，得交给 `dnsmasq` 这个进程去处理。两种包都发往同一个 IP，内核是怎么把它们分开、准确送到对应程序手里的？
+拿到 OpenWrt 的 IP 之后，你既能 `ping` 它，也能向它发 DNS 查询。[上一篇](/posts/computer/network/从openwrt到计网五icmp与ping/)里的 `ping` 请求由系统内核直接回掉；而发过来的 DNS 查询，内核自己答不上来，得交给 `dnsmasq` 这个进程去处理。两种包都发往同一个 IP，内核是怎么把它们分开、准确送到对应程序手里的？
 
 第一步先看 IPv4 首部里的协议号：ICMP 是 `1`，TCP 是 `6`，UDP 是 `17`。包交给本机、认出协议号是 `17`（UDP）后，内核再去读 UDP 首部里的端口号，顺着端口找到能接这条数据的那个 socket（套接字），最后才交到进程手里。[^ip-input] [^udp] [^rfc768]
 

@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（七）：DHCP：设备为什么能自动获得地址"
+title: "从OpenWRT到计网（七）：DHCP"
 published: 2026-12-06
 section: blog
 description: "从设备还没有 IPv4 地址时发出的第一条广播讲起，读懂 DHCP 报文、地址池、静态租约和续租，再对照 OpenWrt 的 WAN 与 LAN。"
@@ -12,7 +12,7 @@ lang: "zh-CN"
 
 电脑刚连上 Wi-Fi，网线和无线其实已经能收发二层帧了，但离真正上网还差四样东西：自己用哪个 IPv4 地址、子网掩码是多少、出网段把包交给哪个网关、域名去问哪台 DNS 服务器。平时不用手动填这些，全靠 **DHCP（动态主机配置协议）** 自动发下来。
 
-[上一篇](/posts/computer/network/从openwrt到计网六udp端口与socket把数据交给一个进程/)讲到，UDP 靠目的端口把数据交给对应的进程。DHCP 走的也是 UDP——客户端监听 `68` 端口，服务器监听 `67` 端口。可问题是，刚连上网的电脑既还没有自己的 IP，也不知道路由器在哪里，第一条消息怎么发得出去？[^rfc-transport]
+[上一篇](/posts/computer/network/从openwrt到计网六udp端口与socket/)讲到，UDP 靠目的端口把数据交给对应的进程。DHCP 走的也是 UDP——客户端监听 `68` 端口，服务器监听 `67` 端口。可问题是，刚连上网的电脑既还没有自己的 IP，也不知道路由器在哪里，第一条消息怎么发得出去？[^rfc-transport]
 
 ## OpenWrt 一边领地址，一边分地址
 

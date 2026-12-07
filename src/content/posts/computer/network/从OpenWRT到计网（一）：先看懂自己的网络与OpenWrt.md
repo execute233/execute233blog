@@ -646,14 +646,8 @@ default via 10.0.20.1 dev wan
 192.168.10.0/24 dev br-lan proto kernel scope link src 192.168.10.1
 ```
 
-读路由表只要抓三个词：`dev` 是从哪个内核设备发出去，`via` 是下一跳网关的 IP，`src` 是本机发包时默认选用的源 IP。
-顺便留神一个撞名的地方：路由表里的 `proto kernel` 指的是「这条路由是内核根据网卡地址自动生成的」，跟 UCI 配置里的
-`option proto 'static'` 完全是两码事。
-
-到这里，整条证据链就严丝合缝地对上了：
-UCI 配置文件里的 `lan` 指向 `br-lan` → `netifd` 把 `br-lan` 设为三层设备 → Linux 内核把 `192.168.10.1/24` 真正绑在
-`br-lan` 上并生成直连路由。
-开头在界面上看着让人眼花缭乱的几个名字，其实一个活在配置文件里，一个活在 `netifd` 的管理状态里，一个活在 Linux 内核里。
+`dev` 是从哪个内核设备发出去，`via` 是下一跳网关的 IP，`src` 是本机发包时默认选用的源 IP。
+而路由表里的 `proto kernel` 指的是「这条路由是内核根据网卡地址自动生成的」，跟 UCI 配置里的 `option proto 'static'` 完全是两码事。
 
 ## 参考资料
 
