@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="dnsmasq-query-path" name="dnsmasq-query-path">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="820" pageHeight="540" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="820" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="640" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="接收与转发" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="668" y="20" width="140" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="640" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="本地记录与缓存" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="668" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-2" value="" style="fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="640" y="83" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2" value="解析与入缓存" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="668" y="78" width="140" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="udp-in" value="UDP 请求&#xa;forward.c: receive_query()" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="60" y="24" width="260" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="tcp-in" value="TCP 请求&#xa;forward.c: tcp_request()" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="355" y="24" width="260" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="answer-req" value="rfc1035.c: answer_request()&#xa;调 cache.c: cache_find_by_name()" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="155" y="136" width="365" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="local-hit" value="命中本地记录或缓存&#xa;直接返回应答" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="264" width="240" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="fwd-query" value="未命中 → forward_query()&#xa;选上游转发并记录这笔请求" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="365" y="264" width="330" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="reply-query" value="收到上游回包 → reply_query()&#xa;把回包对回原请求" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="365" y="366" width="330" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="extract-addr" value="process_reply() → extract_addresses()&#xa;处理结果、写入缓存并回给客户端" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="345" y="460" width="370" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e-udp-ans" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="canvas" source="udp-in" target="answer-req">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="112" />
+              <mxPoint x="265" y="112" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-tcp-ans" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="canvas" source="tcp-in" target="answer-req">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="112" />
+              <mxPoint x="411" y="112" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ans-hit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="answer-req" target="local-hit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="246" y="234" />
+              <mxPoint x="165" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ans-fwd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="answer-req" target="fwd-query">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="429" y="234" />
+              <mxPoint x="530" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-fwd-reply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="fwd-query" target="reply-query">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-reply-extract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="reply-query" target="extract-addr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

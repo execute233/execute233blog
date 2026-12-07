@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="icmp-kernel-path" name="icmp-kernel-path">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="900" pageHeight="570" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="900" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="705" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="用户态" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="733" y="20" width="140" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="705" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="IPv4 / ICMP 内核" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="733" y="49" width="150" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-2" value="" style="fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="705" y="83" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2" value="本机处理与交付" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="733" y="78" width="150" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ping-user" value="ping 进程 · sendto()&#xa;BusyBox: SOCK_RAW · iputils: SOCK_DGRAM" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="225" y="24" width="420" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-route" value="IPv4 接收 / 路由判定" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="295" y="130" width="280" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-local" value="ip_local_deliver()&#xa;目的地址在本机" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="115" y="236" width="240" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="ip-forward" value="ip_forward()&#xa;目的地址在别处，需要转发" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="545" y="236" width="270" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="icmp-rcv" value="icmp_rcv()&#xa;校验长度与校验和" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="115" y="340" width="240" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="icmp-echo" value="Echo Request&#xa;icmp_echo() → icmp_reply()" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="454" width="214" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ping-rcv" value="Echo Reply&#xa;ping_rcv() → 交给 socket" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="256" y="454" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ttl-exceeded" value="TTL &amp;lt;= 1&#xa;icmp_send() 发超时并丢弃" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15.5;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="488" y="454" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ttl-ok" value="TTL &amp;gt; 1&#xa;TTL 减 1，继续转发" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="712" y="454" width="166" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="e-user-route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="ping-user" target="ip-route">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-route-local" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="ip-route" target="ip-local">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="210" />
+              <mxPoint x="235" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-route-fwd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="ip-route" target="ip-forward">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="210" />
+              <mxPoint x="680" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-local-icmp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="ip-local" target="icmp-rcv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-icmp-echo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="icmp-rcv" target="icmp-echo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="428" />
+              <mxPoint x="131" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-icmp-ping" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="icmp-rcv" target="ping-rcv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="295" y="428" />
+              <mxPoint x="361" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-fwd-ttl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.59;entryY=0;" edge="1" parent="canvas" source="ip-forward" target="ttl-exceeded">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-fwd-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="ip-forward" target="ttl-ok">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="748" y="428" />
+              <mxPoint x="795" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

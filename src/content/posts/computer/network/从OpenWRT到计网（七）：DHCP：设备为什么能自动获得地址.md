@@ -88,7 +88,7 @@ lang: "zh-CN"
 
 ## 地址池、静态租约和客户端手填地址
 
-假设 OpenWrt 的 LAN 口是 `192.0.2.1/24`。在 LuCI「网络 → 接口 → LAN → DHCP 服务器」里，填的「起始值 `100`」意思是**从网络地址 `192.0.2.0` 往后数 100**（也就是 `.100`）；「客户数 `limit=150`」指的是池子一共切出 150 个坑位。所以动态地址池范围是 `192.0.2.100` 到 `192.0.2.249`——注意 `150` 既不是结尾 IP，也不代表总共只能接 150 台设备。[^openwrt-server]
+假设 OpenWrt 的 LAN 口是 `192.0.2.1/24`。在 LuCI「网络 → 接口 → LAN → DHCP 服务器」里，填的「起始值 `100`」意思是**从网络地址 `192.0.2.0` 往后数 100**（也就是 `.100`）；「客户数 `limit=150`」指的是池子一共切出 150 个坑位。所以动态地址池范围是 `192.0.2.100` 到 `192.0.2.249`。[^openwrt-server]
 
 ```text title="/etc/config/dhcp"
 config dhcp 'lan'
@@ -104,15 +104,17 @@ config host
     option ip '192.0.2.20'       # 同一子网内，留在示例动态池之外
 ```
 
-配好上面这段 `config host` 后，打印机本身依然保持「自动获取 IP」就行。它来申请时，`dnsmasq` 一对 MAC 就直接把 `192.0.2.20` 发给它，掩码、网关和 DNS 也照样一起下发。注意「静态租约」只是固定分配这个 IP，不等于无限租期；如果设备换了网卡，或者手机连 Wi-Fi 开着「随机/私有 MAC」，原来的规则就匹配不上了。[^dnsmasq] [^openwrt-server]
+配好上面这段 `config host` 后，机器本身依然保持「自动获取 IP」就行。它来申请时，`dnsmasq` 一对 MAC 就直接把 `192.0.2.20` 发给它，掩码、网关和 DNS 也照样一起下发。注意「静态租约」只是固定分配这个 IP，不等于无限租期；如果设备换了网卡，或者手机连 Wi-Fi 开着「随机/私有 MAC」，原来的规则就匹配不上了。[^dnsmasq] [^openwrt-server]
 
 而在设备网卡里直接手填静态 IP，则是完全绕开 DHCP 自己硬配——设备自己管好掩码和网关，路由器租约表里也不会多出记录。手填的地址一定要避开 `100～249` 这个动态池，或者在服务端配好静态绑定占住坑位，不然路由器不知情，照样可能把这个 IP 分给另一台新连进来的设备。[^rfc-format] [^dnsmasq]
 
 ## 从 LuCI 设置到实际收发
 
-**LAN 服务端（`dnsmasq`）**：在 LuCI 改好配置写进 UCI 后，`dnsmasq.init` 的 `dhcp_add()` 会读取接口子网、`start`、`limit` 和 `leasetime`，调 `ipcalc` 算出首尾地址，生成 `dhcp-range` 参数；`config host` 则变成 `dhcp-host`。收到请求时，`dnsmasq` 的 `dhcp_packet()` 把报文交给 `dhcp_reply()`——遇到 `DISCOVER` 就从池子里挑空闲 IP，遇到 `REQUEST` 就核对租约决定回 `ACK` 还是 `NAK`，最后调 `lease_update_file()` 把租约变化写盘。[^luci-dhcp] [^openwrt-server] [^dnsmasq-recv] [^dnsmasq-reply]
+![OpenWrt 上 LAN 侧由 dnsmasq 处理配置和租约，WAN 侧由 netifd 拉起 udhcpc 并通过 dhcp.script 回写接口参数](./images/openwrt/dhcp/dhcp-openwrt-flow.svg)
 
-**WAN 客户端（`udhcpc`）**：WAN 设为 `proto 'dhcp'` 后，`netifd` 通过 `dhcp.sh` 拉起 BusyBox 的 `udhcpc`。里面 `send_discover()`、`send_select()` 和 `send_renew()` 分别管找服务器、请求选中的地址和续租。没拿到 IP 前，`udhcpc` 靠底层 packet socket 收发；拿到 IP 后，对原服务器的单播续租就改走普通 UDP socket。一收到 `ACK`，`bound` 或 `renew` 事件触发 `/lib/netifd/dhcp.script`，把地址、网关和 DNS 交给 `netifd`。前面 LuCI 高级设置里关掉的「使用默认网关」或「自动获取 DNS」，正是 `netifd` 在这里负责拦截掉的。[^openwrt-client] [^openwrt-hook] [^openwrt-network] [^busybox]
+**LAN 服务端（`dnsmasq`）**：在 LuCI 改好 UCI 后，`dnsmasq.init` 里的 `dhcp_add()` 会读出子网、`start`、`limit` 和 `leasetime`，调 `ipcalc` 算出起止地址并拼出 `dhcp-range`（`config host` 对应变成 `dhcp-host`）。收到报文时，由 `dhcp_packet()` 交给 `dhcp_reply()` 选地址、核对租约并决定回 `ACK` 还是 `NAK`，最后调 `lease_update_file()` 落盘。[^luci-dhcp] [^openwrt-server] [^dnsmasq-recv] [^dnsmasq-reply]
+
+**WAN 客户端（`udhcpc`）**：WAN 设为 `proto 'dhcp'` 后，`netifd` 通过 `dhcp.sh` 拉起 BusyBox 的 `udhcpc`，由 `send_discover()`、`send_select()` 和 `send_renew()` 负责发包。没领到地址前走底层 packet socket，拿到 IP 后再单播续租就改走普通 UDP socket。收到 `ACK` 时，`bound` / `renew` 会触发 `/lib/netifd/dhcp.script` 把地址、网关和 DNS 回传给 `netifd`——前面 LuCI 高级设置里关掉的「使用默认网关」或「自动获取 DNS」，正是 `netifd` 在这一步负责拦掉的。[^openwrt-client] [^openwrt-hook] [^openwrt-network] [^busybox]
 
 ## 抓包时怎么认出这两种 REQUEST
 

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="dhcp-openwrt-flow" name="dhcp-openwrt-flow">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="860" pageHeight="540" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="860" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-title" value="LAN 服务端 · dnsmasq" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;fontStyle=1;verticalAlign=middle;fillColor=none;strokeColor=none;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="20" width="370" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-title" value="WAN 客户端 · udhcpc" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;fontStyle=1;verticalAlign=middle;fillColor=none;strokeColor=none;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="460" y="20" width="370" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-uci" value="LuCI 改配置 → /etc/config/dhcp" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="68" width="370" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-init" value="dnsmasq.init: dhcp_add()&#xa;调 ipcalc 生成 dhcp-range / dhcp-host" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="164" width="370" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-pkt" value="dhcp_packet() → dhcp_reply()&#xa;DISCOVER 挑空闲 IP · REQUEST 核对租约" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="272" width="370" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-lease" value="回 ACK / NAK&#xa;lease_update_file() 写盘租约" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="384" width="370" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-netifd" value="proto 'dhcp' → netifd 经 dhcp.sh&#xa;拉起 BusyBox udhcpc" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="460" y="68" width="370" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-udhcpc" value="send_discover() / send_select() / send_renew()&#xa;领前用 packet socket · 续租改 UDP socket" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15.5;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="450" y="172" width="390" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-script" value="收到 ACK → 触发 bound / renew&#xa;执行 /lib/netifd/dhcp.script" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="460" y="284" width="370" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-apply" value="交回 netifd 应用接口参数&#xa;按开关决定是否装默认网关与 DNS" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="460" y="392" width="370" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lan-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="lan-uci" target="lan-init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lan-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="lan-init" target="lan-pkt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lan-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="lan-pkt" target="lan-lease">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-wan-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="wan-netifd" target="wan-udhcpc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-wan-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="wan-udhcpc" target="wan-script">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-wan-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="wan-script" target="wan-apply">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

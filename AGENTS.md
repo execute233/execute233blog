@@ -99,6 +99,7 @@
 - `docs/examples/posts/` 保存原有示例文章与配套图片，仅作语法和结构参考，不参与站点构建、RSS 或搜索索引。
 - 正式文章写入 `src/content/posts/`；不要把参考示例整批复制回内容目录，也不要将示例日期、标题与占位内容直接作为正式文章发布。
 - frontmatter 字段以 `src/content/config.ts` 为准，扩展语法以当前 `astro.config.mjs` 和 `src/plugins/` 为准；历史示例中的说明不覆盖当前实现。
+- OpenWrt 计网系列的正文、表格、配图和替代文本统一用 `byte` 或 `bytes`，不写「字节」。数量与单位之间留空格，例如 `1 byte`、`2 bytes`。
 
 ### SVG 配图与暗色模式
 

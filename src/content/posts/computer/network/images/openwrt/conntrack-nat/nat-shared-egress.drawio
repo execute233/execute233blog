@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="nat-shared-egress" name="nat-shared-egress">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="756" pageHeight="348" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="756" height="348" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="568" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="改写前的源" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="597" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="568" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="改写后的源" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="597" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="client-A" value="A" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="170" width="36" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-A" value="192.0.2.10:40001" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="73" y="158" width="211" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-A" value="198.51.100.7:40001" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="332" y="158" width="213" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="snat-A" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="284" y="185" as="sourcePoint" />
+            <mxPoint x="331" y="185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="to-server-A" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="185" as="sourcePoint" />
+            <mxPoint x="583" y="185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="client-B" value="B" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="260" width="36" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="lan-B" value="192.0.2.11:40001" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="73" y="248" width="211" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-B" value="198.51.100.7:31410" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="332" y="248" width="213" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="snat-B" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="284" y="275" as="sourcePoint" />
+            <mxPoint x="331" y="275" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="to-server-B" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="275" as="sourcePoint" />
+            <mxPoint x="583" y="275" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lan-column" value="LAN 上的源" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="73" y="111" width="211" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="wan-column" value="WAN 上的源" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=23;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="332" y="111" width="213" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="server-column" value="共同的目的" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="583" y="111" width="153" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="198.51.100.80&lt;br&gt;TCP 8080" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="583" y="158" width="152" height="143" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -10,7 +10,7 @@ draft: true
 lang: "zh-CN"
 ---
 
-拿到 [DNS](/posts/computer/network/从openwrt到计网八dns域名查询转发与缓存怎样实现/) 查出的 IP 之后，客户端就要用 TCP 去连对方的服务端口了。写过服务端代码的同学都知道，程序一般先调 `listen()`，再去调 `accept()`。假如服务端刚停在 `listen()` 这一步，故意不往下调 `accept()`，这时候客户端调 `connect()` 还能连上吗？顺着三次握手和内核里的连接队列走一遍，答案马上就清楚了。
+拿到 [DNS](/posts/computer/network/从openwrt到计网八dns域名查询转发与缓存/) 查出的 IP 之后，客户端就要用 TCP 去连对方的服务端口了。写过服务端代码的同学都知道，程序一般先调 `listen()`，再去调 `accept()`。假如服务端刚停在 `listen()` 这一步，故意不往下调 `accept()`，这时候客户端调 `connect()` 还能连上吗？顺着三次握手和内核里的连接队列走一遍，答案马上就清楚了。
 
 ## 一个端口能对应多少条连接
 
@@ -52,80 +52,21 @@ TCP 首部固定部分是 20 字节，后面还能再接选项。其中 `Data Of
 
 ## 顺着 Linux 源码找这三条包
 
-把三次握手对照到 Linux 内核源码里，路线非常干脆：客户端调用 `connect()` 后，IPv4 路径从 `tcp_v4_connect()` 进场，再交给 `tcp_connect()` 填好初始序列号和选项把 `SYN` 发出去。服务端这边收包进 `tcp_v4_rcv()` 查找 socket，匹配到监听 socket 后，走 `tcp_v4_conn_request()` 和 `tcp_conn_request()` 创建半连接请求对象（`request_sock`），并用 `tcp_make_synack()` 构造 `SYN+ACK` 回复。[^ipv4-input] [^tcp-input] [^tcp-output]
+![三次握手对应到 Linux 内核，客户端经 tcp_v4_connect() 发起，服务端创建半连接并转入已完成队列等待 accept()](./images/openwrt/tcp-handshake/tcp-handshake-kernel.svg)
 
-等第三个 `ACK` 到达，内核通过 `tcp_check_req()` 核对序列号与确认号，接着调 `tcp_v4_syn_recv_sock()` 创建正式的子 socket，再由 `inet_csk_complete_hashdance()` 把临时的请求对象换成子 socket 并塞进已完成队列。等到应用终于调了 `accept()`，`inet_csk_accept()` 就从这个队列里直接摘一个现成的子 socket 交给它。[^ipv4-input] [^tcp-small] [^inet-csk]
+结合上面的流程对照 Linux 源码：客户端调 `connect()` 后，从 `tcp_v4_connect()` 进场，经 `tcp_connect()` 填好初始序列号与选项发出 `SYN`。服务端这边 `tcp_v4_rcv()` 找到监听 socket 后，走 `tcp_v4_conn_request()` 和 `tcp_conn_request()` 建出半连接对象 `request_sock`，再用 `tcp_make_synack()` 回发 `SYN+ACK`。[^ipv4-input] [^tcp-input] [^tcp-output]
+
+等第三个 `ACK` 到达，`tcp_check_req()` 核对序号无误，由 `tcp_v4_syn_recv_sock()` 创建正式子 socket，再经 `inet_csk_complete_hashdance()` 替换掉半连接对象并塞进已完成队列。应用层随后调 `accept()` 时，`inet_csk_accept()` 直接从这个队列摘出就绪的子 socket 返回。[^ipv4-input] [^tcp-small] [^inet-csk]
 
 ## 看看 connect 返回时，服务端在做什么
 
-下面这个小程序同时能当服务端和客户端用。服务端加上 `wait` 参数后，会在 `listen()` 完卡住等回车才去调 `accept()`；客户端加上 `wait` 参数，则会在连上后挂着先不退出，方便我们另开终端去查队列。
-
-```c title="tcp-open.c"
-#include <arpa/inet.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <unistd.h>
-
-static void check(int result, const char *call)
-{
-    if (result >= 0) return;
-    perror(call);
-    exit(EXIT_FAILURE);
-}
-
-int main(int argc, char **argv)
-{
-    if (argc < 2 || (strcmp(argv[1], "server") && strcmp(argv[1], "client")))
-        return EXIT_FAILURE;
-    struct sockaddr_in addr = {
-        .sin_family = AF_INET, .sin_port = htons(18080)
-    };
-    inet_pton(AF_INET, "192.0.2.2", &addr.sin_addr);
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    check(fd, "socket");
-
-    if (!strcmp(argv[1], "server")) {
-        check(bind(fd, (struct sockaddr *)&addr, sizeof addr), "bind");
-        check(listen(fd, 8), "listen");
-        puts("listening");
-        fflush(stdout);
-        // 按回车之前，内核仍可完成握手并把连接放进队列。
-        if (argc > 2) (void)getchar();
-        int peer = accept(fd, NULL, NULL);
-        check(peer, "accept");
-        puts("accepted");
-        close(peer);
-    } else {
-        check(connect(fd, (struct sockaddr *)&addr, sizeof addr), "connect");
-        puts("connected");
-        fflush(stdout);
-        if (argc > 2) (void)getchar();
-    }
-    close(fd);
-}
-```
-
-没有独立测试环境的话，把代码里的 `192.0.2.2` 改成 `127.0.0.1`，直接在一台 Linux 主机上开几个终端配合 `tcpdump -i lo` 就能抓包观察。[^tcpdump] [^ss]
-
-```sh
-cc -std=c11 -Wall -Wextra -O2 tcp-open.c -o tcp-open
-# 先单独运行一次 client，看看没有服务监听时会收到什么。
-./tcp-open client
-# 终端一：
-./tcp-open server wait
-# 终端二：
-./tcp-open client wait
-# 终端三：在服务端查看已排队的连接。
-ss -lnt 'sport = :18080'
-```
+把上面的过程放到真实 Linux 主机上对照（例如服务端按 `backlog = 8` 调 `listen()` 后暂不调 `accept()`，再用 `ss -lnt` 看监听状态），客户端、服务端和线上报文的对应关系一目了然：[^ss]
 
 | 服务端当时的状态 | 线上报文 | 客户端和服务端看到的结果 |
 | --- | --- | --- |
-| 端口没有 TCP 监听 | `SYN` 后收到 `RST+ACK` | 客户端报错 `Connection refused`。 |
-| 已 `listen()`，停在 `accept()` 之前 | `SYN`、`SYN+ACK`、`ACK` | 客户端打印 `connected`；监听行显示 `Recv-Q` 为 `1`、`Send-Q` 为 `8`。 |
-| 服务端按回车继续执行 `accept()` | 不用再重新握手 | 服务端打印 `accepted`，从队列取走那条连接。 |
+| 端口没有 TCP 监听 | `SYN` 后收到 `RST+ACK` | 客户端 `connect()` 报错 `Connection refused`。 |
+| 已 `listen()`，停在 `accept()` 之前 | `SYN`、`SYN+ACK`、`ACK` | 客户端 `connect()` 返回成功；监听行显示 `Recv-Q` 为 `1`、`Send-Q` 为 `8`。 |
+| 服务端随后执行 `accept()` | 不用再重新握手 | 服务端直接从已完成队列取走那条连接并返回新描述符。 |
 
 用 `tcpdump -S` 看一次抓包的绝对序列号：客户端的 `SYN` 是 `718902210`，服务端回的确认号是 `718902211`；服务端的 `SYN` 是 `2177012897`，客户端最后确认的是 `2177012898`。两个方向各加 `1`，和上面的图完全对得上。[^tcpdump]
 

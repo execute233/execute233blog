@@ -90,18 +90,7 @@ lang: "zh-CN"
 
 至于发包方这边怎么收回应答：`iputils` 走 `SOCK_DGRAM` 的话，内核里的 `ping_rcv()` 会按 Identifier 直接把应答塞回对应的 socket；BusyBox 走 `SOCK_RAW` 的话，则由它自己在用户态挑出属于自己的回包。整个收发和转发分支串起来就这几站：[^linux-input] [^linux-icmp] [^linux-ping] [^busybox]
 
-```text
-目标地址在本机
-  ip_local_deliver()
-  └─ icmp_rcv()
-     ├─ Echo Request → icmp_echo() → icmp_reply()
-     └─ Echo Reply   → ping_rcv() → ICMP 数据报 socket
-
-目标地址在别处，需要转发
-  ip_forward()
-  ├─ TTL <= 1 → 发送 ICMP Time Exceeded，丢弃原包
-  └─ TTL 足够 → 减少 TTL，继续走转发路径
-```
+![ping 从用户态进入 IPv4 路由判定，本机交付走 icmp_rcv() 和 ping_rcv()，转发时按 TTL 决定递减转发或由 icmp_send() 发超时](./images/openwrt/icmp-ping/icmp-kernel-path.svg)
 
 顺着这张图看一眼下面的转发分支：`ip_forward()` 在减 TTL 之前会先判断 `ttl <= 1`。一旦命中，它就调 `icmp_send()` 往回发一条 `Type 11 / Code 0`（`ICMP_TIME_EXCEEDED` / `ICMP_EXC_TTL`），然后把原包扔掉。注意这只针对**需要继续转发给下一跳的包**——如果一个 `TTL=1` 的包目的地就是这台路由器自己，它会走上面的 `ip_local_deliver()` 正常收下，根本不会触发超时报错。[^linux-forward] [^routers]
 

@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="tcp-handshake-kernel" name="tcp-handshake-kernel">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="540" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="col-client" value="客户端" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;fontStyle=1;verticalAlign=middle;fillColor=none;strokeColor=none;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="18" width="330" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="col-server" value="服务端" style="whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;fontStyle=1;verticalAlign=middle;fillColor=none;strokeColor=none;align=center;" vertex="1" parent="canvas">
+          <mxGeometry x="490" y="18" width="360" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cli-syn" value="connect() → tcp_v4_connect()&#xa;tcp_connect() 填序列号与选项" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="64" width="330" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="srv-syn" value="tcp_v4_rcv() 查找监听 socket&#xa;tcp_v4_conn_request() → tcp_conn_request()" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="490" y="64" width="360" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="srv-synack" value="创建 request_sock 入半连接&#xa;tcp_make_synack() 构造回复" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="490" y="176" width="360" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="cli-ack" value="收到 SYN+ACK，回复 ACK&#xa;客户端连接变为已建立" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="290" width="330" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="srv-req" value="tcp_check_req() 核对序号&#xa;tcp_v4_syn_recv_sock() 建子 socket" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="490" y="290" width="360" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="srv-accept" value="inet_csk_complete_hashdance() 放入队列&#xa;accept() → inet_csk_accept() 取出子 socket" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16.5;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="canvas">
+          <mxGeometry x="490" y="410" width="360" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e-syn" value="SYN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;verticalAlign=bottom;" edge="1" parent="canvas" source="cli-syn" target="srv-syn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-srv-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="srv-syn" target="srv-synack">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-synack" value="SYN + ACK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;verticalAlign=bottom;" edge="1" parent="canvas" source="srv-synack" target="cli-ack">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ack" value="ACK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;verticalAlign=bottom;" edge="1" parent="canvas" source="cli-ack" target="srv-req">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-srv-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="canvas" source="srv-req" target="srv-accept">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

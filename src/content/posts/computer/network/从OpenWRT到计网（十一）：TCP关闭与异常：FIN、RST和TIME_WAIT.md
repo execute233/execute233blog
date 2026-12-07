@@ -14,9 +14,9 @@ lang: "zh-CN"
 
 ## FIN 只结束一个方向
 
-客户端调用 `shutdown(fd, SHUT_WR)`，意思是「我这边发完了」。TCP 会把 `FIN` 排到这一方向已经写入的数据之后。客户端仍然持有同一个文件描述符，也能继续 `recv()`。服务端读完 `FIN` 之前的字节后，再用非零长度调用 `recv()`，才会读到 `0`，也就是 EOF。此时服务端还能写入 `OK`，因为服务端到客户端的发送方向没有关。应用协议可以利用这个行为，让请求的 EOF 作为服务端开始回复的信号。[^close-rfc] [^shutdown] [^recv] [^tcp-output]
+客户端调用 `shutdown(fd, SHUT_WR)`，意思是「我这边发完了」。TCP 会把 `FIN` 排到这一方向已经写入的数据之后。客户端仍然持有同一个文件描述符，也能继续 `recv()`。服务端读完 `FIN` 之前的所有数据后，再用非零长度调用 `recv()`，才会读到 `0`，也就是 EOF。此时服务端还能写入 `OK`，因为服务端到客户端的发送方向没有关。应用协议可以利用这个行为，让请求的 EOF 作为服务端开始回复的信号。[^close-rfc] [^shutdown] [^recv] [^tcp-output]
 
-![相对序列号 1 至 3 对应 cat，FIN 占用序列号 4，确认到 FIN 后 Ack 为 5](./images/openwrt/tcp-close/tcp-fin-sequence.svg)
+![cat 的 3 bytes 分别占用序列号 1 至 3，FIN 占用序列号 4，确认到 FIN 后 Ack 为 5](./images/openwrt/tcp-close/tcp-fin-sequence.svg)
 
 沿用相对序列号，假设客户端的 `SYN` 是 `0`，`cat` 就占用 `1`、`2`、`3`。服务端只确认数据时回 `Ack=4`；如果接下来收到 `Seq=4` 的 `FIN`，确认号就推进到 `5`。`FIN` 可以跟最后一段数据放在同一个报文段里，也可以单独发。即使抓包显示 `length 0`，它仍然占一个序列号。接收端要按序处理这个结束标记，所以前面缺了一段数据时，先到的 `FIN` 不会让应用提前读到 EOF。[^segments] [^tcp-in] [^tcpdump]
 
@@ -186,7 +186,7 @@ ss -tan '( sport = :18082 or dport = :18082 )'
 | --- | --- | --- |
 | 客户端 → 服务端 | `[F.] seq 4, ack 1, length 0` | 客户端的 `cat` 用了 `1` 至 `3`，再用 `4` 结束发送。 |
 | 服务端 → 客户端 | `[.] ack 5, length 0` | 服务端确认了 `cat` 和客户端的 `FIN`。 |
-| 服务端 → 客户端 | `[P.] seq 1:3, ack 5, length 2` | 服务端仍能发 `OK`，这两个字节用的是它自己的序列号。 |
+| 服务端 → 客户端 | `[P.] seq 1:3, ack 5, length 2` | 服务端仍能发 `OK`（2 bytes），用的是它自己的序列号。 |
 | 服务端 → 客户端 | `[F.] seq 3, ack 5, length 0` | 服务端发完后才结束自己的发送方向。 |
 | 客户端 → 服务端 | `[.] ack 4, length 0` | 客户端确认了 `OK` 和服务端的 `FIN`。 |
 
@@ -194,11 +194,11 @@ ss -tan '( sport = :18082 or dport = :18082 )'
 
 ## 沿着 Linux 源码对照这些状态
 
-发送侧可以从 `inet_shutdown()` 看到 `SHUT_WR` 怎样经 IPv4 socket 入口交给 `tcp_shutdown()`。对一个已建立的连接，`tcp_close_state()` 会把它转成 `FIN_WAIT1`，再由 `tcp_send_fin()` 将 `FIN` 放进发送序列，条件允许时也可接在还排队的数据后。若程序走的是 `close()`，则从 `tcp_close()` 进到 `__tcp_close()`：有未读数据时可直接调用 `tcp_send_active_reset()`，开启零时长 linger 的关闭走中止分支，而正常关闭才沿状态表发送 `FIN`。[^inet] [^tcp-src] [^tcp-output]
+![Linux 中 shutdown 与 close 分别走向 FIN 和 RST 分支，接收侧通过 tcp_fin() 和 tcp_reset() 给出 EOF 或 ECONNRESET，TIME_WAIT 由 tcp_time_wait() 接管](./images/openwrt/tcp-close/tcp-close-kernel.svg)
 
-接收侧看 `tcp_fin()`：按序收下 `FIN` 后，它标记接收方向关闭，并按当前状态决定下一步。比如 `ESTABLISHED` 收到 `FIN` 会进入 `CLOSE_WAIT`，`FIN_WAIT2` 收到 `FIN` 则发送确认并进入 `TIME_WAIT`。收到有效复位时，可对照 `tcp_reset()` 给已建立连接设置的错误。应用层观察到的 EOF 和 `ECONNRESET`，就从这两条不同的接收路径来。[^tcp-in]
+对照 Linux 源码走一遍这三条分支：`SHUT_WR` 从 `inet_shutdown()` 进到 `tcp_shutdown()`，由 `tcp_close_state()` 转成 `FIN_WAIT1`，再经 `tcp_send_fin()` 把 `FIN` 放进发送序列；`close()` 则进 `tcp_close()` 和 `__tcp_close()`，有未读数据或开启零时长 linger 时调 `tcp_send_active_reset()` 发 `RST`，正常关闭才沿状态表发送 `FIN`。[^inet] [^tcp-src] [^tcp-output]
 
-还没确认的 `FIN` 走发送端的重传逻辑，可对照 `tcp_retransmit_timer()`。进入 `TIME_WAIT` 后则换成另一套处理：`tcp_time_wait()` 保存必要的序列信息并安排计时，后续包交给 `tcp_timewait_state_process()` 判断。进程退出和内核停止处理这条连接，并不发生在同一时刻。[^tcp-timer] [^minisocks]
+接收侧收到 `FIN` 进 `tcp_fin()`，按当前状态切到 `CLOSE_WAIT`（`ESTABLISHED` 时）或回 ACK 进 `TIME_WAIT`（`FIN_WAIT2` 时）；收到有效复位则走 `tcp_reset()` 为连接设置错误——应用层看到的 EOF 与 `ECONNRESET` 就分别从这两条路径来。还没确认的 `FIN` 仍由 `tcp_retransmit_timer()` 管重传，而进入 `TIME_WAIT` 后会交给 `tcp_time_wait()` 存下序列信息并计时，后续来包交由 `tcp_timewait_state_process()` 判断。[^tcp-in] [^tcp-timer] [^minisocks]
 
 到这里，端点上的 `ss` 已经能回答这条连接在等谁。下一篇看 OpenWrt 转发同一条连接时，怎样在两侧辨认它，以及 NAT 改写地址之后，回包怎么找到原来的设备。
 

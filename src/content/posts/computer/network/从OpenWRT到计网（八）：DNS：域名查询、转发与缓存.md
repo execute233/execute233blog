@@ -1,5 +1,5 @@
 ---
-title: "从OpenWRT到计网（八）：DNS：域名查询、转发与缓存怎样实现"
+title: "从OpenWRT到计网（八）：DNS：域名查询、转发与缓存"
 published: 2026-12-06
 section: blog
 description: "顺着一个 DNS 查询读懂报文、名称压缩、递归和转发，再用 dnsmasq 的日志区分本地应答与缓存。"
@@ -81,7 +81,9 @@ OpenWrt 的「网络 → DHCP/DNS」页面把转发、本地映射和缓存限�
 
 LuCI 会把这些选项写进 UCI。启动 `dnsmasq` 时，`dnsmasq.init` 脚本再把 `server`、`cachesize` 和 `ednspacket_max` 等字段转成 `server`、`cache-size` 和 `edns-packet-max` 交给 `dnsmasq` 加载。[^openwrt] [^luci]
 
-如果往下翻一层看 `dnsmasq` 源码，处理查询的路线很清晰：`forward.c` 里的 `receive_query()` 接到 UDP 请求，交给 `rfc1035.c` 的 `answer_request()` 尝试用本地数据和缓存（通过 `cache.c` 的 `cache_find_by_name()`）直接回答；本地答不出来，再由 `forward_query()` 选一台上游转发出去并记下这笔请求；等上游回包到了，`reply_query()` 把回包和原请求对上号，交给 `process_reply()` 和 `extract_addresses()` 处理并写入缓存。走 TCP 的查询则从 `tcp_request()` 进门，按长度读完消息再走后续解析。[^forward] [^records] [^cache]
+![dnsmasq 收到 UDP 或 TCP 查询后先查本地记录和缓存，未命中再转发上游并把结果写入缓存](./images/openwrt/dns/dnsmasq-query-path.svg)
+
+往下翻一层看 `dnsmasq` 源码，条理和上面的图一致：`forward.c` 的 `receive_query()` 接到 UDP 请求（TCP 则由 `tcp_request()` 按长度读完进门），交给 `rfc1035.c` 的 `answer_request()` 调 `cache_find_by_name()` 查本地记录和缓存；命中直接返回，答不出来才由 `forward_query()` 记下请求并转给上游。等上游回包，`reply_query()` 把它对回原请求，再经 `process_reply()` 和 `extract_addresses()` 解析入缓存并转交给客户端。[^forward] [^records] [^cache]
 
 ## 同一个名字查两遍
 
@@ -89,15 +91,10 @@ LuCI 会把这些选项写进 UCI。启动 `dnsmasq` 时，`dnsmasq.init` 脚本
 
 ```sh
 # 终端一：上游只提供这个名字，不读取系统的 DNS 配置。
-dnsmasq -k -C /dev/null --no-resolv --no-hosts --bind-interfaces \
-  --listen-address=127.0.0.1 --port=15354 --pid-file=/tmp/dns-upstream.pid \
-  --host-record=cache.example.test,192.0.2.80,120 --log-queries --log-facility=-
+dnsmasq -k -C /dev/null --no-resolv --no-hosts --bind-interfaces --listen-address=127.0.0.1 --port=15354 --pid-file=/tmp/dns-upstream.pid --host-record=cache.example.test,192.0.2.80,120 --log-queries --log-facility=-
 
 # 终端二：只转发给第一个实例，另有一条本地记录。
-dnsmasq -k -C /dev/null --no-resolv --no-hosts --bind-interfaces \
-  --listen-address=127.0.0.1 --port=15353 --pid-file=/tmp/dns-forwarder.pid \
-  --server=127.0.0.1#15354 --host-record=printer.home.arpa,192.0.2.20,10 \
-  --cache-size=128 --log-queries --log-facility=-
+dnsmasq -k -C /dev/null --no-resolv --no-hosts --bind-interfaces --listen-address=127.0.0.1 --port=15353 --pid-file=/tmp/dns-forwarder.pid --server=127.0.0.1#15354 --host-record=printer.home.arpa,192.0.2.20,10 --cache-size=128 --log-queries --log-facility=-
 ```
 
 ```sh

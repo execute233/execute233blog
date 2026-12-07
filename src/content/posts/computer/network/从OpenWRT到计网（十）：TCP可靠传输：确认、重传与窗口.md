@@ -18,42 +18,7 @@ lang: "zh-CN"
 
 TCP 眼里压根没有「一条消息」的概念，它只负责按顺序递送一串字节流。至于哪几个字节才算一条消息，全靠应用自己的协议来划边界。比如我们要发 `cat` 和 `dog`，就在每条前面加一个 4 字节的无符号长度头（网络字节序），拼成 `[长度 3][cat][长度 3][dog]` 一共 14 字节写进连接。发送方完全可以先写前 4 字节，再一口气写完后面 10 字节；接收方只要按顺序拿到全部字节，照着「先读 4 字节长度、再按长度读正文」的规则，一样能干净地拆出 `cat` 和 `dog`。前面讲的 DNS over TCP 也是用 2 字节长度前缀来划分消息的。[^tcp] [^dns-tcp]
 
-下面这段 `read_exact()` 故意写成每次最多只读 2 字节，用来模拟一次 `read()` 只拿到半截数据的情况，逼着循环把它读满——实际写协议虽然不用限制 2 字节，但必须像这样循环读取，同时处理短读、提前遇到 EOF 或不合法的长度。写端的 `write()` 也是一样，一次未必能把数据全部写完，同样得盯着返回的字节数往后推进。[^read] [^write]
-
-```c title="按长度读取一条文本消息"
-#include <arpa/inet.h>
-#include <errno.h>
-#include <unistd.h>
-
-// 1: 读满，0: 起始位置就是 EOF，-1: 出错或只收到一部分。
-static int read_exact(int fd, void *output, size_t size)
-{
-    unsigned char *p = output;
-    size_t done = 0;
-    while (done < size) {
-        size_t want = size - done;
-        if (want > 2) want = 2;  // 方便观察分多次读取。
-        ssize_t n = read(fd, p + done, want);
-        if (n < 0 && errno == EINTR) continue;
-        if (n < 0) return -1;
-        if (n == 0) return done == 0 ? 0 : -1;
-        done += (size_t)n;
-    }
-    return 1;
-}
-
-static int read_frame(int fd, char body[33])
-{
-    uint32_t size_be;
-    int rc = read_exact(fd, &size_be, sizeof size_be);
-    if (rc != 1) return rc;
-
-    uint32_t size = ntohl(size_be);
-    if (size > 32 || read_exact(fd, body, size) != 1) return -1;
-    body[size] = '\0';  // 示例的正文是文本。
-    return 1;
-}
-```
+因为一次 `read()` 可能只拿到半截数据，也可能会把前后两条一起读出来，接收端不能指望「调一次 `read()` 恰好等于一条消息」，而是必须按指定长度循环读取，同时处理短读、提前遇到 EOF 或不合法的长度。写端的 `write()` 也是一样，一次未必能把数据全部写完，同样得盯着返回的字节数往后推进。[^read] [^write]
 
 这也顺便回答了上一篇留下的问题：`write()` 返回成功，只代表本地内核把数据收进了发送缓冲区，不代表包已经发到了对面；就算后来收到了 TCP `ACK`，也只说明对端内核确认收到了这批字节并放在接收缓冲区里，对面程序可能还没调用 `read()`。如果业务上非要确认对方已经处理完（比如扣款或下单成功），必须由应用协议自己回一个确认消息，不能拿 TCP `ACK` 当业务回执。[^tcp] [^write]
 
@@ -83,7 +48,7 @@ static int read_frame(int fd, char body[33])
 
 ## 少了第一段，还能读出 cat 和 dog 吗
 
-把这套机制放到隔离的虚拟网卡里实测一下：发送端打开 `TCP_NODELAY`（关掉合并小包的 Nagle 算法，让两次 `write()` 分别发包），先写 4 字节长度，再写剩下的 10 字节；接收端继续用前面每次最多读 2 字节的写法。不管是正常传输，还是故意丢掉第一段数据，服务端最后照样能按顺序拆出 `cat` 和 `dog`。[^tcp-linux]
+把这套机制放到隔离的虚拟网卡里实测一下：发送端打开 `TCP_NODELAY`（关掉合并小包的 Nagle 算法，让两次 `write()` 分别发包），先写 4 字节长度，再写剩下的 10 字节；接收端则每次最多只读 2 字节、按长度循环凑齐。不管是正常传输，还是故意丢掉第一段数据，服务端最后照样能按顺序拆出 `cat` 和 `dog`。[^tcp-linux]
 
 下面只摘出丢包重传那几行抓包，序列号采用相对值：
 
@@ -100,9 +65,11 @@ static int read_frame(int fd, char body[33])
 
 ## 内核把乱序数据放在哪里
 
-对照到 Linux 内核源码里，接收路径上的 `tcp_data_queue()` 会检查每个段的序列号：按序到达的直接放进接收队列等应用读取，前面还缺一段的就先放进乱序队列；等缺口补齐，再由 `tcp_ofo_queue()` 把接上的乱序数据一并移交出来。反过来发送方收到确认后，交给 `tcp_ack()` 更新累计确认和 SACK 状态，清理已经确认的数据。[^linux-in]
+![Linux 接收侧通过 tcp_data_queue() 分出接收队列与乱序队列，发送侧经 tcp_ack()、tcp_write_xmit() 与重传定时器控制发送与恢复](./images/openwrt/tcp-reliable/tcp-reliable-kernel.svg)
 
-往外发包时，`tcp_write_xmit()` 会依次核对本地 `cwnd` 余量以及对端 `rwnd` 允许的范围，算准不超额才真正发送。至于丢包恢复，超时重传走的是 `tcp_retransmit_timer()`，而 RACK 按时间和确认进度判定丢失则写在 `tcp_rack_mark_lost()` 里。[^linux-send] [^linux-timer] [^linux-recovery]
+对照 Linux 源码看：接收侧的 `tcp_data_queue()` 按序列号分流——按序到达的直接进接收队列等 `read()`，前面有缺口的暂存进乱序队列；等缺口补上，由 `tcp_ofo_queue()` 把接上的数据一并移交出来。[^linux-in]
+
+发送侧这边，收到确认后交给 `tcp_ack()` 更新累计确认与 SACK 并清理已确认数据；发包时 `tcp_write_xmit()` 先核对 `cwnd` 与 `rwnd` 余量再送出；一旦丢包，超时重传走 `tcp_retransmit_timer()`，RACK 按时间和确认进度判定丢失则在 `tcp_rack_mark_lost()` 里处理。[^linux-in] [^linux-send] [^linux-timer] [^linux-recovery]
 
 到这里，连接里的字节已经全部确认送达，但连接本身还开着。下一篇我们接着看数据传完以后，两端怎样各自关掉自己的发送方向，以及读端里的 `EOF` 究竟是从哪冒出来的。
 
