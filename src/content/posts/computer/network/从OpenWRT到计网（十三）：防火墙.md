@@ -26,11 +26,11 @@ series:
 | 访客电脑 → 另一网段的服务器 `8080` | `forward` | 继续向服务器转发 |
 | 路由器上的程序 → 外部服务 | `output` | 继续从选定的出口发出 |
 
-`output` 很容易被误会成「所有从网口出去的包」——其实访客电脑经由路由器发给服务器的包，虽然最后也从某个网口出去了，走的仍是 `forward`；只有路由器本机进程自己发出去的包（比如它往上找上游查 DNS），才走 `output`。至于同一网桥里直接交换的二层帧，压根不经过 IP 路由，也就不会走到这条路径里。[^hooks] [^ip-output]
+`output` 很容易被误会成「所有从网口出去的包」。实际上，访客电脑经由路由器发给服务器的包，虽然最后也从某个网口出去了，走的仍是 `forward`；只有路由器本机进程自己发出去的包（比如它往上找上游查 DNS），才走 `output`。至于同一网桥里直接交换的二层帧，压根不经过 IP 路由，也就不会走到这条路径里。[^hooks] [^ip-output]
 
 ## 看区域时，先把方向读对
 
-OpenWrt 在「网络 → 防火墙」里把接口分成不同的「区域（zone）」，方便把同一类接口放到同一套规则里管理。一个区域里可以放好几个逻辑网络，防火墙干活时靠的是数据包进出的网卡设备、子网这些条件来认人——至于 `wan`、`lan` 这些名字只是配置里的代号，不是按 IP 是不是公网地址来分的。[^luci-zones] [^fw4-model] [^fw3-zones]
+OpenWrt 在「网络 → 防火墙」里把接口分成不同的「区域（zone）」，方便把同一类接口放到同一套规则里管理。一个区域里可以放好几个逻辑网络，防火墙干活时靠的是数据包进出的网卡设备、子网这些条件来认人。至于 `wan`、`lan` 这些名字，只是配置里的代号，不是按 IP 是不是公网地址来分的。[^luci-zones] [^fw4-model] [^fw3-zones]
 
 每个区域都有「入站」「出站」「转发」三个开关：入站管的是从这个区域进来、找路由器本机的包；出站管的是路由器本机发往这个区域的包；转发则是同一个区域内部接口之间相互转发的默认动作。如果是两个不同区域之间的转发，就看专门配的区域间转发规则和全局默认策略。比如常见的 `lan` → `wan` 允许转发，意思只是允许 LAN 主动往 WAN 发起新连接；对面的回包一进门就被连接跟踪放行了，不需要反过来再开一条 `wan` → `lan` 的转发许可。[^fw4-model] [^fw4-ruleset] [^fw3-zones] [^fw3-defaults]
 
@@ -46,7 +46,7 @@ OpenWrt 在「网络 → 防火墙」里把接口分成不同的「区域（zone
 
 ## 规则怎样得出结果
 
-拿 `fw4` 的 `forward` 链来看规则是怎么一路往下匹配的：一进链先看连接跟踪状态 `ct state`，已经属于 `established` 或 `related` 的包当场直接放行；如果开了丢弃无效连接，也会在这里顺手把 `invalid` 拦下来。剩下的新包才会继续往下走——先按入接口跳进对应的来源区域链，再一条条核对目的区域、协议、地址和端口。规则按顺序匹配，只要命中了带 `accept`、`drop` 或 `reject` 的动作就立刻收工，不会再往下看；所以前面已经 `ACCEPT` 放行了，后面再补一条 `DROP` 也没用。[^fw4-ruleset] [^ct] [^nft]
+拿 `fw4` 的 `forward` 链来看规则是怎么一路往下匹配的：一进链先看连接跟踪状态 `ct state`，已经属于 `established` 或 `related` 的包直接放行；如果开了丢弃无效连接，也会在这里顺手把 `invalid` 拦下来。剩下的新包才会继续往下走：先按入接口跳进对应的来源区域链，再一条条核对目的区域、协议、地址和端口。规则按顺序匹配，只要命中了带 `accept`、`drop` 或 `reject` 的动作就立刻收工，不会再往下看；所以前面已经 `ACCEPT` 放行了，后面再补一条 `DROP` 也没用。[^fw4-ruleset] [^ct] [^nft]
 
 ![先匹配连接状态，再进入来源区域检查具体规则，未得到裁决则继续到链尾策略](./images/openwrt/firewall-filter/firewall-rule-match.svg)
 
@@ -90,11 +90,11 @@ chain accept_to_lan {
 
 ![来源区域决定进入哪个转发子链，目的地址与 TCP 端口参与匹配，目的区域限制出接口](./images/openwrt/firewall-filter/firewall-uci-rule.svg)
 
-这里面分工很细：目的 IP、协议和端口负责挑出具体服务，而跳进 `accept_to_lan` 之后，还得再核对一次出接口是不是真的属于 `lan` 区域（`oifname "lan0"`）。也就是说，包必须既匹配目标服务、路由算出来的出口又在 LAN 里，最终才会被放行。所以排查时别跑去 `input_guest` 链里翻（那是管发给路由器本机的），也别在 `forward_guest` 看到 `jump` 就以为一定放行了。如果路由器还在用旧版 `fw3`（iptables 后端），对应要看的链名则是 `FORWARD`、`zone_guest_forward` 和对应的目的区域链。[^fw4-rule-template] [^fw4-model] [^fw3-rules] [^fw3-zones]
+这里面分工很细：目的 IP、协议和端口负责挑出具体服务，而跳进 `accept_to_lan` 之后，还得再核对一次出接口是不是真的属于 `lan` 区域（`oifname "lan0"`）。也就是说，包必须既匹配目标服务，路由算出来的出口又在 LAN 里，最终才会被放行。所以排查时别跑去 `input_guest` 链里翻（那是管发给路由器本机的），也别在 `forward_guest` 看到 `jump` 就以为一定放行了。如果路由器还在用旧版 `fw3`（iptables 后端），对应要看的链名则是 `FORWARD`、`zone_guest_forward` 和对应的目的区域链。[^fw4-rule-template] [^fw4-model] [^fw3-rules] [^fw3-zones]
 
 ## Linux 在哪里调用这些规则
 
-顺着 Linux IPv4 协议栈往下看，这几个位置在代码里对应得清清楚楚：网口收到包后，`ip_rcv()` 先把它送进 `NF_INET_PRE_ROUTING`；过完 `prerouting`，`ip_rcv_finish()` 查路由确定去向，再经 `dst_input()` 分两条路——送给本机的进 `ip_local_deliver()`（触发 `NF_INET_LOCAL_IN`），需要转发的进 `ip_forward()`（触发 `NF_INET_FORWARD`）。平时写的 nftables 基础链就是挂在这些 hook 上的，一到路口，内核就调 `nft_do_chain()` 把链里的规则跑一遍。[^ip-input] [^ip-forward] [^nft-core] [^hooks]
+在 Linux IPv4 协议栈代码里，这几个位置对应得很清楚。网口收到包后，`ip_rcv()` 先把它送进 `NF_INET_PRE_ROUTING`；过完 `prerouting`，`ip_rcv_finish()` 查路由确定去向，再经 `dst_input()` 分两条路：送给本机的进 `ip_local_deliver()`（触发 `NF_INET_LOCAL_IN`），需要转发的进 `ip_forward()`（触发 `NF_INET_FORWARD`）。平时写的 nftables 基础链就是挂在这些 hook 上的，一到路口，内核就调 `nft_do_chain()` 把链里的规则跑一遍。[^ip-input] [^ip-forward] [^nft-core] [^hooks]
 
 ![Linux IPv4 收包经 prerouting 后根据路由结果选择本机交付或转发，再分别进入 local in 和 forward hook](./images/openwrt/firewall-filter/firewall-ipv4-kernel.svg)
 
@@ -111,7 +111,7 @@ chain accept_to_lan {
 | `DROP` | 只有 `SYN` 和重发，没有应答 | 看不到这条 `SYN` | 3 包 | 等待超时 |
 | `ACCEPT`，服务未监听 | `SYN` 后收到 `RST+ACK` | `SYN` 到达，服务器发回 `RST+ACK` | 1 包 | `ECONNREFUSED` |
 
-对比表里 `REJECT` 和「服务未监听」这两行，会发现一个很容易踩坑的现象：`REJECT` 拒掉、和放行后服务端没监听，客户端收到的报错一模一样，都是 `ECONNREFUSED`——甚至连回来的 `RST+ACK` 写着的源 IP 和端口都一模一样。想知道到底是路由器拦了还是服务器没开，直接去路由器出口那一侧抓包就行：看到 `SYN` 出去了就是服务器没监听，连 `SYN` 都没出去就是路由器拦的。至于 `DROP` 则什么都不回，客户端只能一直重发 `SYN` 直到超时，规则计数也会跟着每一次重发往上加（这里停在 3 包）。所以查问题时，入口抓包、出口抓包和规则 `counter` 三样对着看最稳。[^nft] [^nft-reject] [^tcp-reset]
+对比表里 `REJECT` 和「服务未监听」这两行，能看到一个很常见的误判：无论是 `REJECT` 拒掉，还是放行后服务端没监听，客户端收到的报错都是 `ECONNREFUSED`，甚至连回来的 `RST+ACK` 里写的源 IP 和端口也一模一样。想知道到底是路由器拦了还是服务器没开，直接去路由器出口那一侧抓包就行：看到 `SYN` 出去了就是服务器没监听，连 `SYN` 都没出去就是路由器拦的。至于 `DROP` 则什么都不回，客户端只能一直重发 `SYN` 直到超时，规则计数也会跟着每一次重发往上加（这里停在 3 包）。所以查问题时，入口抓包、出口抓包和规则 `counter` 三样对着看最稳。[^nft] [^nft-reject] [^tcp-reset]
 
 ```sh
 # fw4：先看基础链，再进入来源区域；guest 要换成实际区域名。

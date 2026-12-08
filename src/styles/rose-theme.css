@@ -227,10 +227,10 @@
 	font-size: var(--text-caption);
 }
 .rose-reading-header h1 {
-	margin: 27px 0 17px;
-	font-size: var(--text-page-title);
-	letter-spacing: -0.04em;
-	line-height: 1.08;
+	margin: 22px 0 16px;
+	font-size: clamp(1.5rem, 2.5vw, 2rem);
+	letter-spacing: -0.02em;
+	line-height: 1.25;
 	overflow-wrap: anywhere;
 	color: var(--ink);
 }

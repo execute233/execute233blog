@@ -40,7 +40,7 @@ AP 定期广播 Beacon，客户端既可以蹲着等，也可以在允许主动�
 | WPA3-Personal（SAE） | 双方用共享密码跑 SAE（Simultaneous Authentication of Equals），经过 Commit 和 Confirm 建立 PMK。 | SAE Authentication、关联、EAPOL-Key。 |
 | WPA2 / WPA3-Enterprise | 客户端与认证服务器跑能导出密钥的 EAP 方法（比如 EAP-TLS），802.11 再从导出的 MSK 取得 PMK 材料。 | 关联后先走一轮 EAPOL 里的 EAP 认证，跟着才是 EAPOL-Key。 |
 
-企业网里，AP 通常只做 802.1X 中间传话的 authenticator：无线这边走 EAPOL 裹着 EAP，AP 到后端则用 RADIUS 转手。具体怎么校验身份和证书（比如 EAP-TLS 核对服务端证书）由 EAP 方法自己定。注意 Personal 模式下也会出现 EAPOL-Key 帧，它只是四次握手在换密钥，跟企业网那种接了 RADIUS 服务器的认证并不是一回事。[^eap] [^eap-key] [^eap-tls]
+企业网里，AP 通常只做 802.1X 中间传话的 authenticator：无线这边走 EAPOL 裹着 EAP，AP 到后端则用 RADIUS 转手。具体怎么校验身份和证书（比如 EAP-TLS 核对服务端证书）由 EAP 方法自己定。不过 Personal 模式下也会出现 EAPOL-Key 帧，它只是四次握手在换密钥，跟企业网接了 RADIUS 服务器的认证并不是一回事。[^eap] [^eap-key] [^eap-tls]
 
 ### 四条 EAPOL-Key 消息在确认什么
 
@@ -55,7 +55,7 @@ AP 定期广播 Beacon，客户端既可以蹲着等，也可以在允许主动�
 | M3 | AP → 客户端 | 校验 MIC 和重放计数，处理受保护的密钥数据。其中可有 GTK（组数据密钥），启用 PMF 时还有用于组地址管理帧的 IGTK。 |
 | M4 | 客户端 → AP | 校验确认消息，完成 AP 侧的初始握手与授权。 |
 
-GTK 管的是 AP 发给整个 BSS 的广播和组播数据，和单播用的 PTK 是分开的。OpenWrt 的 `wpa_group_rekey` 设的就是定期换 GTK 的时间；平时换一把 GTK 只要走独立的组密钥握手就行，不用让手机重新扫频、断开重连。抓包时还要注意分清两个“重传”：802.11 帧头里的 `Retry` 管的是空口这一帧有没有重发，EAPOL-Key 里的重放计数则是防密钥协议重放用的。[^ieee] [^wpa-auth] [^hostap-conf]
+GTK 管的是 AP 发给整个 BSS 的广播和组播数据，和单播用的 PTK 是分开的。OpenWrt 的 `wpa_group_rekey` 设的就是定期换 GTK 的时间；平时换一把 GTK 只要走独立的组密钥握手就行，不用让手机重新扫频、断开重连。抓包时还要分清两个“重传”：802.11 帧头里的 `Retry` 管的是空口这一帧有没有重发，EAPOL-Key 里的重放计数则是防密钥协议重放用的。[^ieee] [^wpa-auth] [^hostap-conf]
 
 ## PMF 保护哪些管理帧
 
@@ -67,7 +67,7 @@ PMF（Protected Management Frames，管理帧保护）就是常说的 802.11w。
 | `1` | 可选（MFPC） | 支持 PMF；强不强制还要看客户端选了哪种 AKM。 |
 | `2` | 必需（MFPC 和 MFPR） | 所有客户端都必须支持并协商 PMF。 |
 
-比如 WPA3-Personal 强制开启 PMF；到了 WPA2/WPA3 混合模式（`sae-mixed`），AP 既得把 PMF 标成可选给老 WPA2 设备留条活路，又得要求走 SAE 的设备必须带 PMF——hostapd 里的 `sae_require_mfp` 管的就是这事。[^hostap-conf] [^ow-ap]
+比如 WPA3-Personal 强制开启 PMF；到了 WPA2/WPA3 混合模式（`sae-mixed`），AP 既得把 PMF 标成可选给老 WPA2 设备留条活路，又得要求走 SAE 的设备必须带 PMF，hostapd 里的 `sae_require_mfp` 管的就是这事。[^hostap-conf] [^ow-ap]
 
 PMF 还配了个叫 SA Query（安全关联查询）的防顶号小动作。要是某台已经开了 PMF 的设备突然又发来一次“我想重新关联”的请求（很可能是旁人伪造 MAC 想把原设备挤掉），AP 不会立刻覆盖旧连接，而是先用 Association Comeback Time 暂拒新请求，转身给老连接发一帧带保护的 SA Query Request。只要老设备能拿原有密钥回上有效的 Response，就证明本尊还在正常通信，AP 也就不会理那份新请求；全过程既没重跑 SAE，也没重新拿 IP。[^ieee] [^ap-mlme]
 
@@ -85,17 +85,17 @@ PMF 还配了个叫 SA Query（安全关联查询）的防顶号小动作。要�
 
 ![当前 AP 提供 802.11k 邻居信息或发出 802.11v BSS 切换建议，由客户端评估是否切换](./images/openwrt/wifi-access/wifi-candidates.svg)
 
-打开 `rrm_neighbor_report` 是给 AP 加上邻居报告能力，打开 `bss_transition` 则是通告自己会发 BTM 建议；不过候选单里填谁、几时开口劝客户端走，还得靠邻接信息和引导策略决定。OpenWrt 上的 `usteer` 干的就是这层的活。顺带分清一件事：BTM 说到底是个“劝退加指路”，就算带上即将断开（Disassociation Imminent）的倒计时，旧 AP 到点也只能把旧链接掐掉，没本事替手机去新 AP 那头把关联办了。[^hostap-conf] [^rrm] [^wnm] [^usteer]
+打开 `rrm_neighbor_report` 是给 AP 加上邻居报告能力，打开 `bss_transition` 则是通告自己会发 BTM 建议；不过候选单里填谁、几时开口劝客户端走，还得靠邻接信息和引导策略决定。OpenWrt 上的 `usteer` 干的就是这层的活。另外要分清一件事：BTM 说到底是个“劝退加指路”，就算带上即将断开（Disassociation Imminent）的倒计时，旧 AP 到点也只能把旧链接掐掉，没本事替手机去新 AP 那头把关联办了。[^hostap-conf] [^rrm] [^wnm] [^usteer]
 
 ### FT 怎样减少重新接入的往返
 
-手机第一次进到这片漫游域时，老规矩还是得完整认一次证、建好初始密钥。在 802.11r 的多层密钥结构里，它会先派生出一个给 R0 Key Holder 管的 `PMK-R0`，再往下按目标 AP（R1 Key Holder）派生出各自的 `PMK-R1`；等真换到目标 AP 时，两边就拿对应的 `PMK-R1` 混上这回的随机数和双方地址，直接算出新链路的 `PTK`。注意它复用的是上层材料，不是拿旧 AP 的旧 PTK 硬套过去；具体走哪种方式则看 RSN 里的 `FT-PSK`、`FT-SAE`、`FT-EAP`。[^ieee] [^ft] [^hostap-conf]
+手机第一次进到这片漫游域时，老规矩还是得完整认一次证、建好初始密钥。在 802.11r 的多层密钥结构里，它会先派生出一个给 R0 Key Holder 管的 `PMK-R0`，再往下按目标 AP（R1 Key Holder）派生出各自的 `PMK-R1`；等真换到目标 AP 时，两边就拿对应的 `PMK-R1` 混上这回的随机数和双方地址，直接算出新链路的 `PTK`。它复用的是上层材料，不是拿旧 AP 的旧 PTK 硬套过去；具体走哪种方式则看 RSN 里的 `FT-PSK`、`FT-SAE`、`FT-EAP`。[^ieee] [^ft] [^hostap-conf]
 
-走 FT over the Air 时，手机直接对着目标 AP 发 FT Authentication，紧接着就 Reassociation 切换完成；走 FT over the DS 时，手机先借着脚下这台旧 AP 的无线口把 FT Action 递给分布系统转交对面，然后再对目标 AP 发个 Reassociation 收尾。看抓包排查时，顺手把 Mobility Domain IE、FT IE、关联状态码和实际切换后的 BSSID 对一遍——可别看到 Beacon 里带了个 MDIE 就以为刚才那次切换一定走了 FT。[^ieee] [^ft] [^apple]
+走 FT over the Air 时，手机直接对着目标 AP 发 FT Authentication，紧接着就 Reassociation 切换完成；走 FT over the DS 时，手机先借着脚下这台旧 AP 的无线口把 FT Action 递给分布系统转交对面，然后再对目标 AP 发个 Reassociation 收尾。看抓包排查时，把 Mobility Domain IE、FT IE、关联状态码和实际切换后的 BSSID 对一遍，别看到 Beacon 里带了个 MDIE 就以为刚才那次切换一定走了 FT。[^ieee] [^ft] [^apple]
 
 ![FT over the Air：客户端直接与目标 AP 交换 FT Authentication，再完成 Reassociation](./images/openwrt/wifi-access/wifi-ft.svg)
 
-还要提醒一句：把几台 AP 配成同一个 SSID 和同一个移动域 ID，并不能替你把两个隔开的 IP 网段拧成一条网。如果 A 和 B 桥进的是同一套 VLAN，手机换过去之后原先的 IP 还能用，短暂停顿后 TCP 重传接着就续上了；万一 B 把它扔进了另一个 VLAN，哪怕空口漫游切得再快，手机还是得重新找 DHCP 要地址，旧 TCP 连接照样要断。802.11r 省的只是无线重连那几毫秒，上层不断线还得靠底层网段相通。[^ieee] [^tcp]
+另外，把几台 AP 配成同一个 SSID 和同一个移动域 ID，并不能替你把两个隔开的 IP 网段拧成一条网。如果 A 和 B 桥进的是同一套 VLAN，手机换过去之后原先的 IP 还能用，短暂停顿后 TCP 重传接着就续上了；万一 B 把它扔进了另一个 VLAN，哪怕空口漫游切得再快，手机还是得重新找 DHCP 要地址，旧 TCP 连接照样要断。802.11r 省的只是无线重连那几毫秒，上层不断线还得靠底层网段相通。[^ieee] [^tcp]
 
 ## 在 OpenWrt 上把界面字段对回实现
 
@@ -106,9 +106,9 @@ PMF 还配了个叫 SA Query（安全关联查询）的防顶号小动作。要�
 - **常规设置。** `ssid` 就是广播出去的名字，`network` 决定这个无线口桥接进哪块逻辑网络（比如 `lan` 或 `guest`）。
 - **无线安全。** `encryption` 常见有 `psk2`、`sae`、`sae-mixed`，管理帧保护看 `ieee80211w`。这里定下 AP 放行哪些方式，具体客户端用了哪一种得去它的关联请求里看。
 - **高级设置。** `wpa_group_rekey` 控制多久换一次 GTK；`isolate` 控制连在同一个无线接口上的两台设备能不能直接互通，至于跨接口或对有线网的隔离，归网桥、VLAN 和防火墙管。
-- **WLAN 漫游。** `ieee80211r` 打开 FT，`mobility_domain` 标明同一个移动域，`ft_over_ds` 选择能不能绕分布系统传 FT 消息；`rrm_neighbor_report`、`rrm_beacon_report` 和 `bss_transition` 则分别对应 11k 邻居报告、Beacon 测量和 11v BTM 能力——它们配完真发没发消息，还得去空口抓包或日志里确认。
+- **WLAN 漫游。** `ieee80211r` 打开 FT，`mobility_domain` 标明同一个移动域，`ft_over_ds` 选择能不能绕分布系统传 FT 消息；`rrm_neighbor_report`、`rrm_beacon_report` 和 `bss_transition` 则分别对应 11k 邻居报告、Beacon 测量和 11v BTM 能力；它们配完真发没发消息，还得去空口抓包或日志里确认。
 
-配 FT 时留意 `ft_psk_generate_local` 是专门给 FT-PSK 算本地密钥用的偷懒开关；换成 SAE 或企业认证时，跨 AP 分发得老老实实查对 `r0kh`、`r1kh` 和对应的 AKM。真怕旧物联网设备挑食连不上，别一上来就改主 SSID：另开一个测试 SSID，确认关掉漫游稳连之后，一次只动一个变量（比如开 `r` 或者切纯 SAE），哪一关掉了链子一眼就能揪出来。[^hostap-conf] [^ow-ap] [^ow-wireless]
+配 FT 时，`ft_psk_generate_local` 是专门给 FT-PSK 本地算密钥用的省事开关；换成 SAE 或企业认证时，跨 AP 分发得老老实实查对 `r0kh`、`r1kh` 和对应的 AKM。真怕旧物联网设备挑食连不上，别一上来就改主 SSID：另开一个测试 SSID，确认关掉漫游稳连之后，一次只动一个变量（比如开 `r` 或者切纯 SAE），哪一关掉了链子一眼就能揪出来。[^hostap-conf] [^ow-ap] [^ow-wireless]
 
 ![LuCI 与 UCI 提供配置，OpenWrt 生成 BSS 配置，由 hostapd 处理认证和授权，再经 nl80211 与 cfg80211 下发站点和密钥操作](./images/openwrt/wifi-access/wifi-auth-stack.svg)
 
@@ -118,12 +118,12 @@ PMF 还配了个叫 SA Query（安全关联查询）的防顶号小动作。要�
 
 ## 把日志、空口帧和业务中断放在一起看
 
-先挑 Wireshark 的公开样本把这几类无线帧认个脸熟（帧号按各自抓包文件从头算）：[^captures]
+先看 Wireshark 的两个公开样本（帧号按各自抓包文件从头算）：[^captures]
 
 | 抓包 | 可以核对的帧 |
 | --- | --- |
 | `wpa3-sae.pcapng.gz` | 第 5、6 帧是 SAE Commit，第 8、9 帧是 SAE Confirm，第 10、11 帧是关联交换，第 12 至 15 帧是四次 EAPOL-Key 握手；关联请求里挑中的 AKM 是 `00:0f:ac:08`（SAE）。 |
-| `wpa3-ft-sae-h2e.pcapng.gz` | 第 10 至 13 帧是初始接入的四次握手，第 23、24 帧走 FT Authentication，第 25、26 帧是带着 MDIE 与 FTIE 的 Reassociation。留意里面前后连的其实是同一个 BSSID，适合拿来认 FT 帧顺序，算不上真正的跨 AP 漫游。 |
+| `wpa3-ft-sae-h2e.pcapng.gz` | 第 10 至 13 帧是初始接入的四次握手，第 23、24 帧走 FT Authentication，第 25、26 帧是带着 MDIE 与 FTIE 的 Reassociation。不过里面前后连的其实是同一个 BSSID，适合用来认 FT 帧顺序，算不上真正的跨 AP 漫游。 |
 
 放到自己家的网络里，客户端可以用 `iw` 看当前连着哪个 BSSID，用 `wpa_cli` 查 AKM；OpenWrt AP 上就看日志和站点列表交叉对。需要往网上贴排查记录时，只把这几行关键字段截出来就好，记得别顺手把带着 Wi-Fi 密码的配置文件整段贴出去。[^iw] [^client-ctrl]
 
@@ -142,7 +142,7 @@ iw dev phy0-ap0 station dump    # 核对实际出现的站点和授权状态
 
 家里有两台同网段（同一个 VLAN）的 AP 时，可以做个直观对照：先记下两边的 BSSID，让手机对着有线端持续发包探测，人拿着手机走动触发自然漫游。先对比手机事件和两头 AP 日志确认换过了 BSSID，再去空口抓包里看这回走的是完整重新认证还是 FT，最后结合探测丢包数大致算出业务断流时间。想对比开不开 802.11r 的效果，尽量拿同一台手机、同一路线和固定探测频率测。[^ieee] [^iw] [^apple]
 
-最后提一嘴抓包位置：想看见 Beacon、FT Authentication 或 SA Query 这类管理帧，必须上监控模式监听对应的信道（如果两台 AP 不在一个信道，单张抓包网卡一次只能盯住一边）。网桥口抓包只能看到业务包几时恢复过来，看不见前面的无线切换过程。要是确认 BSSID 早就切过去了，业务却死活不通，下一步就该怀疑两个无线接口被分进了不同的 VLAN，或者网桥根本没往正确的端口转。[^ieee] [^iw]
+抓包位置也有讲究：想看见 Beacon、FT Authentication 或 SA Query 这类管理帧，必须上监控模式监听对应的信道（如果两台 AP 不在一个信道，单张抓包网卡一次只能盯住一边）。网桥口抓包只能看到业务包几时恢复过来，看不见前面的无线切换过程。要是确认 BSSID 早就切过去了，业务却死活不通，下一步就该怀疑两个无线接口被分进了不同的 VLAN，或者网桥根本没往正确的端口转。[^ieee] [^iw]
 
 [^ieee]: [IEEE 802.11：无线局域网 MAC 与 PHY 标准](https://standards.ieee.org/ieee/802.11/10548/)。
 [^dragonfly]: [RFC 7664：Dragonfly 密钥交换的 Commit 与 Confirm](https://datatracker.ietf.org/doc/html/rfc7664)。

@@ -14,17 +14,15 @@ series:
   title: "DHCPv6与前缀委派"
 ---
 
----
-
 ## WAN 地址只属于路由器，委派前缀留给下游
 
-以下用文档前缀举例：上游分给 OpenWrt WAN 口 `2001:db8:0:24::2/128`，另外委派一整块 `2001:db8:2400::/56`。注意这是两笔完全不同的账：前者只属于路由器自己这一个网口，后者才是切分给底下局域网用的地址池。而且上游路由器还得记一条把 `2001:db8:2400::/56` 指给 OpenWrt 的路由，回程包才找得到路。[^dhcp] [^ce] [^example]
+以下用文档前缀举例：上游分给 OpenWrt WAN 口 `2001:db8:0:24::2/128`，另外委派一整块 `2001:db8:2400::/56`。这是两笔完全不同的账：前者只属于路由器自己这一个网口，后者才是切分给底下局域网用的地址池。而且上游路由器还得记一条把 `2001:db8:2400::/56` 指给 OpenWrt 的路由，回程包才找得到路。[^dhcp] [^ce] [^example]
 
 ![上游将一个 /56 委派给 OpenWrt，OpenWrt 分别给 LAN 和访客网划分 /64](./images/openwrt/dhcpv6-pd/pd-topology.svg)
 
-`/56` 到 `/64` 之间还剩 `8 bits` 子网位，正好能划出 256 个 `/64`。比如把 `0x10` 分给 LAN（`2001:db8:2400:10::/64`），把 `0x20` 分给访客网（`2001:db8:2400:20::/64`），OpenWrt 在对应网口配上地址，再发 RA 通告出去。**状态页里的 WAN 地址、委派前缀和 LAN 前缀要分开看。** 按每条以太网链路一个 `/64` 的常规做法，要是上游只给了一个 `/64`，那就只够分给一个下游口；千万别把同一个前缀塞进两个隔开的 VLAN，不然两边主机都会误以为对方就在本链路上，直接发邻居请求却谁也找不着谁。[^dhcp] [^ce] [^nd]
+`/56` 到 `/64` 之间还剩 `8 bits` 子网位，正好能划出 256 个 `/64`。比如把 `0x10` 分给 LAN（`2001:db8:2400:10::/64`），把 `0x20` 分给访客网（`2001:db8:2400:20::/64`），OpenWrt 在对应网口配上地址，再发 RA 通告出去。状态页里的 WAN 地址、委派前缀和 LAN 前缀要分开看。按每条以太网链路一个 `/64` 的常规做法，要是上游只给了一个 `/64`，那就只够分给一个下游口；千万别把同一个前缀塞进两个隔开的 VLAN，不然两边主机都会误以为对方就在本链路上，直接发邻居请求却谁也找不着谁。[^dhcp] [^ce] [^nd]
 
-反过来，不少上游干脆只发委派前缀（`IA_PD`）、不发 WAN 口全局地址（`IA_NA`）。WAN 口光靠 `fe80::` 链路本地地址、配着上游的 `fe80::1` 下一跳，照样能把下游子网的流量往外送。也就是说，WAN 自己有没有全局单播地址，和能不能带下面网段上网是两码事——下游通不通全看拿没拿到委派前缀、两边路由对不对、防火墙放没放行。[^dhcp] [^ce]
+反过来，不少上游干脆只发委派前缀（`IA_PD`）、不发 WAN 口全局地址（`IA_NA`）。WAN 口光靠 `fe80::` 链路本地地址、配着上游的 `fe80::1` 下一跳，照样能把下游子网的流量往外送。也就是说，WAN 自己有没有全局单播地址，和能不能带下面网段上网是两码事。下游通不通全看拿没拿到委派前缀、两边路由对不对、防火墙放没放行。[^dhcp] [^ce]
 
 ## DHCPv6 包里怎么装下这两项请求
 
@@ -47,11 +45,11 @@ OpenWrt 可以在同一帧 Solicit 里同时塞进 `IA_NA` 和 `IA_PD`。服务�
 
 ![OpenWrt WAN6 与上游 DHCPv6 服务器进行 Solicit、Advertise、Request 和 Reply 交换](./images/openwrt/dhcpv6-pd/dhcpv6-exchange.svg)
 
-客户端填的前缀长度只是个愿望。就算配了 `reqprefix '60'`，上游照样可能下发 `/56`、`/64`，甚至在 IA_PD 里回个 `NoPrefixAvail` 拒绝（而同一帧 Reply 里的 IA_NA 照样可能分到了）。所以查抓包别光看外层写着 Reply，务必点开 `IA_PD` 里面的 `IAPREFIX` 和 Status Code 核实。[^dhcp] [^hint]
+客户端填的前缀长度只是个提示。就算配了 `reqprefix '60'`，上游照样可能下发 `/56`、`/64`，甚至在 IA_PD 里回个 `NoPrefixAvail` 拒绝（而同一帧 Reply 里的 IA_NA 照样可能分到了）。所以查抓包别光看外层写着 Reply，务必点开 `IA_PD` 里面的 `IAPREFIX` 和 Status Code 核实。[^dhcp] [^hint]
 
 ### 续租失败后，为什么还有 Rebind
 
-到了 T1，客户端发 Renew 点名找原来那台服务器续租。要是没等来回音，到了 T2 就发 Rebind 不再点名，改让链路上其他能接手的服务器补位。T2 到期了没续上也不用断线——只要 Valid Lifetime 还没走完，手头地址和前缀照常能用，直到有效期彻底归零还没续回来才停用。[^dhcp]
+到了 T1，客户端发 Renew 点名找原来那台服务器续租。要是没等来回音，到了 T2 就发 Rebind 不再点名，改让链路上其他能接手的服务器补位。T2 到期了没续上也不用断线：只要 Valid Lifetime 还没走完，手头地址和前缀照常能用，直到有效期彻底归零还没续回来才停用。[^dhcp]
 
 ![DHCPv6 客户端在 T1 续租、T2 重绑定，前缀到期后停止使用](./images/openwrt/dhcpv6-pd/pd-renewal.svg)
 
@@ -97,11 +95,11 @@ config dhcp 'lan'
     option ndp 'disabled'
 ```
 
-这里关掉的是 LAN 口的 DHCPv6 服务端和 **NDP 代理**，不影响 WAN6 找上游要前缀，也不影响 LAN 里正常的 NS/NA 邻居发现。如果家里真有设备非要靠 DHCPv6 领有状态地址，把 LAN 的 `dhcpv6` 改成服务端并补上对应 RA 标志就行；下游还串着二级路由的话，同样能往下分配 IA_PD。但不管用哪种发地址方式，终端的默认网关还是得靠 RA 给。另外排障时别把 DNS 混成一回事：WAN6 从上游学来的、路由器 `dnsmasq` 实际转发用的，以及 LAN 发给终端的，完全可以是三组不同的地址。[^dhcp] [^nd] [^nd-dns] [^odhcpd] [^script]
+这里关掉的是 LAN 口的 DHCPv6 服务端和 NDP 代理，不影响 WAN6 找上游要前缀，也不影响 LAN 里正常的 NS/NA 邻居发现。如果家里真有设备非要靠 DHCPv6 领有状态地址，把 LAN 的 `dhcpv6` 改成服务端并补上对应 RA 标志就行；下游还串着二级路由的话，同样能往下分配 IA_PD。但不管用哪种发地址方式，终端的默认网关还是得靠 RA 给。另外排障时别把 DNS 混成一回事：WAN6 从上游学来的、路由器 `dnsmasq` 实际转发用的，以及 LAN 发给终端的，完全可以是三组不同的地址。[^dhcp] [^nd] [^nd-dns] [^odhcpd] [^script]
 
 ### Server、Relay 和 NDP 代理各解决什么问题
 
-只要上游发了前缀委派，最干净的做法就是 WAN6 做客户端，OpenWrt 自己在各个 LAN 上做主发 RA、按需开 DHCPv6。只有碰上上游死活只给一个 `/64` 不肯委派的情况，才考虑启用 `relay` 把上游这片前缀借过来共享——不过中继不会帮你凭空拆出好几个独立 `/64`。[^ce] [^odhcpd]
+只要上游发了前缀委派，最干净的做法就是 WAN6 做客户端，OpenWrt 自己在各个 LAN 上做主发 RA、按需开 DHCPv6。只有碰上上游死活只给一个 `/64` 不肯委派的情况，才考虑启用 `relay` 把上游这片前缀借过来共享，但中继不会帮你凭空拆出好几个独立 `/64`。[^ce] [^odhcpd]
 
 | 角色 | 跨接口时实际做什么 |
 | --- | --- |
@@ -113,13 +111,13 @@ config dhcp 'lan'
 
 ![OpenWrt 上的 odhcp6c 获取上游参数，netifd 分配前缀并设置路由，odhcpd 向下游发布](./images/openwrt/dhcpv6-pd/openwrt-pd-roles.svg)
 
-具体跑起来时，`dhcpv6.sh` 把 UCI 里的 `reqaddress`、`reqprefix` 拼成 `odhcp6c` 的 `-N`、`-P` 参数启动客户端；`odhcp6c` 在 `src/dhcpv6.c` 里分别维护 IA_NA 与 IA_PD 状态，同时顺便收上游发来的 RA 记下路由。拿到变化后，触发 `dhcpv6.script` 时送进三组环境变量——`ADDRESSES` 是 DHCPv6 地址、`PREFIXES` 是委派前缀、`RA_ROUTES` 是 RA 路由——脚本把它们全汇报给 `netifd`（查上游默认网关看 RA 就行，脚本里虽有兼容路由兜底，标准 DHCPv6 可不负责发默认路由）。[^proto] [^client] [^script] [^ce]
+具体跑起来时，`dhcpv6.sh` 把 UCI 里的 `reqaddress`、`reqprefix` 拼成 `odhcp6c` 的 `-N`、`-P` 参数启动客户端；`odhcp6c` 在 `src/dhcpv6.c` 里分别维护 IA_NA 与 IA_PD 状态，同时顺便收上游发来的 RA 记下路由。拿到变化后，触发 `dhcpv6.script` 时会传入三组环境变量（`ADDRESSES` 是 DHCPv6 地址、`PREFIXES` 是委派前缀、`RA_ROUTES` 是 RA 路由），脚本把它们全汇报给 `netifd`（查上游默认网关看 RA 就行，脚本里虽有兼容路由兜底，标准 DHCPv6 可不负责发默认路由）。[^proto] [^client] [^script] [^ce]
 
 随后 `netifd` 的 `interface-ip.c` 接手：先由 `interface_update_prefix_assignments()` 从委派前缀里给各个下游口算出子网，再靠 `interface_set_prefix_address()` 把路由器自己网口上的地址、路由和策略规则装好。到了 LAN 侧，`odhcpd` 的 `router.c` 负责构造并发送 RA，`dhcpv6.c` 与 `dhcpv6-ia.c` 管 DHCPv6 分配和中继。[^netifd] [^odhcpd] [^server] [^ra]
 
 ## 按地址、前缀、路由和防火墙的顺序查
 
-排障时先看逻辑接口拿到了什么，再看内核实际按哪条路由转发。光看 `wan6` 跑起来甚至已经有 `ipv6-address` 都不能说明拿到了前缀——必须核对 `wan6` 里的 `ipv6-prefix` 和 `lan` 里的 `ipv6-prefix-assignment` 是不是对上了。如果机器里还开着本地 ULA，看终端地址时别把 `fd` 开头的 ULA 当成公网前缀。[^netifd] [^script]
+排障时先看逻辑接口拿到了什么，再看内核实际按哪条路由转发。光看 `wan6` 跑起来甚至已经有 `ipv6-address` 都不能说明拿到了前缀，必须核对 `wan6` 里的 `ipv6-prefix` 和 `lan` 里的 `ipv6-prefix-assignment` 是不是对上了。如果机器里还开着本地 ULA，看终端地址时别把 `fd` 开头的 ULA 当成公网前缀。[^netifd] [^script]
 
 ```sh title="在 OpenWrt 核对下发和转发状态" frame="code"
 ifstatus wan6              # 分别看 ipv6-address、ipv6-prefix、route 与 dns-server

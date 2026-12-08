@@ -16,7 +16,7 @@ series:
 
 ## 先认地址，再看 IPv6 首部
 
-IPv6 地址有 `128 bits`，写成八组十六进制数。每组开头的 `0` 可以省掉，连续的一段全零可以压成一次 `::`——比如 `2001:0db8:0023:0000:0000:0000:0000:0002` 写成 `2001:db8:23::2`，`/64` 表示开头 `64 bits` 是网络前缀。下面涉及全局单播地址的例子，都拿文档专用前缀 `2001:db8::/32` 来写。[^address] [^example]
+IPv6 地址有 `128 bits`，写成八组十六进制数。每组开头的 `0` 可以省掉，连续的一段全零可以压成一次 `::`；比如 `2001:0db8:0023:0000:0000:0000:0000:0002` 写成 `2001:db8:23::2`，`/64` 表示开头 `64 bits` 是网络前缀。下面涉及全局单播地址的例子，都拿文档专用前缀 `2001:db8::/32` 来写。[^address] [^example]
 
 | 地址或范围 | 在链路上的用法 |
 | --- | --- |
@@ -26,7 +26,7 @@ IPv6 地址有 `128 bits`，写成八组十六进制数。每组开头的 `0` �
 | `ff00::/8` | 组播。IPv6 取消了广播，NDP 靠链路范围的所有节点、所有路由器和被请求节点等组播组干活。 |
 | `::`、`::1` | `::` 是未指定地址，发 DAD 冲突探测时当源地址用；`::1` 是本机回环。 |
 
-链路本地地址必须配着网口一起看。路由器两边完全可以各自都有一个 `fe80::1`；平时看到的 `fe80::1%eth0` 里那个 `%eth0` 只是本机用来挑网口的标注，不会写进线上的 IPv6 包头。默认路由也因此得写成 `default via fe80::1 dev eth0`——光给一个 `fe80::1`，系统根本不知道该往哪个口发。[^address] [^zone] [^nd]
+链路本地地址必须配着网口一起看。路由器两边完全可以各自都有一个 `fe80::1`；平时看到的 `fe80::1%eth0` 里那个 `%eth0` 只是本机用来挑网口的标注，不会写进线上的 IPv6 包头。默认路由也因此得写成 `default via fe80::1 dev eth0`；光给一个 `fe80::1`，系统根本不知道该往哪个口发。[^address] [^zone] [^nd]
 
 IPv6 基本首部固定 `40 bytes`，源和目的地址各占 `16 bytes`。`Payload Length` 算的是基本首部之后的所有长度，把扩展首部和上层数据都包进去。`Next Header` 可能直接指 ICMPv6、TCP 或 UDP，也可能先指扩展首部，再一环环往下找。路由器每转一跳就把 `Hop Limit` 减 1；IPv6 路由器不再替路过的包做分片，真太大只能由发包端自己拆。[^ipv6]
 
@@ -36,7 +36,7 @@ IPv6 基本首部固定 `40 bytes`，源和目的地址各占 `16 bytes`。`Payl
 
 ## NDP：先决定下一跳，再找它的 MAC
 
-IPv4 发包前靠 ARP 问下一跳的 MAC，IPv6 把这套活并进了邻居发现协议 NDP（Neighbor Discovery Protocol），同时还兼着找路由器、通告前缀和检查邻居死活。下面五类消息的 ICMPv6 Code 都是 `0`。而且 NDP 卡了一条硬规矩：IPv6 首部的 Hop Limit 必须是 `255`——包只要穿过路由器转发一次（跳数减到 `254` 以下），收端就会直接拒收，顺手把外网伪造的 NDP 挡掉。[^nd]
+IPv4 发包前靠 ARP 问下一跳的 MAC，IPv6 把这套活并进了邻居发现协议 NDP（Neighbor Discovery Protocol），同时还兼着找路由器、通告前缀和检查邻居死活。下面五类消息的 ICMPv6 Code 都是 `0`。而且 NDP 卡了一条硬规矩：IPv6 首部的 Hop Limit 必须是 `255`。包只要穿过路由器转发一次（跳数减到 `254` 以下），收端就会直接拒收，顺手把外网伪造的 NDP 挡掉。[^nd]
 
 | Type | 消息 | 何时会看到 |
 | --- | --- | --- |
@@ -46,11 +46,11 @@ IPv4 发包前靠 ARP 问下一跳的 MAC，IPv6 把这套活并进了邻居发�
 | 136 | NA（Neighbor Advertisement） | 邻居回答 NS，或者在自己换了 MAC 时主动喊一嗓子。 |
 | 137 | Redirect | 第一跳路由器告诉主机：去某个目的地改走同链路另一台网关更近，或者它其实就在本链路上。 |
 
-发包前先查路由：目的地址就在本链路上，直接找它的 MAC；要跨网段，就去找路由表里下一跳的 MAC。比如配着 `default via fe80::1 dev eth0` 时，上公网就得先找 `fe80::1` 的 MAC。做法是往目标的**被请求节点组播地址**发 NS：把目标地址最后 `24 bits` 拼在 `ff02::1:ff00:0/104` 后面，`fe80::1` 算出来就是 `ff02::1:ff00:1`，报文里的 Target Address 则老老实实写完整的 `fe80::1`。因为尾号一样的地址会挤进同一个组播组，收到 NS 的机器还得核对 Target Address 是不是自己。[^address] [^nd] [^onlink]
+发包前先查路由：目的地址就在本链路上，直接找它的 MAC；要跨网段，就去找路由表里下一跳的 MAC。比如配着 `default via fe80::1 dev eth0` 时，上公网就得先找 `fe80::1` 的 MAC。做法是往目标的被请求节点组播地址发 NS：把目标地址最后 `24 bits` 拼在 `ff02::1:ff00:0/104` 后面，`fe80::1` 算出来就是 `ff02::1:ff00:1`，报文里的 Target Address 则老老实实写完整的 `fe80::1`。因为尾号一样的地址会挤进同一个组播组，收到 NS 的机器还得核对 Target Address 是不是自己。[^address] [^nd] [^onlink]
 
 ## 一份 RA 可以留下四种状态
 
-主机插上网线或连上 Wi-Fi 后，既可以发一帧 RS 催路由器回 RA，也可以干等路由器定期群发。下面用 OpenWrt 从 `fe80::1` 发出一份带着 `2001:db8:23::/64` 前缀和 DNS 的 RA 来举例。注意主机拿到后是拆开一项项各自记账、各自算有效期的，并不是打包成一份“同时生效、同时过期”的租约。[^nd] [^slaac] [^rdnss]
+主机插上网线或连上 Wi-Fi 后，既可以发一帧 RS 催路由器回 RA，也可以干等路由器定期群发。下面用 OpenWrt 从 `fe80::1` 发出一份带着 `2001:db8:23::/64` 前缀和 DNS 的 RA 来举例。不过主机拿到后是拆开一项项各自记账、各自算有效期的，并不是打包成一份“同时生效、同时过期”的租约。[^nd] [^slaac] [^rdnss]
 
 ![主机发送 RS，OpenWrt 回送 RA，主机根据前缀生成候选地址并执行 DAD](./images/openwrt/ipv6-ndp/rs-ra-slaac.svg)
 
@@ -63,17 +63,17 @@ IPv4 发包前靠 ARP 问下一跳的 MAC，IPv6 把这套活并进了邻居发�
 
 ![RA 的 Router Lifetime、PIO 的 L 和 A 位及其生存期、RDNSS 与 DNSSL 分别更新主机上的不同状态](./images/openwrt/ipv6-ndp/ra-lifetimes.svg)
 
-`L` 和 `A` 各管各的。`L=1、A=0` 相当于告诉主机“这片网段就在本地”，但不让它自己生成地址；`L=0、A=1` 会配出 SLAAC 地址，却不自动给你挂上这个 `/64` 的链路上直连路由——就算填了 `L=0`，以前从别处学来或静态配好的路由也不会被删掉。所以别以为网卡上挂着一个 `/64` 地址，就一定能直接拿 NS 去问整个 `/64`。[^nd] [^onlink] [^slaac]
+`L` 和 `A` 各管各的。`L=1、A=0` 相当于告诉主机“这片网段就在本地”，但不让它自己生成地址；`L=0、A=1` 会配出 SLAAC 地址，却不自动给你挂上这个 `/64` 的链路上直连路由，不过就算填了 `L=0`，以前从别处学来或静态配好的路由也不会被删掉。所以别以为网卡上挂着一个 `/64` 地址，就一定能直接拿 NS 去问整个 `/64`。[^nd] [^onlink] [^slaac]
 
-RA 头里还有 `M`（Managed）和 `O`（Other）两个标志：`M=1` 提示用 DHCPv6 领地址，`O=1` 提示去 DHCPv6 问 DNS 等杂项（标准里 `M=1` 默认已经涵盖了 `O`）。至于客户端到底跑不跑 DHCPv6，看终端自己怎么实现和配置；总之 `M` 和 `O` 管不着 SLAAC，也不管默认路由。哪怕一份 RA 里的 `Router Lifetime` 写着 `0`，主机照样能顺着 PIO 配出地址、顺着 RDNSS 记下 DNS——这就能解释为什么有时电脑拿到 IPv6 地址了，却没有默认网关。[^nd] [^slaac] [^rdnss]
+RA 头里还有 `M`（Managed）和 `O`（Other）两个标志：`M=1` 提示用 DHCPv6 领地址，`O=1` 提示去 DHCPv6 问 DNS 等杂项（标准里 `M=1` 默认已经涵盖了 `O`）。至于客户端到底跑不跑 DHCPv6，看终端自己怎么实现和配置；总之 `M` 和 `O` 管不着 SLAAC，也不管默认路由。哪怕一份 RA 里的 `Router Lifetime` 写着 `0`，主机照样能按 PIO 配出地址、按 RDNSS 记下 DNS。这就能解释为什么有时电脑拿到 IPv6 地址了，却没有默认网关。[^nd] [^slaac] [^rdnss]
 
 抓包时还有一对字段容易看串：外层 IPv6 包头的 Hop Limit 必须是 `255`，而 RA 报文里写的 `Cur Hop Limit` 则是路由器建议主机自己发包时填的默认跳数。另外 RA 里带的 MTU、Reachable Time、Retrans Timer 各自管链路 MTU、邻居可达和探测重传计时；同一条局域网里要是插了好几台路由器，RA 头里的路由器优先级决定了先选谁当默认网关。至于路由器隔多久发一次 RA，和 `Router Lifetime` 管的默认路由寿命也不是同一个数。[^nd] [^route-pref]
 
 ### 地址过了首选期，还能用多久
 
-普通以太网的 SLAAC 会把 `/64` 前缀和 `64 bits` 的接口标识拼在一起。这后半截标识早就不一定拿网卡 MAC 去推了——现代系统往往算一个在同一网段里稳定、换了网络就变的隐私标识，另外再多生成一个定时轮换的临时地址用来主动向外建连。所以一张网卡上同时挂着 `fe80::`、ULA 和好几个全局单播地址非常正常，系统发包时会按目标地址和规则选源地址。[^slaac] [^stable] [^temporary] [^selection]
+普通以太网的 SLAAC 会把 `/64` 前缀和 `64 bits` 的接口标识拼在一起。这后半截标识早就不一定拿网卡 MAC 去推了。现代系统往往算一个在同一网段里稳定、换了网络就变的隐私标识，另外再多生成一个定时轮换的临时地址用来主动向外建连。所以一张网卡上同时挂着 `fe80::`、ULA 和好几个全局单播地址非常正常，系统发包时会按目标地址和规则选源地址。[^slaac] [^stable] [^temporary] [^selection]
 
-通过 DAD 之后，地址进入 `preferred` 首选期，新老连接都能优先用它；Preferred Lifetime 到点后变成 `deprecated`，新连接一般不再选它，正开着的老连接还能接着跑；一直熬到 Valid Lifetime 也耗尽，地址才彻底下线。后续收到的 RA 会持续刷新这两组倒计时——顺带一提，为了防着别人发一份极短有效期的假 RA 把已有地址一秒废掉，RFC 4862 定了“两小时规则”：旧地址剩下的有效期只要还超过两小时，忽然收到更短的 Valid Lifetime 也不会立刻把它砍到两小时以内。所以在抓包里看见个只有几十秒的 Valid Lifetime，老地址未必会当场消失。[^slaac]
+通过 DAD 之后，地址进入 `preferred` 首选期，新老连接都能优先用它；Preferred Lifetime 到点后变成 `deprecated`，新连接一般不再选它，正开着的老连接还能接着跑；一直熬到 Valid Lifetime 也耗尽，地址才彻底下线。后续收到的 RA 会持续刷新这两组倒计时。另外为了防着别人发一份极短有效期的假 RA 把已有地址一秒废掉，RFC 4862 定了“两小时规则”：旧地址剩下的有效期只要还超过两小时，忽然收到更短的 Valid Lifetime 也不会立刻把它砍到两小时以内。所以在抓包里看见个只有几十秒的 Valid Lifetime，老地址未必会当场消失。[^slaac]
 
 ## DAD 检查自己的地址，NUD 检查下一跳
 
@@ -81,7 +81,7 @@ DAD（Duplicate Address Detection）赶在地址正式启用前，先确认局�
 
 ![上方是 DAD 检查候选地址能否使用；下方是邻居可达性从 REACHABLE 到探测失败的一条路径](./images/openwrt/ipv6-ndp/dad-and-nud.svg)
 
-NUD（Neighbor Unreachability Detection）盯的则是你正在发包的下一跳还活没活着。邻居表里还没 MAC 时，Linux 上先是 `INCOMPLETE`，主机群发 NS 去问；拿到 MAC 并确认对方可达后变成 `REACHABLE`；过一阵没再确认，转进 `STALE`。留意 `STALE` 里的 MAC 照样能用——下次真发包时内核先切到 `DELAY` 等等上层动静，等不到正向反馈才切到 `PROBE` 发单播 NS 查岗；收到回应就回到 `REACHABLE`，反复问不到人就标成 `FAILED`。平时只要 TCP 这类上层通信还在正常收发确认，同样能把邻居状态留在可达上；所以表里看见 `STALE` 只表示最近没闲聊过，可别看见这个词就以为断网了。[^nd] [^linux-nd] [^linux-neigh]
+NUD（Neighbor Unreachability Detection）盯的则是你正在发包的下一跳还活没活着。邻居表里还没 MAC 时，Linux 上先是 `INCOMPLETE`，主机群发 NS 去问；拿到 MAC 并确认对方可达后变成 `REACHABLE`；过一阵没再确认，转进 `STALE`。`STALE` 里的 MAC 照样能用：下次真发包时内核先切到 `DELAY` 等等上层动静，等不到正向反馈才切到 `PROBE` 发单播 NS 查岗；收到回应就回到 `REACHABLE`，反复问不到人就标成 `FAILED`。平时只要 TCP 这类上层通信还在正常收发确认，同样能把邻居状态留在可达上；所以表里看见 `STALE` 只表示最近没闲聊过，可别看见这个词就以为断网了。[^nd] [^linux-nd] [^linux-neigh]
 
 ## 在 OpenWrt 上，谁提供前缀，谁发通告
 
@@ -96,7 +96,7 @@ OpenWrt 里在 LuCI 打开「网络 → 接口 → 编辑 LAN」时，虽然参�
 | 默认路由器、RA 生存期 | `ra_default`、`ra_lifetime` | 控制 odhcpd 要不要把自己报成默认网关以及网关有效期多长。 |
 | DNS 通告 | `ra_dns`、`dns`、`domain` | 决定 RA 里带不带 DNS 选项，后两项填具体的服务器与搜索域。 |
 
-下面只列出给已有 `lan` 接口配上 SLAAC 和 RA 的核心片段。记住 `ip6assign` 只管从路由器手里已有的前缀（比如自带的 ULA 或上游分来的前缀）里切一块给 LAN，自己不会去找运营商要地址。`ra_flags 'none'` 用来清掉提示跑 DHCPv6 的标志，至于发不发 PIO 以及开不开 `A` 位，全看前缀状态和 `ra_slaac`。[^open-network] [^netifd] [^odhcpd]
+下面只列出给已有 `lan` 接口配上 SLAAC 和 RA 的核心片段。`ip6assign` 只管从路由器手里已有的前缀（比如自带的 ULA 或上游分来的前缀）里切一块给 LAN，自己不会去找运营商要地址。`ra_flags 'none'` 用来清掉提示跑 DHCPv6 的标志，至于发不发 PIO 以及开不开 `A` 位，全看前缀状态和 `ra_slaac`。[^open-network] [^netifd] [^odhcpd]
 
 ```text title="LAN 相关的 UCI 片段" frame="code"
 # /etc/config/network：并入已有的 config interface 'lan'
@@ -118,7 +118,7 @@ OpenWrt 里在 LuCI 打开「网络 → 接口 → 编辑 LAN」时，虽然参�
 
 顺着源码看，OpenWrt 的 `netifd` 在 `interface-ip.c` 里算出下游前缀、把接口地址和路由塞进内核；`odhcpd` 的 `router.c` 接住 RS 请求和定时发送，在 `send_router_advert()` 里结合接口状态与 UCI 参数拼出 RA 报文和各种选项。[^netifd] [^odhcpd-ra]
 
-到了 Linux 终端一侧，`ndisc_router_discovery()` 负责拆解收到的 RA，默认路由和 PIO 各走一条路径，后者交给 `addrconf_prefix_rcv()` 处理前缀路由和 SLAAC 地址。平时的 NS 与 NA 走 `ndisc_recv_ns()`、`ndisc_recv_na()`，邻居状态机和探测统统进 `neighbour.c`。至于 RDNSS 这类 DNS 选项，内核会经 `RTM_NEWNDUSEROPT` 抛给用户态网络管理器——抓包看见 RA 里确实带了 DNS，也不代表系统解析器就一定采纳了，还得去本地解析器状态确认。[^linux-nd] [^linux-address] [^linux-neigh] [^rdnss]
+到了 Linux 终端一侧，`ndisc_router_discovery()` 负责拆解收到的 RA，默认路由和 PIO 各走一条路径，后者交给 `addrconf_prefix_rcv()` 处理前缀路由和 SLAAC 地址。平时的 NS 与 NA 走 `ndisc_recv_ns()`、`ndisc_recv_na()`，邻居状态机和探测统统进 `neighbour.c`。至于 RDNSS 这类 DNS 选项，内核会经 `RTM_NEWNDUSEROPT` 抛给用户态网络管理器。所以抓包看见 RA 里确实带了 DNS，也不代表系统解析器就一定采纳了，还得去本地解析器状态确认。[^linux-nd] [^linux-address] [^linux-neigh] [^rdnss]
 
 ## 从抓包和状态表判断卡在哪一步
 

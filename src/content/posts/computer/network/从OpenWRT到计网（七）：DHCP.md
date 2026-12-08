@@ -18,7 +18,7 @@ series:
 
 ![OpenWrt 的 WAN 作为客户端向上游申请地址，LAN 作为服务器给内网设备分配地址](./images/openwrt/dhcp/dhcp-openwrt-roles.svg)
 
-在家庭网络里，OpenWrt 自己一个人就兼任着两种角色：
+在家庭网络里，OpenWrt 同时兼任两种角色：
 
 - **WAN 口是 DHCP 客户端**：向上游光猫或校园网伸手要 WAN 的 IP、子网掩码、默认网关和 DNS；
 - **LAN 口是 DHCP 服务端**：自己配着固定地址，再由 `dnsmasq` 进程给接入 LAN 的手机和电脑发租约，把自己的 LAN 地址作为默认网关和 DNS 下发给内网设备。[^openwrt-server] [^openwrt-client] [^dnsmasq]
@@ -37,7 +37,7 @@ series:
 | --- | --- | --- |
 | `DHCPDISCOVER` | 客户端 | 广播喊一嗓子「谁能给我分个地址」，顺便带上想要哪些配置（如掩码、网关、DNS）。 |
 | `DHCPOFFER` | 服务器 | 拿 `yiaddr` 报出一个提议的地址，并在选项 `54` 里写上自己的服务器 IP。注意此时客户端还不能直接用这个地址。 |
-| `DHCPREQUEST` | 客户端 | 广播宣布「我选了选项 `54` 这台服务器、要选项 `50` 这个地址」，顺便让其他也发过 `OFFER` 的服务器收手。 |
+| `DHCPREQUEST` | 客户端 | 广播宣布「我选了选项 `54` 这台服务器、要选项 `50` 这个地址」，同时让其他也发过 `OFFER` 的服务器收手。 |
 | `DHCPACK` | 服务器 | 拍板确认租约，把 IP、子网掩码、网关、DNS 和租期正式发下来，客户端配置生效。 |
 
 这四步常简称 **DORA**（取四条消息的首字母）。要是局域网里同时有好几台 DHCP 服务器回 `OFFER`，客户端只会挑中其中一台，靠广播 `REQUEST` 让落选的服务器知道「不用再帮我留着那个 IP 了」。客户端拿到 `ACK` 准备启用前，还会发个 ARP 试探一下局域网里有没有别人已经占用了这个地址；真撞号了就回一条 `DHCPDECLINE` 退掉重来。[^rfc-allocation] [^acd]
@@ -63,7 +63,7 @@ series:
 - `hops` 与 `secs`：`hops` 由客户端置 `0`，每过一层中继加 `1`；`secs` 记录客户端从开始要地址到现在已经等了多少秒。
 - `htype`、`hlen` 与 `chaddr`：标明硬件地址类型和长度（以太网是 `1` 和 `6`），所以从 16 字节的 `chaddr` 里取前 6 字节就是客户端 MAC。如果客户端带了选项 `61`（Client ID），服务器优先按选项 `61` 认人，没带才看 `chaddr`。[^rfc-format] [^rfc-server] [^rfc-options]
 
-后面的普通选项按「编号、长度、值」排列——比如十六进制 `35 01 01`，就是编号 `53`（`0x35`）、长度 `1` 字节、值 `1`，代表 `DHCPDISCOVER`。只有编号 `0`（填充）和 `255`（结束标记）后面不带长度字节。[^rfc-options]
+后面的普通选项按「编号、长度、值」排列，比如十六进制 `35 01 01`，就是编号 `53`（`0x35`）、长度 `1` 字节、值 `1`，代表 `DHCPDISCOVER`。只有编号 `0`（填充）和 `255`（结束标记）后面不带长度字节。[^rfc-options]
 
 | 选项 | 值的形式 | 用途 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ series:
 
 ## 从续租到重绑定
 
-地址拿到手并不是永久的，客户端也不用傻等到彻底过期才来重新抢。DHCP 用 T1、T2 两个时间点安排续租：服务器如果没有下发选项 `58`、`59`，默认按租期的 `50%` 和 `87.5%` 触发——以 12 小时租期为例，就是第 6 小时启动续租，第 10 小时 30 分启动重绑定。[^rfc-renew] [^rfc-options]
+地址拿到手并不是永久的，客户端也不用傻等到彻底过期才来重新抢。DHCP 用 T1、T2 两个时间点安排续租：服务器如果没有下发选项 `58`、`59`，默认按租期的 `50%` 和 `87.5%` 触发；以 12 小时租期为例，就是第 6 小时启动续租，第 10 小时 30 分启动重绑定。[^rfc-renew] [^rfc-options]
 
 ![租约有效期间，客户端在 T1 单播续租、到 T2 广播重绑定，收到 ACK 后重新计时](./images/openwrt/dhcp/dhcp-lease-states.svg)
 
@@ -106,7 +106,7 @@ config host
 
 配好上面这段 `config host` 后，机器本身依然保持「自动获取 IP」就行。它来申请时，`dnsmasq` 一对 MAC 就直接把 `192.0.2.20` 发给它，掩码、网关和 DNS 也照样一起下发。注意「静态租约」只是固定分配这个 IP，不等于无限租期；如果设备换了网卡，或者手机连 Wi-Fi 开着「随机/私有 MAC」，原来的规则就匹配不上了。[^dnsmasq] [^openwrt-server]
 
-而在设备网卡里直接手填静态 IP，则是完全绕开 DHCP 自己硬配——设备自己管好掩码和网关，路由器租约表里也不会多出记录。手填的地址一定要避开 `100～249` 这个动态池，或者在服务端配好静态绑定占住坑位，不然路由器不知情，照样可能把这个 IP 分给另一台新连进来的设备。[^rfc-format] [^dnsmasq]
+而在设备网卡里直接手填静态 IP，则是完全绕开 DHCP 自己硬配，由设备自己管好掩码和网关，路由器租约表里也不会多出记录。手填的地址一定要避开 `100～249` 这个动态池，或者在服务端配好静态绑定占住坑位，不然路由器不知情，照样可能把这个 IP 分给另一台新连进来的设备。[^rfc-format] [^dnsmasq]
 
 ## 从 LuCI 设置到实际收发
 
@@ -114,7 +114,7 @@ config host
 
 **LAN 服务端（`dnsmasq`）**：在 LuCI 改好 UCI 后，`dnsmasq.init` 里的 `dhcp_add()` 会读出子网、`start`、`limit` 和 `leasetime`，调 `ipcalc` 算出起止地址并拼出 `dhcp-range`（`config host` 对应变成 `dhcp-host`）。收到报文时，由 `dhcp_packet()` 交给 `dhcp_reply()` 选地址、核对租约并决定回 `ACK` 还是 `NAK`，最后调 `lease_update_file()` 落盘。[^luci-dhcp] [^openwrt-server] [^dnsmasq-recv] [^dnsmasq-reply]
 
-**WAN 客户端（`udhcpc`）**：WAN 设为 `proto 'dhcp'` 后，`netifd` 通过 `dhcp.sh` 拉起 BusyBox 的 `udhcpc`，由 `send_discover()`、`send_select()` 和 `send_renew()` 负责发包。没领到地址前走底层 packet socket，拿到 IP 后再单播续租就改走普通 UDP socket。收到 `ACK` 时，`bound` / `renew` 会触发 `/lib/netifd/dhcp.script` 把地址、网关和 DNS 回传给 `netifd`——前面 LuCI 高级设置里关掉的「使用默认网关」或「自动获取 DNS」，正是 `netifd` 在这一步负责拦掉的。[^openwrt-client] [^openwrt-hook] [^openwrt-network] [^busybox]
+**WAN 客户端（`udhcpc`）**：WAN 设为 `proto 'dhcp'` 后，`netifd` 通过 `dhcp.sh` 拉起 BusyBox 的 `udhcpc`，由 `send_discover()`、`send_select()` 和 `send_renew()` 负责发包。没领到地址前走底层 packet socket，拿到 IP 后再单播续租就改走普通 UDP socket。收到 `ACK` 时，`bound` / `renew` 会触发 `/lib/netifd/dhcp.script` 把地址、网关和 DNS 回传给 `netifd`；前面 LuCI 高级设置里关掉的「使用默认网关」或「自动获取 DNS」，正是 `netifd` 在这一步负责拦掉的。[^openwrt-client] [^openwrt-hook] [^openwrt-network] [^busybox]
 
 ## 抓包时怎么认出这两种 REQUEST
 

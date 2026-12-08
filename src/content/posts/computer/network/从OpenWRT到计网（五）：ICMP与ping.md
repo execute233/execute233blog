@@ -15,7 +15,7 @@ series:
 
 ## ping 发出去的是什么
 
-平时敲 `ping`，发出去的叫 ICMP Echo Request（回显请求）。在 IPv4 首部里，`Protocol`（协议号）填 `1`，紧接着后面就是 ICMP 报文——它压根不走 TCP 或 UDP，所以 `ping` 没有「端口号」这个概念。对方主机收到这条请求后，会新包一个 Echo Reply（回显应答）发回来；注意这个回包是一个全新的 IPv4 包，照样要查对方的路由表才能送回来。[^icmp]
+平时敲 `ping`，发出去的叫 ICMP Echo Request（回显请求）。在 IPv4 首部里，`Protocol`（协议号）填 `1`，紧接着后面就是 ICMP 报文；它不走 TCP 或 UDP，所以 `ping` 没有「端口号」这个概念。对方主机收到这条请求后，会另发一个 Echo Reply（回显应答）回来。由于这个回包是全新的 IPv4 包，照样要查对方的路由表才能送回来。[^icmp]
 
 ![ICMP Echo 报文的 Type、Code、校验和、标识符、序号与数据](./images/openwrt/icmp-ping/icmp-echo-format.svg)
 
@@ -34,7 +34,7 @@ series:
 
 假设 A 发了一条 `ID=42, Seq=1` 的请求，B 回复时只要把 `Type` 改成 `0`、重算一下校验和，把原来的 `ID`、`Seq` 和数据原样带回来就行。A 收到后一核对 `ID` 和 `Seq`，就知道这是刚才那次提问的回音。
 
-顺带看懂 `ping` 输出里的两个常见数字：一个是 `time=`，它记录的是从发出请求到收回回音的**往返总耗时（RTT）**；另一个是 `ttl=`，它是**回包到达你电脑时**外层 IPv4 的 TTL，因为回包是对方新发的，初始 TTL 和回来的路都可能跟去程不同。[^icmp] [^routers] [^busybox]
+再看 `ping` 输出里的两个常见数字：一个是 `time=`，它记录的是从发出请求到收回回音的**往返总耗时（RTT）**；另一个是 `ttl=`，它是**回包到达你电脑时**外层 IPv4 的 TTL，因为回包是对方新发的，初始 TTL 和回来的路都可能跟去程不同。[^icmp] [^routers] [^busybox]
 
 ## 不可达和超时是两种结果
 
@@ -48,17 +48,17 @@ series:
 | Fragmentation Needed | `3 / 4` | 下一段链路 MTU 太小塞不下这个包，而包头又写了 `DF=1` 不许分片。小包能过、大包卡住时多半就是它。 |
 | Time Exceeded | `11 / 0` | 包在半路耗尽了 TTL，路由器只好扔掉并往回通知「超时了」。 |
 
-屏幕上跳出 `From ... Destination Host Unreachable` 时，**先盯紧 `From` 后面的 IP 是谁**，比看后面的报错文字更有用。因为报错的可能是半路的某台路由器，也可能是你自己的电脑——比如电脑连网关的 MAC 都没 ARP 出来，就会直接由你自己的机器报一个 `From <本机 IP>` 的不可达，数据包压根没出过门（有时内核还会直接通过 socket 报错返回给 `ping` 命令，网线上甚至抓不到 ICMP 包）。[^routers] [^linux-ping]
+屏幕上跳出 `From ... Destination Host Unreachable` 时，**先盯紧 `From` 后面的 IP 是谁**，比看后面的报错文字更有用。因为报错的可能是半路的某台路由器，也可能是你自己的电脑：比如电脑连网关的 MAC 都没 ARP 出来，就会直接由你自己的机器报一个 `From <本机 IP>` 的不可达，数据包压根没出过门（有时内核还会直接通过 socket 报错返回给 `ping` 命令，网线上甚至抓不到 ICMP 包）。[^routers] [^linux-ping]
 
-至于 `Request timed out`（或者干脆只看到 `100% packet loss` 没有任何报错），说明在等待时间里什么回音也没等到。请求可能被防火墙悄悄丢了，可能对方禁了 `ping` 装聋作哑，也可能是包送到了、回来的路断了。**单靠一次超时，猜不出包究竟卡在去程还是回程。** 另外很多路由器和防火墙会对 ICMP 限速甚至直接过滤。[^icmp] [^routers]
+至于 `Request timed out`（或者干脆只看到 `100% packet loss` 没有任何报错），说明在等待时间里什么回音也没等到。请求可能被防火墙悄悄丢了，可能对方禁了 `ping` 装聋作哑，也可能是包送到了、回来的路断了。单靠一次超时，猜不出包究竟卡在去程还是回程。另外很多路由器和防火墙会对 ICMP 限速甚至直接过滤。[^icmp] [^routers]
 
 ## traceroute 怎么让中途的路由器说话
 
-既然路由器每转发一跳就会把 TTL 减 1，那只要故意发一个 TTL 很小的包，就能逼着半路的路由器开口报错。`traceroute` 玩的就是这个办法：第一轮把探测包的初始 TTL 设为 `1`，包走到第一台转发路由器时 TTL 就耗尽了，路由器只好丢掉它，并往回送一条 `Time Exceeded`（`Type 11 / Code 0`）——顺便把自己的 IP 暴露在了外层源地址里。接着再发初始 TTL 为 `2` 的包，让它停在第二台路由器手里。这样一轮轮把 TTL 往上加，沿途的路由器就会挨个现身，直到探测送到终点。[^routers] [^traceroute]
+既然路由器每转发一跳就会把 TTL 减 1，那只要故意发一个 TTL 很小的包，就能逼着半路的路由器开口报错。`traceroute` 玩的就是这个办法：第一轮把探测包的初始 TTL 设为 `1`，包走到第一台转发路由器时 TTL 就耗尽了，路由器只好丢掉它，并往回送一条 `Time Exceeded`（`Type 11 / Code 0`），外层源地址自然就带上了这台路由器自己的 IP。接着再发初始 TTL 为 `2` 的包，让它停在第二台路由器手里。这样一轮轮把 TTL 往上加，沿途的路由器就会挨个现身，直到探测送到终点。[^routers] [^traceroute]
 
 ![TTL 耗尽后，路由器发送独立的 ICMP Time Exceeded，并引用原探测包的一部分](./images/openwrt/icmp-ping/icmp-time-exceeded.svg)
 
-注意看这条报错包里套着两层首部：外层是路由器发回来的 IPv4 头（源 IP 就是这台路由器）；ICMP 肚子里还原样夹着刚才那个「死掉的原探测包」的 IPv4 首部和开头 8 字节负载。如果是 UDP 探测，这 8 字节刚好就是 UDP 的源端口和目的端口，`traceroute` 正是靠它对上「这是第几轮、哪个探测触发的超时」。[^icmp] [^routers] [^traceroute]
+这条报错包里套着两层首部：外层是路由器发回来的 IPv4 头（源 IP 就是这台路由器）；ICMP 肚子里还原样夹着刚才那个「死掉的原探测包」的 IPv4 首部和开头 8 字节负载。如果是 UDP 探测，这 8 字节刚好就是 UDP 的源端口和目的端口，`traceroute` 正是靠它对上「这是第几轮、哪个探测触发的超时」。[^icmp] [^routers] [^traceroute]
 
 怎么知道探测终于摸到终点了呢？BusyBox 的 IPv4 `traceroute` 默认发的是 UDP 包，而且故意挑了一个目标机器几乎不可能监听的高端口；包送到终点后，目标主机回一个 `Port Unreachable`（`Type 3 / Code 3`），`traceroute` 看见这个报错就知道「已经摸到本人了」。要是加上 `-I` 参数，它就改发 ICMP Echo Request，终点的信号也就变成了 Echo Reply。所以同一个地址，有时 `ping` 通但 `traceroute` 卡在终点前，或者反过来，往往是因为两者用的协议（ICMP 还是 UDP）被防火墙区别对待了。[^traceroute]
 
@@ -80,7 +80,7 @@ series:
 
 ### 用户态怎样交出 Echo Request
 
-想知道手头系统用的是哪个 `ping`，可以跑一下 `readlink -f "$(command -v ping)"`——在 OpenWrt 上它通常指向 `/bin/busybox`。BusyBox 版的 IPv4 `ping` 默认开一个 `SOCK_RAW`、`IPPROTO_ICMP` 的原始套接字，自己拼好 Echo 首部和数据，直接 `sendto()` 扔给内核；收到回包后，再跳过外层 IPv4 首部去核对 ICMP 类型和 Identifier。而桌面 Linux 常用的 `iputils` 版 `ping` 则会优先尝试开 `SOCK_DGRAM`、`IPPROTO_ICMP` 套接字（这样普通用户不用 root 权限也能 `ping`），不行再退回 `SOCK_RAW`。注意这里的 `SOCK_DGRAM` 只是说「按数据报方式收发」，底层协议依然是 `IPPROTO_ICMP`，不会变成 UDP。[^busybox] [^iputils]
+想知道手头系统用的是哪个 `ping`，可以跑一下 `readlink -f "$(command -v ping)"`，在 OpenWrt 上它通常指向 `/bin/busybox`。BusyBox 版的 IPv4 `ping` 默认开一个 `SOCK_RAW`、`IPPROTO_ICMP` 的原始套接字，自己拼好 Echo 首部和数据，直接 `sendto()` 扔给内核；收到回包后，再跳过外层 IPv4 首部去核对 ICMP 类型和 Identifier。而桌面 Linux 常用的 `iputils` 版 `ping` 则会优先尝试开 `SOCK_DGRAM`、`IPPROTO_ICMP` 套接字（这样普通用户不用 root 权限也能 `ping`），不行再退回 `SOCK_RAW`。这里的 `SOCK_DGRAM` 只是说「按数据报方式收发」，底层协议依然是 `IPPROTO_ICMP`，不会变成 UDP。[^busybox] [^iputils]
 
 ### Echo Request 到达本机后谁回答
 
@@ -88,11 +88,11 @@ series:
 
 当路由判定目的 IP 就是本机时，包通过本地交付走进 `icmp_rcv()`。内核校验完长度和校验和，认出是 Echo Request 就交给 `icmp_echo()`：只要 `net.ipv4.icmp_echo_ignore_all` 没被设成 `1`（也就是没开启禁 ping），它就会原样保留 Identifier、Sequence 和数据，把类型改成 Echo Reply，交由 `icmp_reply()` 查路由发回去。[^linux-input] [^linux-icmp]
 
-至于发包方这边怎么收回应答：`iputils` 走 `SOCK_DGRAM` 的话，内核里的 `ping_rcv()` 会按 Identifier 直接把应答塞回对应的 socket；BusyBox 走 `SOCK_RAW` 的话，则由它自己在用户态挑出属于自己的回包。整个收发和转发分支串起来就这几站：[^linux-input] [^linux-icmp] [^linux-ping] [^busybox]
+至于发包方这边怎么收回应答：`iputils` 走 `SOCK_DGRAM` 的话，内核里的 `ping_rcv()` 会按 Identifier 直接把应答塞回对应的 socket；BusyBox 走 `SOCK_RAW` 的话，则由它自己在用户态挑出属于自己的回包。整个收发和转发路径如下：[^linux-input] [^linux-icmp] [^linux-ping] [^busybox]
 
 ![ping 从用户态进入 IPv4 路由判定，本机交付走 icmp_rcv() 和 ping_rcv()，转发时按 TTL 决定递减转发或由 icmp_send() 发超时](./images/openwrt/icmp-ping/icmp-kernel-path.svg)
 
-顺着这张图看一眼下面的转发分支：`ip_forward()` 在减 TTL 之前会先判断 `ttl <= 1`。一旦命中，它就调 `icmp_send()` 往回发一条 `Type 11 / Code 0`（`ICMP_TIME_EXCEEDED` / `ICMP_EXC_TTL`），然后把原包扔掉。注意这只针对**需要继续转发给下一跳的包**——如果一个 `TTL=1` 的包目的地就是这台路由器自己，它会走上面的 `ip_local_deliver()` 正常收下，根本不会触发超时报错。[^linux-forward] [^routers]
+再看图里的转发分支：`ip_forward()` 在减 TTL 之前会先判断 `ttl <= 1`。一旦命中，它就调 `icmp_send()` 往回发一条 `Type 11 / Code 0`（`ICMP_TIME_EXCEEDED` / `ICMP_EXC_TTL`），然后把原包扔掉。不过这只针对需要继续转发给下一跳的包：如果一个 `TTL=1` 的包目的地就是这台路由器自己，它会走上面的 `ip_local_deliver()` 正常收下，根本不会触发超时报错。[^linux-forward] [^routers]
 
 ## 从回环地址查到应用服务
 
@@ -140,7 +140,7 @@ ping -c 1 -W 1 -t 1 "$target"
 | 目标未开启测试端口，电脑请求 HTTP | 同一地址的 `ping` 正常，HTTP 连接失败。 |
 | 目标开启测试端口，并停止回答 Echo 请求 | `ping` 没有应答，HTTP 返回正文 `ok`。 |
 
-条件允许的话，客户端和服务端两边同时开着 `tcpdump` 抓包，定位问题最快：客户端发了请求但服务端没收到，问题在去程；服务端收到了也回了包但客户端没收到，问题在回程；如果服务端根本没往外回，就检查目标机有没有开 `icmp_echo_ignore_all` 或防火墙拦截。抓包前别忘了选对网卡——测 `127.0.0.1` 得去抓 `lo`，盯死 `eth0` 肯定什么也看不到。[^linux-icmp] [^tcpdump]
+条件允许的话，客户端和服务端两边同时开着 `tcpdump` 抓包，定位问题最快：客户端发了请求但服务端没收到，问题在去程；服务端收到了也回了包但客户端没收到，问题在回程；如果服务端根本没往外回，就检查目标机有没有开 `icmp_echo_ignore_all` 或防火墙拦截。抓包前别忘了选对网卡：测 `127.0.0.1` 得去抓 `lo`，盯死 `eth0` 肯定什么也看不到。[^linux-icmp] [^tcpdump]
 
 ```sh
 # 替换接口名。在客户端观察 ICMP 请求、应答和差错，最多抓 8 个包

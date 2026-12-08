@@ -45,7 +45,7 @@ series:
 
 ![半关闭和无未读数据的正常退出可以发送 FIN，启用零时长 SO_LINGER 后关闭可发送 RST](./images/openwrt/tcp-close/tcp-close-outcomes.svg)
 
-在 Linux 上，已经建立的连接如果在关闭时还有未读数据，内核可以发 `RST`，让对端知道连接被中止。也可以在单个 socket 上开启 `SO_LINGER` 并把等待时长设为 `0`，让 `close()` 走中止分支。对端收到并接受 `RST` 后，读取可能以 `ECONNRESET` 失败。此前已经读到一部分数据也有可能，不能把它看成完整请求已成功送达。[^socket] [^close-rfc] [^tcp-src] [^tcp-in]
+在 Linux 上，已经建立的连接如果在关闭时还有未读数据，内核可以发 `RST`，让对端知道连接被中止。也可以在单个 socket 上开启 `SO_LINGER` 并把等待时长设为 `0`，让 `close()` 走中止分支。对端收到并接受 `RST` 后，读取可能以 `ECONNRESET` 失败。此前也有可能已经读到一部分数据，不能因此把请求看成已经完整送达。[^socket] [^close-rfc] [^tcp-src] [^tcp-in]
 
 如果主机直接断电，内核没有机会收尾，对端不会因为断电本身立刻收到 `FIN` 或 `RST`。连接当时如果空闲，又没有启用保活或应用自己的探测，对端可能暂时感觉不到变化；有数据在传时，则可能先看到重传。收到复位和一直等不到应答，是两种不同的排查线索。[^tcp-timer] [^sysctl]
 
@@ -85,7 +85,7 @@ series:
 
 对照 Linux 源码走一遍这三条分支：`SHUT_WR` 从 `inet_shutdown()` 进到 `tcp_shutdown()`，由 `tcp_close_state()` 转成 `FIN_WAIT1`，再经 `tcp_send_fin()` 把 `FIN` 放进发送序列；`close()` 则进 `tcp_close()` 和 `__tcp_close()`，有未读数据或开启零时长 linger 时调 `tcp_send_active_reset()` 发 `RST`，正常关闭才沿状态表发送 `FIN`。[^inet] [^tcp-src] [^tcp-output]
 
-接收侧收到 `FIN` 进 `tcp_fin()`，按当前状态切到 `CLOSE_WAIT`（`ESTABLISHED` 时）或回 ACK 进 `TIME_WAIT`（`FIN_WAIT2` 时）；收到有效复位则走 `tcp_reset()` 为连接设置错误——应用层看到的 EOF 与 `ECONNRESET` 就分别从这两条路径来。还没确认的 `FIN` 仍由 `tcp_retransmit_timer()` 管重传，而进入 `TIME_WAIT` 后会交给 `tcp_time_wait()` 存下序列信息并计时，后续来包交由 `tcp_timewait_state_process()` 判断。[^tcp-in] [^tcp-timer] [^minisocks]
+接收侧收到 `FIN` 进 `tcp_fin()`，按当前状态切到 `CLOSE_WAIT`（`ESTABLISHED` 时）或回 ACK 进 `TIME_WAIT`（`FIN_WAIT2` 时）；收到有效复位则走 `tcp_reset()` 为连接设置错误，应用层看到的 EOF 与 `ECONNRESET` 就分别从这两条路径来。还没确认的 `FIN` 仍由 `tcp_retransmit_timer()` 管重传，而进入 `TIME_WAIT` 后会交给 `tcp_time_wait()` 存下序列信息并计时，后续来包交由 `tcp_timewait_state_process()` 判断。[^tcp-in] [^tcp-timer] [^minisocks]
 
 [^close-rfc]: [RFC 9293 §3.6：关闭 TCP 连接](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6)，包括正常关闭、同时关闭、半关闭和 `2 × MSL`。
 [^segments]: [RFC 9293 §3.4：序列号](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4)；[§3.10.7：处理收到的报文段](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7)。

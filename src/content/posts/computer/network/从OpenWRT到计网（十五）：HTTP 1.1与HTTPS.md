@@ -16,7 +16,7 @@ series:
 
 ## 一条 HTTP 消息长什么样
 
-在 HTTP/1.1 里，客户端发个没有正文的请求，长得跟纯文本差不多——第一行写请求行，接着写首部字段，最后留一行空行收尾：
+在 HTTP/1.1 里，客户端发个没有正文的请求，长得跟纯文本差不多：第一行写请求行，接着写首部字段，最后留一行空行收尾：
 
 ```http
 GET /hello HTTP/1.1
@@ -39,7 +39,7 @@ hello
 
 状态码看三位数字的门道：`200` 是成功返回，`204` 是成功了但没有正文；`404` 找不到资源，`503` 则是服务暂时忙不过来。遇到跳转时，响应会用 `Location` 给出新地址：`301`（永久）和 `302`（临时）允许浏览器把原来的 `POST` 改成 `GET` 去跳；`303` 专门用来把表单提交后的请求跳去 `GET` 结果页；要是希望跳转后还保持原方法不动，就得用 `307`（临时）和 `308`（永久）。[^http-semantics]
 
-HTTP 方法还有两个常被搞混的词：**安全**指的是「不让服务器改资源」，像 `GET`、`HEAD` 都是；**幂等**指的是「同一件事连干多遍，结果和干一遍一样」，比如 `PUT` 和 `DELETE`——第一次 `DELETE` 返回 `204`，第二次返回 `404`，状态码虽然变了，但资源都是「已被删掉」的状态。`POST` 就不保证幂等：比如提交支付超时了，客户端并不知道服务器到底扣款没有，不能直接自动重发。[^http-semantics]
+HTTP 方法还有两个常被搞混的词：**安全**指的是「不让服务器改资源」，像 `GET`、`HEAD` 都是；**幂等**指的是「同一件事连干多遍，结果和干一遍一样」，比如 `PUT` 和 `DELETE`：第一次 `DELETE` 返回 `204`，第二次返回 `404`，状态码虽然变了，但资源都是「已被删掉」的状态。`POST` 就不保证幂等：比如提交支付超时了，客户端并不知道服务器到底扣款没有，不能直接自动重发。[^http-semantics]
 
 ## TCP 如何收到一批数据
 
@@ -66,11 +66,11 @@ TCP 交给应用的是有序数据流，不管哪儿是一条 HTTP 请求的开�
 0\r\n\r\n
 ```
 
-只要边界清楚，不用断开 TCP 就能知道上一条消息结束了，所以 HTTP/1.1 默认开启持久连接，同一条 TCP 连接可以连续收发好几轮。复用有个前提：双方必须把当前这条消息读干净，或者直接关连接。不过在一条 HTTP/1.1 连接上「连续发」不等于「并行回」——就算开了流水线，服务端也必须按请求顺序一条接一条回响应，前面慢的那条照样会把后面的堵死。另外，HTTP 持久连接管的是「复用连接」，跟传输层探测空闲死链的 TCP Keepalive 不是一回事。[^http-wire] [^tcp]
+只要边界清楚，不用断开 TCP 就能知道上一条消息结束了，所以 HTTP/1.1 默认开启持久连接，同一条 TCP 连接可以连续收发好几轮。复用有个前提：双方必须把当前这条消息读干净，或者直接关连接。不过在一条 HTTP/1.1 连接上「连续发」不等于「并行回」：就算开了流水线，服务端也必须按请求顺序一条接一条回响应，前面慢的那条照样会把后面的堵死。另外，HTTP 持久连接管的是「复用连接」，跟传输层探测空闲死链的 TCP Keepalive 不是一回事。[^http-wire] [^tcp]
 
 ### HTTP 自己攒齐消息边界
 
-就算服务端一次性把 `HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nhello\n` 写进 socket，客户端一次 `recv()` 也未必刚好拿完整——比如每次只收到 `7 bytes` 时，消息头和正文就会被拆散在几次读取里。应用只能边收边往缓冲区里攒，先找到 `\r\n\r\n` 切出首部，再按 `Content-Length` 攒够后面的 `6 bytes`，这才算收完一条响应。[^http-wire] [^tcp]
+就算服务端一次性把 `HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nhello\n` 写进 socket，客户端一次 `recv()` 也未必刚好拿完整；比如每次只收到 `7 bytes` 时，消息头和正文就会被拆散在几次读取里。应用只能边收边往缓冲区里攒，先找到 `\r\n\r\n` 切出首部，再按 `Content-Length` 攒够后面的 `6 bytes`，这才算收完一条响应。[^http-wire] [^tcp]
 
 OpenWrt 里的 `uhttpd` 干的也是同一件事，只不过换成了状态机：回调 `uh_client_read_cb()` 不断从 socket 拿数据，先由 `client_parse_request()` 切出请求行，接着按行吃掉首部字段，最后按 `Content-Length` 或分块状态读正文。底下的 Linux 内核 `tcp_recvmsg()` 只管把接收队列里的数据往外倒，根本不管什么 `\r\n\r\n`。就算给 `uhttpd` 加上 HTTPS，TLS 层解出明文后也还是回到这同一个 HTTP 读取入口。[^uhttpd-client] [^uhttpd-tls] [^linux-tcp]
 
@@ -88,7 +88,7 @@ OpenWrt 里的 `uhttpd` 干的也是同一件事，只不过换成了状态机�
 
 ## 加上 TLS，路由器还能看见什么
 
-换成 HTTPS 以后，HTTP 自己该发什么还是发什么，只是在 TCP 和 HTTP 之间夹了一层 TLS：发出去之前先封装成 TLS 记录并加密，对端收到后验过完整性再解密还给 HTTP。对中间的 OpenWrt 路由器来说，它照样按 TCP 转发，IP、端口、包大小和收发时机都看得一清二楚；但请求路径、首部和正文全变成了密文，路由器看不见。唯一还在明文里露脸的，是握手第一包 `ClientHello` 里的域名字段 SNI（Server Name Indication）——除非两端都启用了 ECH（Encrypted ClientHello），把真正的内层 SNI 也一起加密藏起来。[^tls13] [^sni] [^ech]
+换成 HTTPS 以后，HTTP 自己该发什么还是发什么，只是在 TCP 和 HTTP 之间夹了一层 TLS：发出去之前先封装成 TLS 记录并加密，对端收到后验过完整性再解密还给 HTTP。对中间的 OpenWrt 路由器来说，它照样按 TCP 转发，IP、端口、包大小和收发时机都看得一清二楚；但请求路径、首部和正文全变成了密文，路由器看不见。唯一还在明文里露脸的，是握手第一包 `ClientHello` 里的域名字段 SNI（Server Name Indication），除非两端都启用了 ECH（Encrypted ClientHello），把真正的内层 SNI 也一起加密藏起来。[^tls13] [^sni] [^ech]
 
 ![TLS 1.3 加密记录由可见的外层头和受保护的内容组成，端点验证解密后才把 HTTP 数据交给应用](./images/openwrt/http-tls/tls-record-stack.svg)
 
@@ -100,13 +100,13 @@ TLS 1.3 每条记录开头都有一个 `5 bytes` 的明文外层头：`1 byte` �
 
 ![服务器发送站点证书和中间 CA，客户端用本地信任锚验证证书路径，并单独核对站点名称](./images/openwrt/http-tls/tls-certificate.svg)
 
-这两关在发 HTTP 请求之前就会全部走完，任何一项没过都会当场断掉：域名换个没写进 `subjectAltName` 的 `other.test` 会报名称不匹配；把根证书从信任库移走会报找不到可信签发链；系统时间比证书生效时间还早，则会报证书尚未生效。注意是谁当客户端就看谁的时钟和信任库——浏览器访问 OpenWrt 管理页，用的是浏览器的信任库和电脑时间；OpenWrt 自己跑 HTTPS 客户端（比如更新 DDNS）时，才看路由器自己的时间（比如有没有 NTP 同步好）和信任库。[^pkix] [^identity] [^sysntpd]
+这两关在发 HTTP 请求之前就会全部走完，任何一项没过都会当场断掉：域名换个没写进 `subjectAltName` 的 `other.test` 会报名称不匹配；把根证书从信任库移走会报找不到可信签发链；系统时间比证书生效时间还早，则会报证书尚未生效。注意是谁当客户端就看谁的时钟和信任库：浏览器访问 OpenWrt 管理页，用的是浏览器的信任库和电脑时间；OpenWrt 自己跑 HTTPS 客户端（比如更新 DDNS）时，才看路由器自己的时间（比如有没有 NTP 同步好）和信任库。[^pkix] [^identity] [^sysntpd]
 
 握手时还会用到另外两个扩展：SNI 告诉服务器「我要找哪个域名」，方便服务器在还没解密出 HTTP 的时候先挑对证书；ALPN（应用层协议协商）用来提前商量好加密通道建完后跑什么协议，比如 `http/1.1` 还是 `h2`。因为发证书比 HTTP 请求早一步，服务器等不到读出 HTTP `Host` 才决定用哪张证书，这些都必须在握手阶段先定下来。[^sni] [^alpn] [^http-wire]
 
 ## TLS 1.2 和 TLS 1.3 怎样拿到密钥
 
-理解 TLS 握手最关键的一步，是把「验证身份（签名）」和「凑出对称密钥（密钥协商）」分开来看。凑密钥靠的是临时椭圆曲线 Diffie–Hellman（ECDHE）：客户端挑个临时私钥 $a$ 把 $aG$ 发过去，服务端挑个临时私钥 $b$ 把 $bG$ 发回来，双方各自算出 $a(bG)$ 和 $b(aG)$——结果一模一样，但 $a$ 和 $b$ 从头到尾都没在网上传过。光靠算出来的共享秘密还不能证明对面不是中间人，所以服务器再用证书对应的私钥对握手内容签名，把这次的临时公钥和服务器身份死死绑在一起。[^ecdhe] [^tls13]
+理解 TLS 握手最关键的一步，是把「验证身份（签名）」和「凑出对称密钥（密钥协商）」分开来看。凑密钥靠的是临时椭圆曲线 Diffie–Hellman（ECDHE）：客户端挑个临时私钥 $a$ 把 $aG$ 发过去，服务端挑个临时私钥 $b$ 把 $bG$ 发回来，双方各自算出 $a(bG)$ 和 $b(aG)$。两边算出的结果一模一样，但 $a$ 和 $b$ 从头到尾都没在网上传过。光靠算出来的共享秘密还不能证明对面不是中间人，所以服务器再用证书对应的私钥对握手内容签名，把这次的临时公钥和服务器身份死死绑在一起。[^ecdhe] [^tls13]
 
 ![TLS 1.2 的 ECDHE 握手先明文传服务器证书和临时公钥；TLS 1.3 在 ServerHello 后保护后续握手消息](./images/openwrt/http-tls/tls-handshakes.svg)
 
@@ -114,7 +114,7 @@ TLS 1.3 每条记录开头都有一个 `5 bytes` 的明文外层头：`1 byte` �
 
 TLS 1.2 早期还允许静态 RSA 密钥交换——客户端直接拿服务器证书里的 RSA 公钥加密一个预主秘密发过去。问题在于一旦服务器那把 RSA 私钥日后泄露，之前被人录下来的全部加密流量都能事后解开；而 ECDHE 每次连接都现挑临时私钥 $a$、$b$，就算长期签名私钥以后漏了，过去的会话也解不开。别把「RSA 证书签名」和「静态 RSA 密钥交换」混了：用 RSA 证书一样可以配合 ECDHE 做身份签名。到了 TLS 1.3，静态 RSA 密钥交换已经被彻底删掉了。[^tls12] [^ecdhe] [^tls13]
 
-**TLS 1.3 的完整握手**把流程压成了一个往返：客户端在 `ClientHello` 里直接带着自己的 `key_share`（临时公钥），服务器回 `ServerHello` 时带上自己的 `key_share`——就这一来一回，双方已经能算出握手密钥，所以服务器紧接着发的 `EncryptedExtensions`、`Certificate`、`CertificateVerify` 和 `Finished` 全都加密传输，连证书本身在网线上都看不见。客户端收到后验过身份，回一个 `Finished` 就可以紧跟着发出 HTTP 请求了（只有客户端初始 `key_share` 不合适、触发 `HelloRetryRequest` 重发时，才会多等一个往返）。[^tls13]
+**TLS 1.3 的完整握手**把流程压成了一个往返：客户端在 `ClientHello` 里直接带着自己的 `key_share`（临时公钥），服务器回 `ServerHello` 时带上自己的 `key_share`。就这一来一回，双方已经能算出握手密钥，所以服务器紧接着发的 `EncryptedExtensions`、`Certificate`、`CertificateVerify` 和 `Finished` 全都加密传输，连证书本身在网线上都看不见。客户端收到后验过身份，回一个 `Finished` 就可以紧跟着发出 HTTP 请求了（只有客户端初始 `key_share` 不合适、触发 `HelloRetryRequest` 重发时，才会多等一个往返）。[^tls13]
 
 ### 共享秘密怎样变成加密用的 key 和 IV
 
@@ -136,7 +136,7 @@ TLS 1.2 早期还允许静态 RSA 密钥交换——客户端直接拿服务器�
 
 ## 把抓包和端点结果摆在一起看
 
-把同一份 `/hello` 的抓包和两端日志摆在一起对比，细节就全清了：明文 HTTP 在线上就能搜到 `GET /hello HTTP/1.1` 和 `hello`；HTTPS 在路由器抓包里只看得到 TCP 连接、记录头，还有 `ClientHello` 里的 SNI `demo.test`，后面的消息全在加密记录里。到端点这边打开调试跟踪才能看清细节：TLS 1.2 下会看到明文的 `ServerKeyExchange`，套件名 `ECDHE-RSA-AES256-GCM-SHA384` 里写着 `ECDHE` 做密钥协商、`RSA` 做身份签名；TLS 1.3 则在 `ServerHello` 之后直接解出了加密保护着的 `EncryptedExtensions` 和 `CertificateVerify`。[^tls12] [^ecdhe] [^tls13]
+把同一份 `/hello` 的抓包和两端日志摆在一起对比，差别就很清楚了：明文 HTTP 在线上就能搜到 `GET /hello HTTP/1.1` 和 `hello`；HTTPS 在路由器抓包里只看得到 TCP 连接、记录头，还有 `ClientHello` 里的 SNI `demo.test`，后面的消息全在加密记录里。到端点这边打开调试跟踪才能看清细节：TLS 1.2 下会看到明文的 `ServerKeyExchange`，套件名 `ECDHE-RSA-AES256-GCM-SHA384` 里写着 `ECDHE` 做密钥协商、`RSA` 做身份签名；TLS 1.3 则在 `ServerHello` 之后直接解出了受加密保护的 `EncryptedExtensions` 和 `CertificateVerify`。[^tls12] [^ecdhe] [^tls13]
 
 排查时按层次一段段剥就行：TCP 没通先查网络，TLS 没过看握手与证书，已经拿到 HTTP 状态码和正文，问题就已经来到应用层了：[^tls13] [^http-semantics]
 
