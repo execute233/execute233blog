@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（二）：以太网、MAC与网桥"
-published: 2026-11-10
+published: 2025-09-29
 section: learning
 description: "从 br-lan 的成员端口出发，拆开以太网帧，解释 MAC 学习、FDB 查表与泛洪，再对照 OpenWrt 配置、Linux 网桥源码和实际收帧结果。"
 tags: [OpenWrt, Linux, 计算机网络, 以太网, 网桥]

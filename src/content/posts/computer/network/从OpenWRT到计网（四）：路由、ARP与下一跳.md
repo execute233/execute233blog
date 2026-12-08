@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（四）：路由、ARP与下一跳"
-published: 2026-12-05
+published: 2025-10-04
 section: learning
 description: "从 OpenWrt 的路由表和邻居表出发，看懂最长前缀匹配、ARP 和逐跳转发，再用抓包对照目的 IP、以太网目的 MAC 与 TTL。"
 tags: [OpenWrt, Linux, 计算机网络, IPv4, 路由, ARP]

@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（二十四）：DHCPv6与前缀委派"
-published: 2026-12-07
+published: 2025-11-23
 section: learning
 description: "从 WAN 上的 DHCPv6 请求看起，分清地址、委派前缀和默认路由，再跟着一个 LAN 数据包核对出站和返回路径。"
 image: ""

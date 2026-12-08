@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十一）：TCP关闭与异常"
-published: 2026-12-06
+published: 2025-10-22
 section: learning
 description: "从一次还能收到回复的 EOF 讲起，顺着 FIN、RST 和 Linux 套接字状态，看清 TCP 怎样关闭连接。"
 image: ""

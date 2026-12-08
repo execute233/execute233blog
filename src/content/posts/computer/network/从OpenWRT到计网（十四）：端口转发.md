@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十四）：端口转发"
-published: 2026-12-07
+published: 2025-10-29
 section: learning
 description: "跟着一条 TCP 连接看 OpenWrt 怎样转发端口，再用抓包区分服务没监听、回包绕路、上游 NAT 和内网回环。"
 image: ""

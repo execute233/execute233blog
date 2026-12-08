@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十三）：防火墙"
-published: 2026-12-07
+published: 2025-10-26
 section: learning
 description: "从两个发往 TCP 8080 的包入手，看 OpenWrt 怎样选择入站、出站或转发路径，再用抓包分辨放行、拒绝和丢弃。"
 image: ""

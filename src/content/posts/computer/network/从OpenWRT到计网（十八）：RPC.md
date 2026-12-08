@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十八）：RPC"
-published: 2026-12-07
+published: 2025-11-08
 section: learning
 description: "从一条 JSON-RPC 请求拆解远程调用，再用 TCP 分帧、乱序应答和超时重试看清请求 ID、业务操作键与 OpenWrt 的 ubus 调用。"
 image: ""

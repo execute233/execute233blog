@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（七）：DHCP"
-published: 2026-12-06
+published: 2025-10-11
 section: learning
 description: "从设备还没有 IPv4 地址时发出的第一条广播讲起，读懂 DHCP 报文、地址池、静态租约和续租，再对照 OpenWrt 的 WAN 与 LAN。"
 image: ""

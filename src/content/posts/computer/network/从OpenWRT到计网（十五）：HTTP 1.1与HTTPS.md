@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十五）：HTTP 1.1与HTTPS"
-published: 2026-12-07
+published: 2025-10-31
 section: learning
 description: "用同一个请求对照 HTTP 明文与 HTTPS，读懂消息长度、连接复用和缓存，再看证书、TLS 握手与会话恢复。"
 image: ""

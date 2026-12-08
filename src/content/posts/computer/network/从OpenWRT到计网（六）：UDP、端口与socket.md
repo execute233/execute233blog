@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（六）：UDP、端口与socket"
-published: 2026-12-06
+published: 2025-10-09
 section: learning
 description: "用 OpenWrt 的 DNS 服务读懂 UDP 端口、socket 绑定与数据报边界，再沿 Linux 源码看数据怎样入队，以及端口不可达从哪儿来。"
 tags: [OpenWrt, Linux, 计算机网络, UDP, socket]

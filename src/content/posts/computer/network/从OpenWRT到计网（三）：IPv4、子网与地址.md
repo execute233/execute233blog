@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（三）：IPv4、子网与地址"
-published: 2026-12-05
+published: 2025-10-02
 section: learning
 description: "用 OpenWrt 的 LAN 和 WAN 读懂 /24 与 /20，从一条回环抓包拆解 IPv4 首部，再对照 netifd 和 Linux 的收发路径。"
 tags: [OpenWrt, Linux, 计算机网络, IPv4, 子网]

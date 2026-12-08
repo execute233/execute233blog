@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（二十一）：无线接入、安全与漫游"
-published: 2026-12-07
+published: 2025-11-15
 section: learning
 description: "沿着扫描、关联、四次握手和漫游看 OpenWrt 无线接入，区分 WPA2、WPA3、PMF 与 802.11r、k、v，并用公开抓包核对帧序。"
 image: ""

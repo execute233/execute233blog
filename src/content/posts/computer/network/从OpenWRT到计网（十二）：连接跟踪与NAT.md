@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（十二）：连接跟踪与NAT"
-published: 2026-12-07
+published: 2025-10-24
 section: learning
 description: "对照 LAN、WAN 和连接跟踪表，看 OpenWrt 怎样改写两条 TCP 连接，又怎样把回包送回各自的设备。"
 image: ""

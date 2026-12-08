@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（二十二）：VLAN、STP与DSA"
-published: 2026-12-07
+published: 2025-11-17
 section: learning
 description: "跟着一帧走过 OpenWrt 的交换端口，弄清 VLAN 标签与 PVID、STP 如何断开环路，以及 DSA 怎样把转发交给交换芯片。"
 image: ""

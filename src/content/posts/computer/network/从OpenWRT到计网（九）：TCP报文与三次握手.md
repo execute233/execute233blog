@@ -1,6 +1,6 @@
 ---
 title: "从OpenWRT到计网（九）：TCP报文与三次握手"
-published: 2026-12-06
+published: 2025-10-17
 section: learning
 description: "对照抓包和 Linux 的监听队列，看 TCP 怎样确认双方的初始序列号，以及 connect、listen 和 accept 各做哪一步。"
 image: ""
