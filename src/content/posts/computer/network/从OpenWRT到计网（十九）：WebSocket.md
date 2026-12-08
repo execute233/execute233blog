@@ -76,23 +76,7 @@ WebSocket 有条硬规矩：客户端发往服务端的帧**必须**带掩码，
 
 ![文本 Hi 编码成 48 69，和掩码键的前两项异或后得到 49 6B](./images/openwrt/websocket/websocket-masking.svg)
 
-既然键就放在帧里，掩码防的当然不是偷看——真要保密靠的是 TLS。这么设计是为了不让网页脚本直接控制线上传出去的数据长相，减少 WebSocket 流量被有缺陷的中间设备误判成普通 HTTP 请求的风险。拿文本 `Hi`（UTF-8 是 `48 69`）配上掩码键 `01 02 03 04` 算一遍：`48 ^ 01 = 49`、`69 ^ 02 = 6B`，线上载荷就成了 `49 6B`。[^mask]
-
-```javascript title="用同一把键做掩码和还原"
-function applyMask(payload, key) {
-  if (key.length !== 4) throw new RangeError("mask key must be 4 bytes");
-
-  // 编码与还原都做同一次异或；键用到末尾就从头开始。
-  return Uint8Array.from(payload, (value, i) => value ^ key[i % 4]);
-}
-
-const payload = new TextEncoder().encode("Hi");
-const key = Uint8Array.of(0x01, 0x02, 0x03, 0x04);
-const masked = applyMask(payload, key); // 0x49, 0x6b
-new TextDecoder().decode(applyMask(masked, key)); // "Hi"
-```
-
-浏览器调 `WebSocket.send()` 时会自动选好随机键、算好掩码并拼出完整帧。[^api] [^mask]
+既然键就放在帧里，掩码防的当然不是偷看——真要保密靠的是 TLS。这么设计是为了不让网页脚本直接控制线上传出去的数据长相，减少 WebSocket 流量被有缺陷的中间设备误判成普通 HTTP 请求的风险。拿文本 `Hi`（UTF-8 是 `48 69`）配上掩码键 `01 02 03 04` 算一遍：`48 ^ 01 = 49`、`69 ^ 02 = 6B`，线上载荷就成了 `49 6B`；平时浏览器调 `WebSocket.send()` 时会自动选好随机键、算好掩码并拼出完整帧。[^api] [^mask]
 
 ## 网页收一条消息，线上可以经过好几帧
 
