@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十八）：RPC"
 published: 2026-12-07
-section: blog
+section: learning
 description: "从一条 JSON-RPC 请求拆解远程调用，再用 TCP 分帧、乱序应答和超时重试看清请求 ID、业务操作键与 OpenWrt 的 ubus 调用。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, RPC, JSON-RPC, TCP, ubus]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 18
+  title: "RPC"
 ---
 
 ## 把 `hello()` 装进一条请求

@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（二十二）：VLAN、STP与DSA"
 published: 2026-12-07
-section: blog
+section: learning
 description: "跟着一帧走过 OpenWrt 的交换端口，弄清 VLAN 标签与 PVID、STP 如何断开环路，以及 DSA 怎样把转发交给交换芯片。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, VLAN, STP, DSA]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 22
+  title: "VLAN、STP与DSA"
 ---
 
 ## 一根网线怎么带两个 VLAN

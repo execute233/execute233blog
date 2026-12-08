@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十五）：HTTP 1.1与HTTPS"
 published: 2026-12-07
-section: blog
+section: learning
 description: "用同一个请求对照 HTTP 明文与 HTTPS，读懂消息长度、连接复用和缓存，再看证书、TLS 握手与会话恢复。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, HTTP, HTTPS, TLS]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 15
+  title: "HTTP 1.1与HTTPS"
 ---
 
 ## 一条 HTTP 消息长什么样

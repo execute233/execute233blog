@@ -67,4 +67,11 @@ export const ja: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "公開日",
 	[Key.license]: "ライセンス",
+
+	[Key.series]: "シリーズ",
+	[Key.backToSeries]: "シリーズに戻る",
+	[Key.seriesChapters]: "チャプター一覧",
+	[Key.chapterCount]: "話",
+	[Key.chaptersCount]: "話",
+	[Key.startReading]: "最初から読む",
 };

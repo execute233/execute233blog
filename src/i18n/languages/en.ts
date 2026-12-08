@@ -67,4 +67,11 @@ export const en: Translation = {
 	[Key.author]: "Author",
 	[Key.publishedAt]: "Published at",
 	[Key.license]: "License",
+
+	[Key.series]: "Series",
+	[Key.backToSeries]: "Back to series",
+	[Key.seriesChapters]: "Chapters",
+	[Key.chapterCount]: "chapter",
+	[Key.chaptersCount]: "chapters",
+	[Key.startReading]: "Start reading",
 };

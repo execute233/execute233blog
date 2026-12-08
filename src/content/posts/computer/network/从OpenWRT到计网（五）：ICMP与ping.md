@@ -1,12 +1,16 @@
 ---
 title: "从OpenWRT到计网（五）：ICMP与ping"
 published: 2026-12-06
-section: blog
+section: learning
 description: "拆开一对 ICMP Echo 报文，看懂不可达、超时和 traceroute，再对照 OpenWrt 的诊断工具，分清地址有回应、端口能连接和服务可用。"
 tags: [OpenWrt, Linux, 计算机网络, IPv4, ICMP, ping]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 5
+  title: "ICMP与ping"
 ---
 
 ## ping 发出去的是什么

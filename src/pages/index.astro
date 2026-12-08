@@ -6,15 +6,40 @@ import Card from "@components/ui/Card.astro";
 import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getSortedPosts } from "@utils/content-utils";
+import { getFeedItems } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getPostUrlBySlug, url } from "@utils/url-utils";
+import type { FeedItem } from "@utils/series-utils";
+import { getPostUrlBySlug, getSeriesUrl, url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "@/config";
 import "@/styles/rose-home.css";
 
-const recent = (await getSortedPosts("blog")).slice(0, 3);
-const learning = (await getSortedPosts("learning")).slice(0, 2);
+const recent = (await getFeedItems("blog")).slice(0, 3);
+const learning = (await getFeedItems("learning")).slice(0, 2);
+
+function getFeedItemMeta(item: FeedItem) {
+	if (item.kind === "series") {
+		const unit = i18n(
+			item.posts.length === 1 ? Key.chapterCount : Key.chaptersCount,
+		);
+		return {
+			href: getSeriesUrl(item.series.slug),
+			title: item.series.title,
+			description: item.series.description,
+			label: `${i18n(Key.series)} · ${item.posts.length} ${unit}`,
+			date: item.date,
+			cta: `${i18n(Key.seriesChapters)} ↗`,
+		};
+	}
+	return {
+		href: getPostUrlBySlug(item.post.slug),
+		title: item.post.data.title,
+		description: item.post.data.description || item.excerpt,
+		label: item.post.data.category || i18n(Key.uncategorized),
+		date: item.date,
+		cta: `${i18n(Key.more)} ↗`,
+	};
+}
 const profileCode = [
 	"#include <iostream>",
 	"int main() {",
@@ -162,17 +187,20 @@ const entries = [
 					<a class="text-link" href={url("/blog/")}>{i18n(Key.more)} <span aria-hidden="true">↗</span></a>
 				</header>
 				<div class="post-rows">
-					{recent.map((post, index) => (
-						<a href={getPostUrlBySlug(post.slug)} class="post-row">
-							<span class="row-index mono">0{index + 1}</span>
-							<div>
-								<span class="post-category">{post.data.category || i18n(Key.uncategorized)}</span>
-								<h3>{post.data.title}</h3><p>{post.data.description}</p>
-							</div>
-							<time datetime={formatDateToYYYYMMDD(post.data.published)} class="mono">{formatDateToYYYYMMDD(post.data.published).replaceAll("-", ".")}</time>
-							<span class="row-arrow" aria-hidden="true">↗</span>
-						</a>
-					))}
+					{recent.map((item, index) => {
+						const meta = getFeedItemMeta(item);
+						return (
+							<a href={meta.href} class="post-row">
+								<span class="row-index mono">0{index + 1}</span>
+								<div>
+									<span class="post-category">{meta.label}</span>
+									<h3>{meta.title}</h3><p>{meta.description}</p>
+								</div>
+								<time datetime={formatDateToYYYYMMDD(meta.date)} class="mono">{formatDateToYYYYMMDD(meta.date).replaceAll("-", ".")}</time>
+								<span class="row-arrow" aria-hidden="true">↗</span>
+							</a>
+						);
+					})}
 				</div>
 			</section>
 		)}
@@ -183,18 +211,25 @@ const entries = [
 					<a class="text-link" href={url("/learning/")}>学习记录 <span aria-hidden="true">↗</span></a>
 				</header>
 				<div class="learning-grid">
-					{learning.map((post, index) => (
-						<Card
-							as="a"
-							href={getPostUrlBySlug(post.slug)}
-							effect="lift"
-							class="learning-card"
-						>
-							<div class="note-heading"><span class="eyebrow">LEARNING NOTE / 0{index + 1}</span><span class="note-symbol" aria-hidden="true">{index === 0 ? "✳︎" : "↺"}</span></div>
-							<h3>{post.data.title}</h3><p>{post.data.description}</p>
-							<div class="note-footer"><time datetime={formatDateToYYYYMMDD(post.data.published)} class="mono">{formatDateToYYYYMMDD(post.data.published).replaceAll("-", ".")}</time><span>{i18n(Key.more)} ↗</span></div>
-						</Card>
-					))}
+					{learning.map((item, index) => {
+						const meta = getFeedItemMeta(item);
+						const eyebrow =
+							item.kind === "series"
+								? `SERIES · ${item.posts.length} ${i18n(item.posts.length === 1 ? Key.chapterCount : Key.chaptersCount)}`
+								: `LEARNING NOTE / 0${index + 1}`;
+						return (
+							<Card
+								as="a"
+								href={meta.href}
+								effect="lift"
+								class="learning-card"
+							>
+								<div class="note-heading"><span class="eyebrow">{eyebrow}</span><span class="note-symbol" aria-hidden="true">{index === 0 ? "✳︎" : "↺"}</span></div>
+								<h3>{meta.title}</h3><p>{meta.description}</p>
+								<div class="note-footer"><time datetime={formatDateToYYYYMMDD(meta.date)} class="mono">{formatDateToYYYYMMDD(meta.date).replaceAll("-", ".")}</time><span>{meta.cta}</span></div>
+							</Card>
+						);
+					})}
 				</div>
 			</section>
 		)}

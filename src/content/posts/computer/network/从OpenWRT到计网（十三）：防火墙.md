@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十三）：防火墙"
 published: 2026-12-07
-section: blog
+section: learning
 description: "从两个发往 TCP 8080 的包入手，看 OpenWrt 怎样选择入站、出站或转发路径，再用抓包分辨放行、拒绝和丢弃。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, 防火墙, Netfilter]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 13
+  title: "防火墙"
 ---
 
 ## 包是给路由器的，还是请它帮忙转发

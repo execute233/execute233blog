@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十二）：连接跟踪与NAT"
 published: 2026-12-07
-section: blog
+section: learning
 description: "对照 LAN、WAN 和连接跟踪表，看 OpenWrt 怎样改写两条 TCP 连接，又怎样把回包送回各自的设备。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, NAT, Netfilter]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 12
+  title: "连接跟踪与NAT"
 ---
 
 ## 同一个出口地址，两个源端口

@@ -6,9 +6,15 @@ import Markdown from "@components/misc/Markdown.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getPostVariants, getSortedPosts } from "@utils/content-utils";
-import { getDir, getPostUrlBySlug, url } from "@utils/url-utils";
+import {
+	getPostVariants,
+	getSeriesChapters,
+	getSortedPosts,
+} from "@utils/content-utils";
+import { getChapterTitle } from "@utils/series-utils";
+import { getDir, getPostUrlBySlug, getSeriesUrl, url } from "@utils/url-utils";
 import { licenseConfig } from "src/config";
+import { getSeriesConfig } from "@/data/series";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
 import { profileConfig, siteConfig } from "../../config";
@@ -23,6 +29,21 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const seriesConfig = entry.data.series
+	? getSeriesConfig(entry.data.series.id)
+	: undefined;
+const seriesChapters = seriesConfig
+	? await getSeriesChapters(seriesConfig.id)
+	: [];
+const chapterIndex = seriesConfig
+	? seriesChapters.findIndex((item) => item.slug === entry.slug)
+	: -1;
+const prevChapter =
+	chapterIndex > 0 ? seriesChapters[chapterIndex - 1] : undefined;
+const nextChapter =
+	chapterIndex >= 0 && chapterIndex < seriesChapters.length - 1
+		? seriesChapters[chapterIndex + 1]
+		: undefined;
 const variants = await getPostVariants(entry);
 const rendered = await Promise.all(
 	variants.map(async (variant) => ({
@@ -96,7 +117,13 @@ const jsonLd = {
 			data-pagefind-meta={entry.data.tabGroup ? "tabbed:true" : undefined}
 		>
 			<header class="rose-reading-header">
-				<a class="rose-reading-back" href={url(`/${entry.data.section}/`)}>← {i18n(I18nKey.backToList)}</a>
+				{seriesConfig ? (
+					<a class="rose-reading-back" href={getSeriesUrl(seriesConfig.slug)}>
+						← {i18n(I18nKey.backToSeries)} · {seriesConfig.title}
+					</a>
+				) : (
+					<a class="rose-reading-back" href={url(`/${entry.data.section}/`)}>← {i18n(I18nKey.backToList)}</a>
+				)}
 				<h1 data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title">{entry.data.title}</h1>
 				<PostMetadata
 					class="mb-4"
@@ -111,6 +138,37 @@ const jsonLd = {
 					<span>{profileConfig.name}</span>
 				</div>
 			</header>
+			{seriesConfig && seriesChapters.length > 0 && (
+				<details class="rose-series-nav" data-pagefind-ignore>
+					<summary>
+						<span class="rose-series-nav-heading">
+							<span class="rose-series-pill">{i18n(I18nKey.seriesChapters)}</span>
+							<span class="rose-series-nav-title">{seriesConfig.title}</span>
+						</span>
+						<span class="rose-series-nav-progress mono">
+							{String(chapterIndex + 1).padStart(2, "0")} / {String(seriesChapters.length).padStart(2, "0")}
+						</span>
+					</summary>
+					<ol class="rose-series-nav-list">
+						{seriesChapters.map((chapter) => {
+							const isCurrent = chapter.slug === entry.slug;
+							const orderLabel = String(chapter.data.series?.order ?? 0).padStart(2, "0");
+							return (
+								<li>
+									<a
+										href={getPostUrlBySlug(chapter.slug)}
+										aria-current={isCurrent ? "page" : undefined}
+										class:list={["rose-series-nav-link", { "is-current": isCurrent }]}
+									>
+										<span class="mono">{orderLabel}</span>
+										<span>{getChapterTitle(chapter)}</span>
+									</a>
+								</li>
+							);
+						})}
+					</ol>
+				</details>
+			)}
 			{entry.data.image && (
 				<ImageWrapper
 					id="post-cover"
@@ -159,9 +217,28 @@ const jsonLd = {
 				/>
 			)}
 		</article>
-		<nav class="rose-reading-neighbors" aria-label={i18n(I18nKey.more)}>
-			{entry.data.nextSlug && <a href={getPostUrlBySlug(entry.data.nextSlug)}>← {entry.data.nextTitle}</a>}
-			{entry.data.prevSlug && <a href={getPostUrlBySlug(entry.data.prevSlug)}>{entry.data.prevTitle} →</a>}
-		</nav>
+		{seriesConfig ? (
+			<nav class="rose-reading-neighbors" aria-label={i18n(I18nKey.seriesChapters)}>
+				{prevChapter ? (
+					<a href={getPostUrlBySlug(prevChapter.slug)}>
+						← {String(prevChapter.data.series?.order ?? 0).padStart(2, "0")} · {getChapterTitle(prevChapter)}
+					</a>
+				) : (
+					<span class="rose-neighbor-spacer" aria-hidden="true" />
+				)}
+				{nextChapter ? (
+					<a href={getPostUrlBySlug(nextChapter.slug)}>
+						{String(nextChapter.data.series?.order ?? 0).padStart(2, "0")} · {getChapterTitle(nextChapter)} →
+					</a>
+				) : (
+					<span class="rose-neighbor-spacer" aria-hidden="true" />
+				)}
+			</nav>
+		) : (
+			<nav class="rose-reading-neighbors" aria-label={i18n(I18nKey.more)}>
+				{entry.data.nextSlug && <a href={getPostUrlBySlug(entry.data.nextSlug)}>← {entry.data.nextTitle}</a>}
+				{entry.data.prevSlug && <a href={getPostUrlBySlug(entry.data.prevSlug)}>{entry.data.prevTitle} →</a>}
+			</nav>
+		)}
 	</div>
 </MainGridLayout>

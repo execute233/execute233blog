@@ -1,12 +1,16 @@
 ---
 title: "从OpenWRT到计网（一）：先看懂自己的网络与OpenWrt"
 published: 2026-10-25
-section: blog
+section: learning
 description: "从 OpenWrt 的接口页出发，区分 LAN/WAN、物理网口、Linux 网络设备与逻辑接口，再沿着配置认识分层封装、netifd 和内核收发路径。"
 tags: [ OpenWrt, Linux, 计算机网络 ]
 category: "计算机网络"
 draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 1
+  title: "先看懂自己的网络与OpenWrt"
 ---
 
 # 概述

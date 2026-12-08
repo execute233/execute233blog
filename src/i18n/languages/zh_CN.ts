@@ -67,4 +67,11 @@ export const zh_CN: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "发布于",
 	[Key.license]: "许可协议",
+
+	[Key.series]: "合集",
+	[Key.backToSeries]: "返回合集",
+	[Key.seriesChapters]: "合集目录",
+	[Key.chapterCount]: "篇",
+	[Key.chaptersCount]: "篇",
+	[Key.startReading]: "从第一章开始阅读",
 };

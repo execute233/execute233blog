@@ -1,47 +1,89 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import path from "node:path";
 import Card from "@components/ui/Card.astro";
 import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getCategoryUrl, getDir } from "@utils/url-utils";
+import type { FeedItem } from "@utils/series-utils";
+import {
+	getCategoryUrl,
+	getDir,
+	getPostUrlBySlug,
+	getSeriesUrl,
+} from "@utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 
 interface Props {
-	entry: CollectionEntry<"posts">;
-	url: string;
+	item: FeedItem;
 	index: number;
 }
-const { entry, url, index } = Astro.props;
-const { title, category, published, image, description } = entry.data;
-const { remarkPluginFrontmatter } = await entry.render();
+
+const { item, index } = Astro.props;
+const indexLabel = String(index).padStart(2, "0");
+const targetUrl =
+	item.kind === "series"
+		? getSeriesUrl(item.series.slug)
+		: getPostUrlBySlug(item.post.slug);
+const title = item.kind === "series" ? item.series.title : item.post.data.title;
+const category =
+	item.kind === "series" ? item.series.category : item.post.data.category;
+const description =
+	item.kind === "series"
+		? item.series.description
+		: item.post.data.description || item.excerpt;
+const image = item.kind === "post" ? item.post.data.image : "";
+const coverBasePath =
+	item.kind === "post" ? path.join("content/posts/", getDir(item.post.id)) : "";
 ---
 
 <Card as="article" effect="lift" clip class="rose-post-card">
 	<div class="rose-post-card-meta">
-		<span class="mono">{String(index).padStart(2, "0")}</span>
-		<a href={getCategoryUrl(category)}>{category || i18n(Key.uncategorized)}</a>
-		<time datetime={formatDateToYYYYMMDD(published)}>{formatDateToYYYYMMDD(published).replaceAll("-", ".")}</time>
+		<span class="mono">{indexLabel}</span>
+		{item.kind === "series" && (
+			<span class="rose-series-pill">
+				{i18n(Key.series)} · {item.posts.length}{" "}
+				{i18n(item.posts.length === 1 ? Key.chapterCount : Key.chaptersCount)}
+			</span>
+		)}
+		{category ? (
+			<a href={getCategoryUrl(category)}>{category}</a>
+		) : (
+			<a href={getCategoryUrl(null)}>{i18n(Key.uncategorized)}</a>
+		)}
+		<time datetime={formatDateToYYYYMMDD(item.date)}>
+			{formatDateToYYYYMMDD(item.date).replaceAll("-", ".")}
+		</time>
 	</div>
 	<div>
-		<h2><a href={url}>{title}</a></h2>
-		<p>{description || remarkPluginFrontmatter.excerpt}</p>
+		<h2><a href={targetUrl}>{title}</a></h2>
+		<p>{description}</p>
 		<div class="rose-post-reading-time">
-			<span>{remarkPluginFrontmatter.words} {i18n(remarkPluginFrontmatter.words === 1 ? Key.wordCount : Key.wordsCount)}</span>
-			<span>{remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? Key.minuteCount : Key.minutesCount)}</span>
+			{item.kind === "series" && (
+				<span>
+					{item.posts.length}{" "}
+					{i18n(item.posts.length === 1 ? Key.chapterCount : Key.chaptersCount)}
+				</span>
+			)}
+			<span>
+				{item.words}{" "}
+				{i18n(item.words === 1 ? Key.wordCount : Key.wordsCount)}
+			</span>
+			<span>
+				{item.minutes}{" "}
+				{i18n(item.minutes === 1 ? Key.minuteCount : Key.minutesCount)}
+			</span>
 		</div>
 	</div>
 	{image ? (
-		<a href={url} aria-label={title} class="rose-post-cover" tabindex="-1">
+		<a href={targetUrl} aria-label={title} class="rose-post-cover" tabindex="-1">
 			<ImageWrapper
 				src={image}
-				basePath={path.join("content/posts/", getDir(entry.id))}
+				basePath={coverBasePath}
 				alt=""
 				class="w-full h-full"
 			/>
 		</a>
 	) : (
-		<a href={url} aria-label={title} class="rose-post-arrow" tabindex="-1">↗</a>
+		<a href={targetUrl} aria-label={title} class="rose-post-arrow" tabindex="-1">↗</a>
 	)}
 </Card>

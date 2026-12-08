@@ -67,4 +67,11 @@ export const ko: Translation = {
 	[Key.author]: "저자",
 	[Key.publishedAt]: "게시일",
 	[Key.license]: "라이선스",
+
+	[Key.series]: "시리즈",
+	[Key.backToSeries]: "시리즈로 돌아가기",
+	[Key.seriesChapters]: "목차",
+	[Key.chapterCount]: "편",
+	[Key.chaptersCount]: "편",
+	[Key.startReading]: "첫 편부터 읽기",
 };

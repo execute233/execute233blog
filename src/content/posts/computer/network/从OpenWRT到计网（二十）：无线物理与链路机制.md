@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（二十）：无线物理与链路机制"
 published: 2026-12-07
-section: blog
+section: learning
 description: "从 OpenWrt 的信道、带宽、WMM 和 DTIM 设置出发，看一条 802.11 数据帧怎样争用信道、收到确认，以及客户端休眠时数据去哪了。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, Wi-Fi, "802.11", WMM, DTIM]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 20
+  title: "无线物理与链路机制"
 ---
 
 ## 选了信道 36，为什么还会看到 5210 MHz

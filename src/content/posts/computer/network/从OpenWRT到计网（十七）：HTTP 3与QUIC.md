@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十七）：HTTP 3与QUIC"
 published: 2026-12-07
-section: blog
+section: learning
 description: "用同一组请求对照 HTTP/2 和 HTTP/3，看 QUIC 怎样在 UDP 上恢复丢失的流数据，以及 QPACK 和路径变化会带来哪些等待。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, HTTP, HTTP/3, QUIC, UDP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 17
+  title: "HTTP 3与QUIC"
 ---
 
 ## 从 UDP 数据报里拆出 QUIC 包和帧

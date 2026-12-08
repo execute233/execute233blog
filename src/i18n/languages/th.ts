@@ -67,4 +67,11 @@ export const th: Translation = {
 	[Key.author]: "ผู้เขียน",
 	[Key.publishedAt]: "เผยแพร่เมื่อ",
 	[Key.license]: "สัญญาอนุญาต",
+
+	[Key.series]: "ซีรีส์",
+	[Key.backToSeries]: "กลับไปที่ซีรีส์",
+	[Key.seriesChapters]: "สารบัญบท",
+	[Key.chapterCount]: "ตอน",
+	[Key.chaptersCount]: "ตอน",
+	[Key.startReading]: "เริ่มอ่านตอนแรก",
 };

@@ -67,4 +67,11 @@ export const tr: Translation = {
 	[Key.author]: "Yazar",
 	[Key.publishedAt]: "Yayınlanma:",
 	[Key.license]: "Lisans",
+
+	[Key.series]: "Seri",
+	[Key.backToSeries]: "Seriye dön",
+	[Key.seriesChapters]: "Bölümler",
+	[Key.chapterCount]: "bölüm",
+	[Key.chaptersCount]: "bölüm",
+	[Key.startReading]: "Okumaya başla",
 };

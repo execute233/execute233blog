@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（七）：DHCP"
 published: 2026-12-06
-section: blog
+section: learning
 description: "从设备还没有 IPv4 地址时发出的第一条广播讲起，读懂 DHCP 报文、地址池、静态租约和续租，再对照 OpenWrt 的 WAN 与 LAN。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, DHCP, UDP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 7
+  title: "DHCP"
 ---
 
 ## OpenWrt 一边领地址，一边分地址

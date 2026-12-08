@@ -3,26 +3,54 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 import { groupPosts, hasPostTabs } from "./post-grouping";
+import {
+	buildFeedItems,
+	buildSeriesCollections,
+	type FeedItem,
+	type SeriesCollection,
+	validateSeriesPosts,
+} from "./series-utils";
 
 // // Retrieve posts and sort them by publication date
 export type PostSection = "blog" | "learning";
 
 async function getRawSortedPosts(section?: PostSection) {
-	const allBlogPosts = groupPosts(await getCollection("posts")).filter(
-		({ data }) => {
-			return (
-				(!import.meta.env.PROD || !data.draft) &&
-				(!section || data.section === section)
-			);
-		},
-	);
+	const groupedPosts = groupPosts(await getCollection("posts"));
+	validateSeriesPosts(groupedPosts);
+
+	const allBlogPosts = groupedPosts.filter(({ data }) => {
+		return (
+			(!import.meta.env.PROD || !data.draft) &&
+			(!section || data.section === section)
+		);
+	});
 
 	const sorted = allBlogPosts.sort((a, b) => {
 		const dateA = new Date(a.data.published);
 		const dateB = new Date(b.data.published);
-		return dateA > dateB ? -1 : 1;
+		if (dateA.getTime() !== dateB.getTime()) {
+			return dateA > dateB ? -1 : 1;
+		}
+		return (b.data.series?.order ?? 0) - (a.data.series?.order ?? 0);
 	});
 	return sorted;
+}
+
+export async function getFeedItems(section?: PostSection): Promise<FeedItem[]> {
+	return buildFeedItems(await getRawSortedPosts(section));
+}
+
+export async function getAllSeries(): Promise<SeriesCollection[]> {
+	return buildSeriesCollections(await getRawSortedPosts());
+}
+
+export async function getSeriesChapters(
+	seriesId: string,
+): Promise<CollectionEntry<"posts">[]> {
+	const posts = await getRawSortedPosts();
+	return posts
+		.filter((post) => post.data.series?.id === seriesId)
+		.sort((a, b) => (a.data.series?.order ?? 0) - (b.data.series?.order ?? 0));
 }
 
 export async function getPostVariants(post: CollectionEntry<"posts">) {
@@ -40,9 +68,11 @@ export async function getPostVariants(post: CollectionEntry<"posts">) {
 export async function getSortedPosts(section?: PostSection) {
 	const sorted = await getRawSortedPosts(section);
 
-	// 详情页仍使用原 URL，但上一篇／下一篇只在同一栏目内关联。
+	// 详情页仍使用原 URL，但独立文章的上一篇／下一篇只在同一栏目的非合集文章内关联。
 	for (const name of ["blog", "learning"] as const) {
-		const entries = sorted.filter((entry) => entry.data.section === name);
+		const entries = sorted.filter(
+			(entry) => entry.data.section === name && !entry.data.series,
+		);
 		for (const [index, entry] of entries.entries()) {
 			const newer = entries[index - 1];
 			const older = entries[index + 1];

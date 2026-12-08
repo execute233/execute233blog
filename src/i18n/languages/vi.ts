@@ -67,4 +67,11 @@ export const vi: Translation = {
 	[Key.author]: "Tác giả",
 	[Key.publishedAt]: "Đăng vào lúc",
 	[Key.license]: "Giấy phép bản quyền",
+
+	[Key.series]: "Loạt bài",
+	[Key.backToSeries]: "Quay lại loạt bài",
+	[Key.seriesChapters]: "Mục lục",
+	[Key.chapterCount]: "bài",
+	[Key.chaptersCount]: "bài",
+	[Key.startReading]: "Đọc từ bài đầu",
 };

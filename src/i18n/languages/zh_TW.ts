@@ -67,4 +67,11 @@ export const zh_TW: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "發佈於",
 	[Key.license]: "許可協議",
+
+	[Key.series]: "合集",
+	[Key.backToSeries]: "返回合集",
+	[Key.seriesChapters]: "合集目錄",
+	[Key.chapterCount]: "篇",
+	[Key.chaptersCount]: "篇",
+	[Key.startReading]: "從第一章開始閱讀",
 };

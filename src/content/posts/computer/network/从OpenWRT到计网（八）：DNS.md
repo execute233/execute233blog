@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（八）：DNS"
 published: 2026-12-06
-section: blog
+section: learning
 description: "顺着一个 DNS 查询读懂报文、名称压缩、递归和转发，再用 dnsmasq 的日志区分本地应答与缓存。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, DNS, UDP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 8
+  title: "DNS"
 ---
 
 ## 电脑、路由器和上游各在做什么

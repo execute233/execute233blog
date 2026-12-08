@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（二十三）：IPv6、NDP与自动配置"
 published: 2026-12-07
-section: blog
+section: learning
 description: "跟着一份路由通告，看主机怎样生成 IPv6 地址、找到默认路由器和 DNS，再用抓包和 Linux 状态表核对每一步。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, IPv6, NDP, SLAAC]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 23
+  title: "IPv6、NDP与自动配置"
 ---
 
 ## 先认地址，再看 IPv6 首部

@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（九）：TCP报文与三次握手"
 published: 2026-12-06
-section: blog
+section: learning
 description: "对照抓包和 Linux 的监听队列，看 TCP 怎样确认双方的初始序列号，以及 connect、listen 和 accept 各做哪一步。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, TCP, socket]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 9
+  title: "TCP报文与三次握手"
 ---
 
 ## 一个端口能对应多少条连接

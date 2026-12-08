@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十）：TCP可靠传输"
 published: 2026-12-06
-section: blog
+section: learning
 description: "从两个带长度的消息看 TCP 字节流，再用丢包抓包解释累计确认、SACK、接收窗口与拥塞窗口。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, TCP, 拥塞控制]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 10
+  title: "TCP可靠传输"
 ---
 
 ## 写了几次，和读了几次没有固定关系

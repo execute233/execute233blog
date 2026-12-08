@@ -67,4 +67,11 @@ export const id: Translation = {
 	[Key.author]: "Penulis",
 	[Key.publishedAt]: "Diterbitkan pada",
 	[Key.license]: "Lisensi",
+
+	[Key.series]: "Seri",
+	[Key.backToSeries]: "Kembali ke seri",
+	[Key.seriesChapters]: "Daftar bab",
+	[Key.chapterCount]: "bab",
+	[Key.chaptersCount]: "bab",
+	[Key.startReading]: "Mulai membaca",
 };

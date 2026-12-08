@@ -13,6 +13,13 @@ const postsCollection = defineCollection({
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
 		verified: z.date().optional(),
+		series: z
+			.object({
+				id: z.string().regex(/^[a-z0-9-]+$/),
+				order: z.number().int().positive(),
+				title: z.string().min(1).optional(),
+			})
+			.optional(),
 		tabGroup: z
 			.object({
 				slug: z.string().regex(/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/),

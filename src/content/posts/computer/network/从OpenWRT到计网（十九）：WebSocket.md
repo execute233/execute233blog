@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十九）：WebSocket"
 published: 2026-12-07
-section: blog
+section: learning
 description: "用浏览器和计数服务拆开 WebSocket 的 HTTP 握手、帧、分片与关闭过程，看看网页收到一条消息之前，连接上都发生了什么。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, HTTP, WebSocket, TCP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 19
+  title: "WebSocket"
 ---
 
 ## 计数变了，网页怎么知道

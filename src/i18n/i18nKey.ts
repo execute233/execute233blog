@@ -64,6 +64,13 @@ enum I18nKey {
 	author = "author",
 	publishedAt = "publishedAt",
 	license = "license",
+
+	series = "series",
+	backToSeries = "backToSeries",
+	seriesChapters = "seriesChapters",
+	chapterCount = "chapterCount",
+	chaptersCount = "chaptersCount",
+	startReading = "startReading",
 }
 
 export default I18nKey;

@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十四）：端口转发"
 published: 2026-12-07
-section: blog
+section: learning
 description: "跟着一条 TCP 连接看 OpenWrt 怎样转发端口，再用抓包区分服务没监听、回包绕路、上游 NAT 和内网回环。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, NAT, TCP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 14
+  title: "端口转发"
 ---
 
 ## 包进来以后，先改目的地址再查路由

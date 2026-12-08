@@ -1,13 +1,17 @@
 ---
 title: "从OpenWRT到计网（十六）：HTTP 2"
 published: 2026-12-07
-section: blog
+section: learning
 description: "从 ALPN 的 h2 开始，看两条响应怎样交错、HPACK 怎样共享字段表，以及为什么 TCP 丢包仍能拖住多条流。"
 image: ""
 tags: [OpenWrt, Linux, 计算机网络, HTTP, HTTP/2, TCP]
 category: "计算机网络"
-draft: true
+draft: false
 lang: "zh-CN"
+series:
+  id: "openwrt-network"
+  order: 16
+  title: "HTTP 2"
 ---
 
 ## ALPN 选了 `h2`，握手后先发什么

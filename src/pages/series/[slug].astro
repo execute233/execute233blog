@@ -1,0 +1,99 @@
+---
+import Card from "@components/ui/Card.astro";
+import Key from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getAllSeries } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getChapterTitle } from "@utils/series-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
+import type { GetStaticPaths } from "astro";
+
+export const getStaticPaths = (async () => {
+	const allSeries = await getAllSeries();
+	return allSeries.map((entry) => ({
+		params: { slug: entry.series.slug },
+		props: { entry },
+	}));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { series, posts, date, words, minutes } = entry;
+const chapters = await Promise.all(
+	posts.map(async (post) => {
+		const rendered = await post.render();
+		return {
+			post,
+			chapterTitle: getChapterTitle(post),
+			words: rendered.remarkPluginFrontmatter.words ?? 0,
+			minutes: rendered.remarkPluginFrontmatter.minutes ?? 0,
+			excerpt: rendered.remarkPluginFrontmatter.excerpt ?? "",
+		};
+	}),
+);
+const firstChapter = chapters[0];
+---
+
+<MainGridLayout title={series.title} description={series.description}>
+	<header class="rose-list-heading">
+		<a class="rose-reading-back" href={url(`/${series.section}/`)}>← {i18n(Key.backToList)}</a>
+		<span class="eyebrow block mt-5">SERIES / {i18n(Key.series)}</span>
+		<h1>{series.title}</h1>
+		<p>{series.description}</p>
+		<div class="rose-series-summary">
+			<div class="rose-reading-stats !mt-0">
+				<span>
+					{posts.length}{" "}
+					{i18n(posts.length === 1 ? Key.chapterCount : Key.chaptersCount)}
+				</span>
+				<span>
+					{words} {i18n(words === 1 ? Key.wordCount : Key.wordsCount)}
+				</span>
+				<span>
+					{minutes} {i18n(minutes === 1 ? Key.minuteCount : Key.minutesCount)}
+				</span>
+				<time datetime={formatDateToYYYYMMDD(date)}>
+					{formatDateToYYYYMMDD(date).replaceAll("-", ".")}
+				</time>
+			</div>
+			{firstChapter && (
+				<a href={getPostUrlBySlug(firstChapter.post.slug)} class="pill-button">
+					{i18n(Key.startReading)} <span aria-hidden="true">↗</span>
+				</a>
+			)}
+		</div>
+	</header>
+	<div class="rose-post-list" aria-label={i18n(Key.seriesChapters)}>
+		{chapters.map(({ post, chapterTitle, words: chapterWords, minutes: chapterMinutes, excerpt }) => (
+			<Card
+				as="a"
+				href={getPostUrlBySlug(post.slug)}
+				effect="lift"
+				clip
+				class="rose-post-card rose-series-chapter-card"
+			>
+				<div class="rose-post-card-meta">
+					<span class="mono">{String(post.data.series?.order ?? 0).padStart(2, "0")}</span>
+					<time datetime={formatDateToYYYYMMDD(post.data.published)}>
+						{formatDateToYYYYMMDD(post.data.published).replaceAll("-", ".")}
+					</time>
+				</div>
+				<div>
+					<h2>{chapterTitle}</h2>
+					<p>{post.data.description || excerpt}</p>
+					<div class="rose-post-reading-time">
+						<span>
+							{chapterWords}{" "}
+							{i18n(chapterWords === 1 ? Key.wordCount : Key.wordsCount)}
+						</span>
+						<span>
+							{chapterMinutes}{" "}
+							{i18n(chapterMinutes === 1 ? Key.minuteCount : Key.minutesCount)}
+						</span>
+					</div>
+				</div>
+				<span class="rose-post-arrow" aria-hidden="true">↗</span>
+			</Card>
+		))}
+	</div>
+</MainGridLayout>

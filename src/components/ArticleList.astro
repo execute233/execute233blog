@@ -1,14 +1,14 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import Pagination from "@components/control/Pagination.astro";
 import PostPage from "@components/PostPage.astro";
 import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import type { FeedItem } from "@utils/series-utils";
 import { url } from "@utils/url-utils";
 import type { Page } from "astro";
 
 interface Props {
-	page: Page<CollectionEntry<"posts">>;
+	page: Page<FeedItem>;
 	title: string;
 	description: string;
 }

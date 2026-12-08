@@ -1,20 +1,18 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { getPostUrlBySlug } from "@utils/url-utils";
+import type { FeedItem } from "@utils/series-utils";
 import type { Page } from "astro";
 import PostCard from "./PostCard.astro";
 
 interface Props {
-	page: Page<CollectionEntry<"posts">>;
+	page: Page<FeedItem>;
 }
 const { page } = Astro.props;
 ---
 
 <div class="rose-post-list">
-	{page.data.map((entry, index) => (
+	{page.data.map((item, index) => (
 		<PostCard
-			entry={entry}
-			url={getPostUrlBySlug(entry.slug)}
+			item={item}
 			index={page.start + index + 1}
 		/>
 	))}
