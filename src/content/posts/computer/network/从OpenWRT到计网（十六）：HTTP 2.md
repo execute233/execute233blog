@@ -66,7 +66,7 @@ x-demo: alpha
 
 伪首部必须写在普通字段前面，所有字段名一律小写。以前 HTTP/1.1 里管连接状态的 `Connection`、`Transfer-Encoding` 这些字段不能原样搬过来，`TE` 也只允许写 `trailers`。正文全由 `DATA` 帧承载，发完自己这一侧后挂上 `END_STREAM` 标志就行；`Content-Length` 仍可声明正文长度，但分帧边界全靠帧首部里的 `Length`，不靠它。如果最后还要跟一组尾部字段，最后一帧 `HEADERS` 也可以带上 `END_STREAM`。[^messages]
 
-`END_HEADERS` 和 `END_STREAM` 是两回事，前者只管「首部字段块到这为止」。要是首部太长一帧装不下，`HEADERS` 就不挂 `END_HEADERS`，后面紧跟着同一条流的 `CONTINUATION` 帧继续拼，直到把首部送完。注意拼首部期间必须一气呵成：中间不能插进其他流的帧，连同一条![img.png](img.png)流的 `DATA` 也不行——多路复用能穿插的是完整的帧序列，不能把一个字段块从中间拦腰劈开。[^frames]
+`END_HEADERS` 和 `END_STREAM` 是两回事，前者只管「首部字段块到这为止」。要是首部太长一帧装不下，`HEADERS` 就不挂 `END_HEADERS`，后面紧跟着同一条流的 `CONTINUATION` 帧继续拼，直到把首部送完。注意拼首部期间必须一气呵成：中间不能插进其他流的帧，连同一条流的 `DATA` 也不行——多路复用能穿插的是完整的帧序列，不能把一个字段块从中间拦腰劈开。[^frames]
 
 ## `/fast` 为什么可以先完成
 
