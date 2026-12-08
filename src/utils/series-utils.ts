@@ -28,6 +28,10 @@ export function getChapterTitle(post: Post): string {
 	return post.data.series?.title?.trim() || post.data.title;
 }
 
+export function getChapterDescription(post: Post, excerpt = ""): string {
+	return post.data.series?.desc?.trim() || post.data.description || excerpt;
+}
+
 export function validateSeriesPosts(posts: Post[]): void {
 	const seenOrders = new Map<string, Set<number>>();
 	for (const post of posts) {

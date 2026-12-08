@@ -30,15 +30,6 @@ OFDM 把要发的数据拆到一组互不打架的正交子载波上，一次送
 
 拿 VHT、80 MHz、MCS 9、单空间流算一遍就清楚了：`234 × 8 × 5/6 = 1560 bits`。用短保护间隔的话，每个符号占 `3.6 μs`，算出来就是 `1560 / 3.6 ≈ 433.3 Mbit/s`；换回长保护间隔（`4 μs`），数字降到 `390 Mbit/s`。这算的是物理层纯发数据符号的理论极速。真传起文件来，前导码、退避等信道、MAC 帧头、ACK、重传，外加 TCP 和应用层自己的开销全都要啃掉空口时间，系统里挂着 `433.3 Mbit/s` 的协商速率，下载速度是不可能跑到这个数的。[^ieee] [^vht] [^cfg]
 
-```python title="按符号时长计算 VHT 物理层速率" frame="code"
-def vht_rate_mbps(data_tones, bits_per_tone, coding_rate, streams, symbol_us):
-    # 1 bit/μs 等于 1 Mbit/s；这里不计前导码和信道等待。
-    return data_tones * bits_per_tone * coding_rate * streams / symbol_us
-
-print(round(vht_rate_mbps(234, 8, 5 / 6, 1, 3.6), 1))  # 433.3
-print(round(vht_rate_mbps(234, 8, 5 / 6, 1, 4), 1))    # 390.0
-```
-
 ## 无线帧为什么能有三个地址
 
 先把“连上 Wi-Fi”和“开始传数据”拆开看。AP 定期广播 Beacon，宣告网络和自身能力；客户端可以蹲在信道上被动听，也可以在允许主动扫描的信道里发 Probe Request 主动打听。挑中目标后，双方还要过一遍认证（Authentication）和关联（Association）管理帧，关联成功才算正式加入了这个 BSS。不过关联上了，在加密网络里还不代表普通业务帧就能通行，密钥和授权要留到下一篇细讲。[^ieee]

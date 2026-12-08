@@ -18,6 +18,7 @@ const postsCollection = defineCollection({
 				id: z.string().regex(/^[a-z0-9-]+$/),
 				order: z.number().int().positive(),
 				title: z.string().min(1).optional(),
+				desc: z.string().optional(),
 			})
 			.optional(),
 		tabGroup: z

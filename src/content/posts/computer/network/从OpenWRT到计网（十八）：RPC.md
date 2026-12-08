@@ -54,48 +54,7 @@ JSON 解决的是「调用怎么编成一串数据」，接下来还得解决「
 | 第二次，`11 bytes` | 剩下的首部和正文开头 | 已知正文长 `70 bytes`，继续读 |
 | 第三次，`134 bytes` | 第一条剩余正文和完整的第二条 | 取出 `id: 41`，再取出 `id: 42` |
 
-不管接收端分几次 `recv()`、每次拿到几 bytes，只要严格按照「先收齐 4 bytes 长度，再收够对应长度的正文」去读，就能不多不少切出这两条消息。下面用两个简短函数演示这套读法：半路碰到连接断开就返回错误，正文超过缓冲区上限也直接拒绝。[^tcp]
-
-```c title="读取带 4 bytes 长度的消息" frame="code" showLineNumbers
-#include <arpa/inet.h>
-#include <errno.h>
-#include <stdint.h>
-#include <sys/socket.h>
-
-/* 1：读满；0：尚未读到数据就遇到 EOF；-1：失败或中途遇到 EOF。 */
-static int recv_exact(int fd, void *buf, size_t size)
-{
-    unsigned char *p = buf;
-    size_t used = 0;
-
-    while (used < size) {
-        ssize_t n = recv(fd, p + used, size - used, 0);
-        if (n > 0)
-            used += (size_t)n;
-        else if (n == 0)
-            return used == 0 ? 0 : -1;
-        else if (errno != EINTR)
-            return -1;
-    }
-    return 1;
-}
-
-int recv_frame(int fd, void *body, size_t cap, uint32_t *len)
-{
-    uint32_t network_len;
-    int rc = recv_exact(fd, &network_len, sizeof(network_len));
-    if (rc != 1)
-        return rc;
-
-    /* 长度只算正文；先检查上限，再用这个长度读数据。 */
-    uint32_t n = ntohl(network_len);
-    if (n == 0 || n > cap || recv_exact(fd, body, n) != 1)
-        return -1;
-
-    *len = n;
-    return 1;
-}
-```
+不管接收端分几次 `recv()`、每次拿到几 bytes，只要严格按照「先收齐 4 bytes 长度，再收够对应长度的正文」去读，就能不多不少切出这两条消息；同时半路碰到连接断开就返回错误，长度为 `0` 或正文超过缓冲区上限也直接拒绝。[^tcp]
 
 发送端也是一样，调 `send()` 同样可能只写出去一部分，得按实际写出的偏移循环补齐，先把 4 bytes 长度写完再写正文。还要注意一点：如果有多个工作线程同时往同一条连接上回包，要么排进同一个发送队列，要么把「写长度 + 写正文」整帧锁住，不然 A 线程刚写了 4 bytes 长度、B 线程插进来写包，对端就会把 B 的包当成 A 的正文吞掉。[^tcp]
 

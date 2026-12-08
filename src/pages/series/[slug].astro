@@ -5,7 +5,7 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getAllSeries } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getChapterTitle } from "@utils/series-utils";
+import { getChapterDescription, getChapterTitle } from "@utils/series-utils";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import type { GetStaticPaths } from "astro";
 
@@ -22,12 +22,13 @@ const { series, posts, date, words, minutes } = entry;
 const chapters = await Promise.all(
 	posts.map(async (post) => {
 		const rendered = await post.render();
+		const excerpt = rendered.remarkPluginFrontmatter.excerpt ?? "";
 		return {
 			post,
 			chapterTitle: getChapterTitle(post),
+			chapterDesc: getChapterDescription(post, excerpt),
 			words: rendered.remarkPluginFrontmatter.words ?? 0,
 			minutes: rendered.remarkPluginFrontmatter.minutes ?? 0,
-			excerpt: rendered.remarkPluginFrontmatter.excerpt ?? "",
 		};
 	}),
 );
@@ -64,7 +65,7 @@ const firstChapter = chapters[0];
 		</div>
 	</header>
 	<div class="rose-post-list" aria-label={i18n(Key.seriesChapters)}>
-		{chapters.map(({ post, chapterTitle, words: chapterWords, minutes: chapterMinutes, excerpt }) => (
+		{chapters.map(({ post, chapterTitle, chapterDesc, words: chapterWords, minutes: chapterMinutes }) => (
 			<Card
 				as="a"
 				href={getPostUrlBySlug(post.slug)}
@@ -80,7 +81,7 @@ const firstChapter = chapters[0];
 				</div>
 				<div>
 					<h2>{chapterTitle}</h2>
-					<p>{post.data.description || excerpt}</p>
+					<p>{chapterDesc}</p>
 					<div class="rose-post-reading-time">
 						<span>
 							{chapterWords}{" "}

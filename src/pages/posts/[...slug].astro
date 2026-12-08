@@ -139,8 +139,13 @@ const jsonLd = {
 				</div>
 			</header>
 			{seriesConfig && seriesChapters.length > 0 && (
-				<details class="rose-series-nav" data-pagefind-ignore>
-					<summary>
+				<series-nav class="rose-series-nav" data-open="false" data-pagefind-ignore>
+					<button
+						type="button"
+						class="rose-series-nav-toggle"
+						aria-expanded="false"
+						aria-controls="series-nav-panel"
+					>
 						<span class="rose-series-nav-heading">
 							<span class="rose-series-pill">{i18n(I18nKey.seriesChapters)}</span>
 							<span class="rose-series-nav-title">{seriesConfig.title}</span>
@@ -148,26 +153,38 @@ const jsonLd = {
 						<span class="rose-series-nav-progress mono">
 							{String(chapterIndex + 1).padStart(2, "0")} / {String(seriesChapters.length).padStart(2, "0")}
 						</span>
-					</summary>
-					<ol class="rose-series-nav-list">
-						{seriesChapters.map((chapter) => {
-							const isCurrent = chapter.slug === entry.slug;
-							const orderLabel = String(chapter.data.series?.order ?? 0).padStart(2, "0");
-							return (
-								<li>
-									<a
-										href={getPostUrlBySlug(chapter.slug)}
-										aria-current={isCurrent ? "page" : undefined}
-										class:list={["rose-series-nav-link", { "is-current": isCurrent }]}
-									>
-										<span class="mono">{orderLabel}</span>
-										<span>{getChapterTitle(chapter)}</span>
-									</a>
-								</li>
-							);
-						})}
-					</ol>
-				</details>
+					</button>
+					<div
+						id="series-nav-panel"
+						class="rose-series-nav-panel"
+						aria-hidden="true"
+						inert
+					>
+						<div class="rose-series-nav-inner">
+							<ol
+								class="rose-series-nav-list"
+								style={`--series-rows: ${Math.ceil(seriesChapters.length / 2)};`}
+							>
+								{seriesChapters.map((chapter) => {
+									const isCurrent = chapter.slug === entry.slug;
+									const orderLabel = String(chapter.data.series?.order ?? 0).padStart(2, "0");
+									return (
+										<li>
+											<a
+												href={getPostUrlBySlug(chapter.slug)}
+												aria-current={isCurrent ? "page" : undefined}
+												class:list={["rose-series-nav-link", { "is-current": isCurrent }]}
+											>
+												<span class="mono">{orderLabel}</span>
+												<span>{getChapterTitle(chapter)}</span>
+											</a>
+										</li>
+									);
+								})}
+							</ol>
+						</div>
+					</div>
+				</series-nav>
 			)}
 			{entry.data.image && (
 				<ImageWrapper
@@ -242,3 +259,42 @@ const jsonLd = {
 		)}
 	</div>
 </MainGridLayout>
+
+<script>
+	class SeriesNav extends HTMLElement {
+		private toggleButton: HTMLButtonElement | null = null;
+		private panel: HTMLElement | null = null;
+
+		connectedCallback() {
+			this.toggleButton = this.querySelector<HTMLButtonElement>(
+				".rose-series-nav-toggle",
+			);
+			this.panel = this.querySelector<HTMLElement>(".rose-series-nav-panel");
+			this.toggleButton?.addEventListener("click", this.onToggle);
+			this.syncState(this.dataset.open === "true");
+		}
+
+		disconnectedCallback() {
+			this.toggleButton?.removeEventListener("click", this.onToggle);
+			this.toggleButton = null;
+			this.panel = null;
+		}
+
+		private onToggle = () => {
+			this.syncState(this.dataset.open !== "true");
+		};
+
+		private syncState(open: boolean) {
+			this.dataset.open = String(open);
+			this.toggleButton?.setAttribute("aria-expanded", String(open));
+			if (this.panel) {
+				this.panel.inert = !open;
+				this.panel.setAttribute("aria-hidden", String(!open));
+			}
+		}
+	}
+
+	if (!customElements.get("series-nav")) {
+		customElements.define("series-nav", SeriesNav);
+	}
+</script>
