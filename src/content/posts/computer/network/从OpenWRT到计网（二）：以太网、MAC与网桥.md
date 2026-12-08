@@ -386,138 +386,36 @@ tcpdump -eni lan2 'ether src 02:00:00:00:00:0a'
 
 ## 动手实验：用三个虚拟端口亲眼看一遍学习与泛洪
 
-既然真机上有交换芯片硬件卸载，平时又混杂着大量的 ARP、IPv6 邻居发现（NDP）、mDNS 广播包，很难干净地抓出「第一帧未知单播泛洪、第二帧回包学习、第三帧精准单播」的完整过程。
-最痛快的办法，就是在支持 `network namespace`、`veth` 和 `bridge` 的 Linux 机器（比如电脑上的 WSL 或虚拟机，或者装齐了工具的 OpenWrt）里，搭一个完全不配 IP 地址、纯二层的最小虚拟交换网。
+真机上有交换芯片硬件卸载，平时又混杂着大量的 ARP、IPv6 邻居发现（NDP）和 mDNS 广播包，很难干净地抓出「第一帧未知单播泛洪、第二帧回包学习、第三帧精准单播」的完整过程。在支持 `network namespace`、`veth` 和 `bridge` 的 Linux 环境里，更干净的做法是搭一个纯二层、不配任何 IPv4/IPv6 地址的最小虚拟网：用一个命名空间 `ow2-sw` 跑关闭了 STP 的网桥 `br-demo`，另外建三个终端命名空间 A（`02:00:00:00:00:0a`）、B（`...:0b`）、C（`...:0c`），用三对 `veth` 分别接到网桥的 `p1`、`p2`、`p3` 口上，同时关闭各命名空间的 IPv6，避免内核自动发出 RS/NS 提前把 MAC 学进 FDB。
 
-我们建四个独立的网络命名空间：让 `ow2-sw` 充当中间的网桥交换机，`ow2-a`、`ow2-b`、`ow2-c` 充当三台终端；网桥上的三个端口起名叫 `p1`、`p2`、`p3`（故意跟真机网卡名错开，绝不影响主机现有的网络）。
+发测试帧时，可以通过 `AF_PACKET` 原始套接字直接发出使用实验 EtherType `0x88B5`（`ETH_P_802_EX1`）的裸以太网帧，这样接收端内核不会试图把它当成 IPv4 或 ARP 去解析。[^experimental-type] 验证时一边在终端 B、C 上抓这种实验帧，一边在网桥上对照查看 FDB 变化：
 
-### 1. 搭好纯二层的虚拟拓扑
-
-下面的命令需要 `root` 权限，并用到 `iproute2`、`python3` 和 `tcpdump`。动手前先跑一眼 `ip netns list`，确认机器上没有同名的 `ow2-*` 命名空间：
-
-```sh title="创建独立的虚拟网桥与三台终端" frame="terminal" showLineNumbers=false
-# 先确认没有重名的 netns
-ip netns list
-
-for ns in ow2-sw ow2-a ow2-b ow2-c; do
-    ip netns add "$ns"
-    # 关掉这几个新命名空间里的 IPv6，防止内核一上来自动发 RS/NS 报文把 MAC 提前学了
-    ip netns exec "$ns" sysctl -qw net.ipv6.conf.all.disable_ipv6=1
-    ip netns exec "$ns" sysctl -qw net.ipv6.conf.default.disable_ipv6=1
-    ip -n "$ns" link set lo up
-done
-
-# 在 ow2-sw 里建网桥 br-demo，关闭 STP（因为是星型末端拓扑，没有环路，省去等待端口收敛的时间）
-ip -n ow2-sw link add br-demo type bridge stp_state 0
-ip -n ow2-sw link set br-demo up
-
-# 用三对 veth 虚拟网线，把 a/b/c 三台终端分别连到网桥的 p1/p2/p3 口上
-for spec in '1 a 0a' '2 b 0b' '3 c 0c'; do
-    set -- $spec
-    port="p$1"
-    peer="v$1"
-    ns="ow2-$2"
-    mac="02:00:00:00:00:$3"
-
-    ip -n ow2-sw link add "$port" type veth peer name "$peer"
-    ip -n ow2-sw link set "$peer" netns "$ns"
-    ip -n "$ns" link set "$peer" name eth0
-    ip -n "$ns" link set eth0 address "$mac"
-    ip -n "$ns" link set eth0 up
-    ip -n ow2-sw link set "$port" master br-demo
-    ip -n ow2-sw link set "$port" up
-done
-```
-
-这里我们只给 A、B、C 的 `eth0` 设了 MAC 地址（分别是 `...:0a`、`...:0b`、`...:0c`），**全程没有配任何 IPv4/IPv6 地址**。这样整张网安静得像一根针掉在地上都能听见，不会有任何背景流量干扰我们的观察。
-
-### 2. 写个十几行的 Python 脚本手工发以太网帧
-
-既然没有 IP，我们就写一个极简的 `send-frame.py` 脚本，直接用 Linux 的 `AF_PACKET` 原始套接字往网卡上发裸以太网帧：
-
-```python title="send-frame.py" frame="code" showLineNumbers
-import socket
-import sys
-
-interface, destination, message = sys.argv[1:]
-ethertype = 0x88B5
-
-with socket.socket(
-    socket.AF_PACKET, socket.SOCK_RAW, socket.htons(ethertype)
-) as sock:
-    sock.bind((interface, 0))
-    source = sock.getsockname()[4]
-    destination = bytes.fromhex(destination.replace(":", ""))
-    payload = message.encode("utf-8")
-    if len(destination) != 6 or len(payload) > 1500:
-        raise ValueError("需要 6 字节目的 MAC，负载不能超过 1500 字节")
-
-    # 14 字节帧头：6 字节目的 MAC + 6 字节源 MAC + 2 字节大端 EtherType
-    header = destination + source + ethertype.to_bytes(2, "big")
-    # 负载不足 46 字节时补零，凑够 60 字节（不含 FCS 的最小帧长）
-    sock.send(header + payload.ljust(46, b"\x00"))
-```
-
-代码里的 `0x88B5` 是 IEEE 专门预留给本地实验用的 EtherType（Linux 内核头文件里叫 `ETH_P_802_EX1`），用它的好处是接收端内核不会试图把它当成 IPv4 或 ARP 去解析。脚本把负载补齐到 46 字节，加上 14 字节帧头，发出去正好是 60 字节。[^experimental-type]
-
-现在先打开两个终端窗口，分别在 **终端 B** 和 **旁观者 C** 上挂起 `tcpdump` 抓包：
-
-```sh title="分别在 B 和 C 上监听实验帧" frame="terminal" showLineNumbers=false
-# 窗口 1：在 B 上抓包
+```sh title="监听实验帧与查看网桥 FDB 的核心命令" frame="terminal" showLineNumbers=false
+# 在终端 B（ow2-b）和旁观者 C（ow2-c）分别抓实验帧
 ip netns exec ow2-b tcpdump -eni eth0 -XX 'ether proto 0x88b5'
-
-# 窗口 2：在 C 上抓包（观察未知单播泛洪时，C 能不能收到发给 B 的帧）
 ip netns exec ow2-c tcpdump -eni eth0 -XX 'ether proto 0x88b5'
-```
 
-再开第 3 个终端窗口（在保存了 `send-frame.py` 的目录下），按顺序一步步执行下面四条发包命令，每发完一步就看一眼网桥的 FDB 表和 B、C 两个窗口的反应：
-
-```sh title="依次测试：未知单播 → 回包学习 → 已知单播 → 广播" frame="terminal" showLineNumbers=false
-# 第 1 步：A 单播发给 B（此时 B 还没发过任何帧，网桥不认识 B）
-ip netns exec ow2-a python3 "$PWD/send-frame.py" eth0 02:00:00:00:00:0b first
+# 每发一帧后，在网桥命名空间查看动态 FDB 记录
 ip netns exec ow2-sw bridge fdb show br br-demo
 
-# 第 2 步：B 单播回给 A（让网桥从源 MAC 学到 B 在 p2）
-ip netns exec ow2-b python3 "$PWD/send-frame.py" eth0 02:00:00:00:00:0a reply
-ip netns exec ow2-sw bridge fdb show br br-demo
-
-# 第 3 步：A 再次单播发给 B（此时网桥已经认识 B 了）
-ip netns exec ow2-a python3 "$PWD/send-frame.py" eth0 02:00:00:00:00:0b second
-
-# 第 4 步：A 改发二层广播帧（ff:ff:ff:ff:ff:ff）
-ip netns exec ow2-a python3 "$PWD/send-frame.py" eth0 ff:ff:ff:ff:ff:ff broadcast
+# 手动删掉 B 的 FDB 记录，再从 A 发单播给 B 验证泛洪与学习条件
+ip netns exec ow2-sw bridge fdb del 02:00:00:00:00:0b dev p2 master
 ```
 
-跑完这四步，抓包结果和 FDB 变化跟前面讲的完全一致（下表只列学到的终端动态项，省去了网桥自己的 `permanent` 本机项）：
+按「未知单播 → 回包学习 → 已知单播 → 广播」的顺序依次发包后，抓包窗口和 `br-demo` 的动态 FDB 变化如下（下表只列学到的终端动态项，省去了网桥自己的 `permanent` 本机项）：
 
 | 步骤与动作 | B 和 C 的抓包窗口看到了什么 | 网桥 `br-demo` 的动态 FDB 记录 |
 | --- | --- | --- |
-| **1. A 首次单播给 B**（`first`） | **B 和 C 都收到了！**（因为还不认识 B，触发了未知单播泛洪） | 只学到了 `A (0a) → p1` |
-| **2. B 单播回给 A**（`reply`） | 帧直接送去了 A，**C 窗口毫无动静**（因为第 1 步已经学到了 A） | 新增 `B (0b) → p2`（现在 A、B 都在表里了） |
-| **3. A 再次单播给 B**（`second`） | **只有 B 收到，C 窗口毫无动静！**（查表命中 `p2`，精准转发） | 依然保留 `A → p1`、`B → p2` |
-| **4. A 发送广播**（`broadcast`） | **B 和 C 都收到了！**（广播帧本来就要发给所有端口） | 依然是 `A → p1`、`B → p2` |
+| **1. A 首次单播给 B** | **B 和 C 都收到了！**（网桥还不认识 B，触发未知单播泛洪） | 只学到了 `A (0a) → p1` |
+| **2. B 单播回给 A** | 帧直接送去了 A，**C 窗口毫无动静**（第 1 步已经学到了 A） | 新增 `B (0b) → p2`（A、B 都在表里了） |
+| **3. A 再次单播给 B** | **只有 B 收到，C 窗口毫无动静！**（查表命中 `p2`，精准转发） | 依然保留 `A → p1`、`B → p2` |
+| **4. A 发送广播** | **B 和 C 都收到了！**（广播帧本就要发往所有其他端口） | 依然是 `A → p1`、`B → p2` |
 
-仔细看第 1 步 C 抓到的那个 `first` 帧：它的目的 MAC 明明白白写着 `02:00:00:00:00:0b`（B 的地址），并没有变成 `ff:ff:ff:ff:ff:ff`。这直观印证了「未知单播泛洪不会篡改目的 MAC」。
+仔细看第 1 步 C 抓到的那帧：它的目的 MAC 写着 `02:00:00:00:00:0b`（B 的地址），并没有变成 `ff:ff:ff:ff:ff:ff`。这直观印证了「未知单播泛洪不会篡改目的 MAC」。
 
-最后再做一个小验证，手动删掉网桥脑子里关于 B 的记忆，看看会发生什么：
-
-```sh title="手动删掉 B 的 FDB 记录，再让 A 给 B 发一次单播" frame="terminal" showLineNumbers=false
-ip netns exec ow2-sw bridge fdb del 02:00:00:00:00:0b dev p2 master
-ip netns exec ow2-a python3 "$PWD/send-frame.py" eth0 02:00:00:00:00:0b unknown-again
-```
-
-敲完你会发现：B 和 C 的窗口又同时跳出了 `unknown-again` 这个帧，而且网桥的 FDB 里依然只有 A、没有 B！
-这同时证明了两件事：
-1. 就算 B 的 FDB 记录老化消失了，只要网桥开着未知单播泛洪，A 发给 B 的帧照样能靠泛洪送达，不会直接丢包断网；
-2. 哪怕 A 刚刚又给 B 发了一帧，只要 B 自己不开口回包，网桥就永远学不到 B 在哪（再次印证「只学源 MAC，不学目的 MAC」）。
-
-实验做完，关掉 `tcpdump`，用下面这条命令把四个临时命名空间清理干净，系统就恢复原样了：
-
-```sh title="清理实验用的虚拟网络命名空间" frame="terminal" showLineNumbers=false
-for ns in ow2-a ow2-b ow2-c ow2-sw; do
-    ip netns del "$ns"
-done
-```
+最后如果执行上面的 `bridge fdb del` 手动删掉 B 的记录，再由 A 给 B 发一帧单播，B 和 C 的窗口又会同时收到这一帧，而网桥的 FDB 里还是只有 A、没有 B。这同时说明了两件事：
+1. 就算 B 的 FDB 记录老化消失了，只要网桥开着未知单播泛洪，A 发给 B 的帧依然能靠泛洪送达，不会直接丢包断网；
+2. 哪怕 A 刚刚又给 B 发了一帧，只要 B 自己不回包，网桥就学不到 B 在哪（再次印证「只学源 MAC，不学目的 MAC」）。
 
 ## 回到 br-lan，做一次收尾判断
 
