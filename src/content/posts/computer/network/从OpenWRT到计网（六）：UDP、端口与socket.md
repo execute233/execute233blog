@@ -9,10 +9,6 @@ draft: true
 lang: "zh-CN"
 ---
 
-拿到 OpenWrt 的 IP 之后，你既能 `ping` 它，也能向它发 DNS 查询。[上一篇](/posts/computer/network/从openwrt到计网五icmp与ping/)里的 `ping` 请求由系统内核直接回掉；而发过来的 DNS 查询，内核自己答不上来，得交给 `dnsmasq` 这个进程去处理。两种包都发往同一个 IP，内核是怎么把它们分开、准确送到对应程序手里的？
-
-第一步先看 IPv4 首部里的协议号：ICMP 是 `1`，TCP 是 `6`，UDP 是 `17`。包交给本机、认出协议号是 `17`（UDP）后，内核再去读 UDP 首部里的端口号，顺着端口找到能接这条数据的那个 socket（套接字），最后才交到进程手里。[^ip-input] [^udp] [^rfc768]
-
 ## 端口和 socket 各管什么
 
 很多人刚学时容易把「端口号」和「进程」画等号，其实中间隔着一层 **socket（套接字）**。端口号只是数据包头里的一个数字，socket 才是内核真正用来排队收发数据的通信对象。程序调 `socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)` 创建完它，手里拿到的是一个文件描述符；后面用 `bind()` 把「本地 IP 和端口」绑到这个 socket 上，再用 `recvmsg()` 把数据读出来。内核收包时找的是匹配的 socket，进程只是通过文件描述符去领数据。[^socket] [^ip] [^udp]
@@ -80,15 +76,12 @@ ss -lunp 'sport = :53'
 
 最后分清两个经常搞混的「缓冲区」：传给 `recvmsg()` 的接收缓冲 `buf` 是**应用每次来领数据时拿的碗**，只限制这一顿能盛多少（盛不下的直接截断丢掉）；而 socket 的 `SO_RCVBUF` 管的是**内核接收队列的总仓库容量**——哪怕你每次 `recvmsg()` 都准备了足够大的碗，只要应用读得太慢把仓库塞满了，新到的 UDP 包照样会被内核丢弃。同样地，`SO_SNDBUF` 只是发送侧在内核排队用的缓冲，调大它不代表对面一定能收到（而且这两个值在内核记账时都会算上额外元数据开销，不能直接除以包长算能存多少条）。[^socket] [^linux-udp]
 
-下一篇我们来看 DHCP。设备刚连上路由器还没有 IP 时，照样要靠 UDP 发广播找服务器——那时候外层 IPv4 首部的源地址写的是 `0.0.0.0`。有意思的是，你在本文里已经见过两次 `0.0.0.0` 了：绑 socket 时它表示「本机哪个地址都收」，而填在报文源地址里，它表示「我还没领到地址」。[^dhcp]
-
 [^rfc768]: [RFC 768：User Datagram Protocol](https://www.rfc-editor.org/rfc/rfc768.html)。
 [^ipv4]: [RFC 791：Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html#section-3.1)，见 IHL 与 Total Length。
 [^rfc8200]: [RFC 8200：IPv6](https://www.rfc-editor.org/rfc/rfc8200.html#section-8.1)，见上层协议的校验和。
 [^udp-guidelines]: [RFC 8085：UDP 使用指南](https://www.rfc-editor.org/rfc/rfc8085.html#section-3.3)，见可靠性相关要求。
 [^icmp]: [RFC 792：ICMPv4](https://www.rfc-editor.org/rfc/rfc792.html)，见 Destination Unreachable。
 [^rfc1122]: [RFC 1122：互联网主机要求](https://www.rfc-editor.org/rfc/rfc1122.html#section-4.1.3)，见 UDP 接收时找不到端口、ICMP 错误交付和校验和。
-[^dhcp]: [RFC 2131：DHCP](https://www.rfc-editor.org/rfc/rfc2131.html#section-4.1)，见服务器和客户端的报文构造及发送。
 [^udp]: [Linux `udp(7)`](https://man7.org/linux/man-pages/man7/udp.7.html)，见默认对端、数据报边界与错误处理。
 [^ip]: [Linux `ip(7)`](https://man7.org/linux/man-pages/man7/ip.7.html)，见 IPv4 地址、端口与绑定。
 [^connect]: [Linux `connect(2)`](https://man7.org/linux/man-pages/man2/connect.2.html)，见 `SOCK_DGRAM` 的对端地址语义。

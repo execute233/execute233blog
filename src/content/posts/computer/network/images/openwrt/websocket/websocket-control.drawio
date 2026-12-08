@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="websocket-control" name="websocket-control">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="760" pageHeight="493" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="760" height="493" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="548" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="探活控制帧" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="577" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="548" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="关闭控制帧" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="577" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="浏览器" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="116" width="134" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="服务端" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="598" y="116" width="134" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="line1" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#888888;endArrow=none;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="161" as="sourcePoint" />
+            <mxPoint x="95" y="465" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line2" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#888888;endArrow=none;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="161" as="sourcePoint" />
+            <mxPoint x="665" y="465" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tag-0" value="Ping · hb" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="175" y="180" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="msg-0" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="217" as="sourcePoint" />
+            <mxPoint x="95" y="217" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tag-1" value="Pong · hb" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="175" y="245" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="msg-1" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="282" as="sourcePoint" />
+            <mxPoint x="665" y="282" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tag-2" value="Close · 1000" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="175" y="310" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="msg-2" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="95" y="347" as="sourcePoint" />
+            <mxPoint x="665" y="347" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tag-3" value="Close · 1000" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="175" y="375" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="msg-3" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="412" as="sourcePoint" />
+            <mxPoint x="95" y="412" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

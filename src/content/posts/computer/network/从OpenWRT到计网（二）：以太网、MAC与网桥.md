@@ -528,9 +528,6 @@ done
 | 如果 B 很久没发包，FDB 里的记录过期被清了，A 发给 B 的帧会丢吗？ | **不会丢**。在默认允许未知单播泛洪的网络里，这一帧会泛洪到所有合格端口，B 照样能收到。 |
 | 在 OpenWrt 上跑 `ip neigh` 查不到 B，能说明网桥坏了吗？ | **不能**。`ip neigh` 看的是路由器本机的三层 ARP 邻居表；A 和 B 之间纯二层互访根本不经过路由器三层协议栈，邻居表里没有 B 再正常不过了。 |
 
-到这里，二层网桥的故事就讲清楚了：`br-lan` 靠着源 MAC 学习和目的 MAC 查表，把以太网帧准确送到了目标端口。
-但还有一个问题没回答：**发包端 A 一开始是怎么知道「目的 MAC 该填 B 自己的 MAC，还是填网关 `192.168.10.1` 的 MAC」的？**
-
 [^ether-header]: Linux 的 [`if_ether.h`](https://github.com/gregkh/linux/blob/v5.15.167/include/uapi/linux/if_ether.h)，包括基本长度常量、EtherType 与 `struct ethhdr`；以太网同步及帧格式另见 [IEEE 802.3 资料入口](https://www.ieee802.org/3/)。
 [^type-length]: IEEE Registration Authority 的 [EtherType 说明](https://standards.ieee.org/products-programs/regauth/ethertype/)，区分长度字段与 EtherType 范围。
 [^ip-over-ethernet]: [RFC 894：IP over Ethernet](https://www.rfc-editor.org/rfc/rfc894.html#page-1)，说明 IPv4 的以太网类型和最小负载填充；填充不计入 IP 总长度。

@@ -9,10 +9,6 @@ draft: true
 lang: "zh-CN"
 ---
 
-接着[上一篇](/posts/computer/network/从openwrt到计网三ipv4子网与地址/)的例子往下走：电脑 A 的地址是 `192.168.10.23/24`，同网段的电脑 B 是 `192.168.10.80`。要是 A 改去访问另一个网段的 `192.0.2.80`，数据就得先送到 OpenWrt 的 LAN 口（`192.168.10.1`）再往外转。这时候问题来了：发出去的包里，目的地址到底写 `192.0.2.80`，还是写网关 `192.168.10.1`？
-
-答案是两个地址都要用，只是填在不同的层：IPv4 包头里的目的 IP 写死是 `192.0.2.80`，代表「最终要送到谁手里」；外面包着的以太网帧头，目的 MAC 填的是网关 `192.168.10.1` 的 MAC，代表「这一跳先交给谁」。至于电脑怎么知道该去找网关、又怎么把网关的 IP 变成 MAC，全靠路由表和 ARP 打配合。[^forwarding] [^arp]
-
 ## 查路由：目标 IP 能匹配哪条前缀
 
 给电脑 A 配好 `192.168.10.23/24`，系统会自动生成一条通往 `192.168.10.0/24` 的直连路由。访问 `192.168.10.80` 时正好命中这一条，A 直接在局域网里找它就行；访问 `192.0.2.80` 时这条直连路由够不着，包就会落到默认路由 `default via 192.168.10.1` 上——这里的 `via`，意思就是「下一跳先交给谁」。[^ip-route] [^forwarding]
@@ -147,9 +143,6 @@ tcpdump -eni eth0 '(arp or icmp) and (host 192.168.10.80 or host 192.168.10.1 or
 
 想亲眼看看解析失败长什么样，可以随便 `ping` 一个局域网里没人用的空 IP（比如 `192.168.10.250`），同时在另一个终端盯着 `ip -4 neigh show to 192.168.10.250 dev eth0`：发 ARP 请求那几秒状态是 `INCOMPLETE`，等超时没人理就会变成 `FAILED`。到了 `FAILED` 这一步，包其实压根没离开发包机，这和「帧已经发给对方了、但对方没回 `ping`」完全是两回事。[^linux-neigh]
 
-
-到这一步，数据包已经算出了网段、查好了路由、也拿 ARP 换到了下一跳的 MAC，终于能顺着网线发到下一跳了。可真实排查时经常遇到：出站方向的路由和 ARP 全都没毛病，`ping` 过去却还是没回音。这时候到底是谁把包丢了、中途有没有路由器回复「不可达」，就得靠下一篇的 ICMP 来帮忙说话了。[^icmp]
-
 [^forwarding]: [RFC 1812，第 5.2 节：IPv4 转发、TTL 与下一跳](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2)。
 [^arp]: [RFC 826：以太网上的地址解析协议](https://www.rfc-editor.org/rfc/rfc826.html)。
 [^ethertypes]: [IEEE 802 Numbers：EtherType 登记表](https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml)。
@@ -167,4 +160,3 @@ tcpdump -eni eth0 '(arp or icmp) and (host 192.168.10.80 or host 192.168.10.1 or
 [^linux-bridge]: [Linux 内核网桥文档](https://docs.kernel.org/networking/bridge.html)，见 Ethernet Bridging。
 [^tcpdump]: [`tcpdump(1)`](https://www.tcpdump.org/manpages/tcpdump.1.html) 与 [`pcap-filter(7)`](https://www.tcpdump.org/manpages/pcap-filter.7.html)。
 [^wsl]: [Microsoft 的 WSL 网络文档](https://learn.microsoft.com/windows/wsl/networking)，见 NAT 与镜像网络模式。
-[^icmp]: [RFC 792：ICMP 的回显与不可达消息](https://www.rfc-editor.org/rfc/rfc792.html)。

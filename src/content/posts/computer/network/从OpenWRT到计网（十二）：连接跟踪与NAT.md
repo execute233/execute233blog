@@ -121,8 +121,6 @@ conntrack -L -f ipv4 -p tcp --orig-dst 198.51.100.80 --dport 8080
 
 以后再遇到转发不通的问题，顺着这条链路从第一条 `SYN` 查起就行：LAN 口抓到了包但 WAN 口没出去，先查路由表和转发规则；WAN 口已经发出去了却没等来回包，再查服务端和上游；WAN 口明明收到回包了、LAN 口却不见踪影，就去对照 `conntrack` 的回复方向和回程转发规则。
 
-同样是从网口进来的包，OpenWrt 怎么分清哪些是发给路由器自己的、哪些只是路过要转发的，又分别在哪个关卡决定放还是拦？下一篇我们就接着看这件事。[^hooks]
-
 [^nat]: [RFC 3022 §2、§3、§4：Traditional IP Network Address Translator](https://www.rfc-editor.org/rfc/rfc3022.html)
 [^tcp-nat]: [RFC 5382 §4.1：TCP NAT 的地址与端口映射](https://www.rfc-editor.org/rfc/rfc5382.html#section-4.1)
 [^example-addrs]: [RFC 5737 §3：IPv4 文档示例地址](https://www.rfc-editor.org/rfc/rfc5737.html#section-3)

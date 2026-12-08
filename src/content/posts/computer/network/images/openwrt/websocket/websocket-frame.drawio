@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="websocket-frame" name="websocket-frame">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="760" pageHeight="361" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="760" height="361" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="535" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="固定首部" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="564" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="535" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="条件字段" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="564" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-2" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="535" y="83" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2" value="载荷" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="564" y="78" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="head-0" value="FIN&lt;br&gt;1 bit" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="123" width="105" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="head-1" value="RSV&lt;br&gt;3 bits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="132" y="123" width="112" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="head-2" value="Opcode&lt;br&gt;4 bits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="244" y="123" width="133" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="head-3" value="MASK&lt;br&gt;1 bit" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="377" y="123" width="105" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="head-4" value="Payload len&lt;br&gt;7 bits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="482" y="123" width="251" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="body-0" value="扩展长度&lt;br&gt;0、2 或 8 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="249" width="215" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="body-1" value="掩码键&lt;br&gt;0 或 4 bytes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="242" y="249" width="202" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="body-2" value="Payload Data&lt;br&gt;长度由首部给出" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="444" y="249" width="289" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="next" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="381" y="190" as="sourcePoint" />
+            <mxPoint x="381" y="249" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

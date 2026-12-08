@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="wifi-phy-rate" name="wifi-phy-rate">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="760" pageHeight="367" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="760" height="367" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="528" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="每条空间流" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="557" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="528" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="速率" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="557" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="factor-0" value="234 条&lt;br&gt;数据子载波" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="107" width="225" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="factor-1" value="256-QAM&lt;br&gt;8 bits／子载波" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="267" y="107" width="225" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="factor-2" value="编码率&lt;br&gt;5/6" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="507" y="107" width="225" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="bits" value="一个 OFDM 符号&lt;br&gt;1560 bits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="247" width="208" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="gi" value="短保护间隔&lt;br&gt;每个符号 3.6 μs" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="276" y="247" width="208" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="rate" value="433.3 Mbit/s" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="525" y="247" width="208" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bits-time" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="235" y="281" as="sourcePoint" />
+            <mxPoint x="276" y="281" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="time-rate" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#444444;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="484" y="281" as="sourcePoint" />
+            <mxPoint x="525" y="281" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

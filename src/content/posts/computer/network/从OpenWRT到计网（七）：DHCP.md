@@ -10,10 +10,6 @@ draft: true
 lang: "zh-CN"
 ---
 
-电脑刚连上 Wi-Fi，网线和无线其实已经能收发二层帧了，但离真正上网还差四样东西：自己用哪个 IPv4 地址、子网掩码是多少、出网段把包交给哪个网关、域名去问哪台 DNS 服务器。平时不用手动填这些，全靠 **DHCP（动态主机配置协议）** 自动发下来。
-
-[上一篇](/posts/computer/network/从openwrt到计网六udp端口与socket/)讲到，UDP 靠目的端口把数据交给对应的进程。DHCP 走的也是 UDP——客户端监听 `68` 端口，服务器监听 `67` 端口。可问题是，刚连上网的电脑既还没有自己的 IP，也不知道路由器在哪里，第一条消息怎么发得出去？[^rfc-transport]
-
 ## OpenWrt 一边领地址，一边分地址
 
 ![OpenWrt 的 WAN 作为客户端向上游申请地址，LAN 作为服务器给内网设备分配地址](./images/openwrt/dhcp/dhcp-openwrt-roles.svg)
@@ -141,8 +137,6 @@ tcpdump -i br-lan -nn -e -vvv -s 0 'udp and (port 67 or port 68)'
 遇到设备拿不到地址，看抓包停在哪一步就能定位：
 - **只见 `DISCOVER` 没见 `OFFER`**：先检查抓包网口对不对、服务端是不是没管这个网段，或者动态地址池已经分满了；
 - **看见 `OFFER` 却没有 `ACK`**：看客户端有没有发 `REQUEST`、选中了谁，再找有没有 `NAK` 或翻服务器日志。OpenWrt 上 `dnsmasq` 默认把租约写在 `/tmp/dhcp.leases`（改过位置以 `leasefile` 为准），打开详细日志也能直接用 `logread -e dnsmasq` 对照收发记录。[^rfc-allocation] [^rfc-request] [^openwrt-server] [^dnsmasq]
-
-一旦 `ACK` 落袋、IP 和默认路由都对得上，客户端也就拿到了选项 `6` 下发的 DNS 服务器地址。当这个地址指着 OpenWrt 自己的 LAN IP 时，后面的域名查询全都会先问到路由器头上——路由器自己能直接答出哪些名字，又会把哪些转去上游问？这就是下一篇 DNS 要讲的事。[^rfc-options] [^dnsmasq]
 
 [^rfc-format]: [RFC 2131 §2：报文格式与字段](https://www.rfc-editor.org/rfc/rfc2131.html#section-2)。
 [^rfc-allocation]: [RFC 2131 §3.1：分配新地址](https://www.rfc-editor.org/rfc/rfc2131.html#section-3.1)。

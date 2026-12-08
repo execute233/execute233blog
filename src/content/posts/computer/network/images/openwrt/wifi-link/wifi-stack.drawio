@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="wifi-stack" name="wifi-stack">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="760" pageHeight="385" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="760" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-0" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="519" y="25" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0" value="配置" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="548" y="20" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="swatch-1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=3;rounded=0;" vertex="1" parent="canvas">
+          <mxGeometry x="519" y="54" width="20" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" value="普通数据" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=3;fillColor=none;strokeColor=none;spacing=0;align=left;" vertex="1" parent="canvas">
+          <mxGeometry x="548" y="49" width="145" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="control-0" value="LuCI / UCI" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="102" width="151" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="control-1" value="OpenWrt&lt;br&gt;生成配置" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="212" y="102" width="151" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl-1" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="178" y="129" as="sourcePoint" />
+            <mxPoint x="212" y="129" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control-2" value="hostapd" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="397" y="102" width="151" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl-2" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="363" y="129" as="sourcePoint" />
+            <mxPoint x="397" y="129" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control-3" value="nl80211 /&lt;br&gt;cfg80211" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="582" y="102" width="151" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl-3" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="548" y="129" as="sourcePoint" />
+            <mxPoint x="582" y="129" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="data-0" value="网桥或路由" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="27" y="255" width="151" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="data-1" value="无线网络设备" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="212" y="255" width="151" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="data-link-1" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="178" y="286" as="sourcePoint" />
+            <mxPoint x="212" y="286" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="data-2" value="mac80211" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="397" y="255" width="151" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="data-link-2" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="363" y="286" as="sourcePoint" />
+            <mxPoint x="397" y="286" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="data-3" value="驱动 / 固件&lt;br&gt;无线硬件" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=3;" vertex="1" parent="canvas">
+          <mxGeometry x="582" y="255" width="151" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="data-link-3" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="548" y="286" as="sourcePoint" />
+            <mxPoint x="582" y="286" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="apply" style="rounded=0;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="657" y="157" as="sourcePoint" />
+            <mxPoint x="657" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

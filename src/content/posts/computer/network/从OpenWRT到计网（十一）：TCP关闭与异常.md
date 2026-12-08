@@ -10,8 +10,6 @@ draft: true
 lang: "zh-CN"
 ---
 
-[上一篇](/posts/computer/network/从openwrt到计网十tcp可靠传输/)里，`ACK` 已经确认了全部数据，连接却还开着。换个场景：客户端发完 `cat`，服务端读到 EOF，回了一条 `OK`，客户端还能收到。既然服务端已经读到了「文件结束」，这条回复为什么发得出去？因为 TCP 的两个发送方向各有自己的终点。[^close-rfc] [^shutdown] [^recv]
-
 ## FIN 只结束一个方向
 
 客户端调用 `shutdown(fd, SHUT_WR)`，意思是「我这边发完了」。TCP 会把 `FIN` 排到这一方向已经写入的数据之后。客户端仍然持有同一个文件描述符，也能继续 `recv()`。服务端读完 `FIN` 之前的所有数据后，再用非零长度调用 `recv()`，才会读到 `0`，也就是 EOF。此时服务端还能写入 `OK`，因为服务端到客户端的发送方向没有关。应用协议可以利用这个行为，让请求的 EOF 作为服务端开始回复的信号。[^close-rfc] [^shutdown] [^recv] [^tcp-output]
@@ -59,7 +57,7 @@ lang: "zh-CN"
 
 ## 对照半关闭、退出和复位
 
-回到开头的例子，假设客户端通过回环地址（端口 `18082`）连上服务端后先发 `cat`，再用三种方式结束连接：[^shutdown] [^recv] [^socket]
+假设客户端通过回环地址（端口 `18082`）连上服务端后先发 `cat`，再用三种方式结束连接：[^shutdown] [^recv] [^socket]
 
 - **半关闭**：客户端发完 `cat` 后调用 `shutdown(fd, SHUT_WR)`，保持接收端打开；服务端读到 EOF 后稍作等待再回复 `OK`，随后关闭。
 - **直接退出**：客户端发完 `cat` 后不显式调用 `close()`，进程直接退出，由内核释放描述符；服务端读到 EOF 后直接关闭，不再回复。
@@ -84,8 +82,6 @@ lang: "zh-CN"
 对照 Linux 源码走一遍这三条分支：`SHUT_WR` 从 `inet_shutdown()` 进到 `tcp_shutdown()`，由 `tcp_close_state()` 转成 `FIN_WAIT1`，再经 `tcp_send_fin()` 把 `FIN` 放进发送序列；`close()` 则进 `tcp_close()` 和 `__tcp_close()`，有未读数据或开启零时长 linger 时调 `tcp_send_active_reset()` 发 `RST`，正常关闭才沿状态表发送 `FIN`。[^inet] [^tcp-src] [^tcp-output]
 
 接收侧收到 `FIN` 进 `tcp_fin()`，按当前状态切到 `CLOSE_WAIT`（`ESTABLISHED` 时）或回 ACK 进 `TIME_WAIT`（`FIN_WAIT2` 时）；收到有效复位则走 `tcp_reset()` 为连接设置错误——应用层看到的 EOF 与 `ECONNRESET` 就分别从这两条路径来。还没确认的 `FIN` 仍由 `tcp_retransmit_timer()` 管重传，而进入 `TIME_WAIT` 后会交给 `tcp_time_wait()` 存下序列信息并计时，后续来包交由 `tcp_timewait_state_process()` 判断。[^tcp-in] [^tcp-timer] [^minisocks]
-
-到这里，端点上的 `ss` 已经能回答这条连接在等谁。下一篇看 OpenWrt 转发同一条连接时，怎样在两侧辨认它，以及 NAT 改写地址之后，回包怎么找到原来的设备。
 
 [^close-rfc]: [RFC 9293 §3.6：关闭 TCP 连接](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6)，包括正常关闭、同时关闭、半关闭和 `2 × MSL`。
 [^segments]: [RFC 9293 §3.4：序列号](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4)；[§3.10.7：处理收到的报文段](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.10.7)。

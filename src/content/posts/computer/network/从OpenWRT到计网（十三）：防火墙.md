@@ -122,7 +122,7 @@ tcpdump -nni guest0 'tcp and host 198.51.100.80 and port 8080'
 tcpdump -nni lan0 'tcp and host 198.51.100.80 and port 8080'
 ```
 
-排查复杂规则时，加 `counter` 看命中数、或者加 `log` 打日志都很有用。不过 `log` 本身只是打印一条「包经过了这里」的记录，并不是裁决动作；另外如果想限制日志刷屏频率，千万别把限速和 `drop` 写在同一条规则里，不然超过频率限制的包匹配不上 `limit`，就会顺带着把后面的 `drop` 也跳过。下一篇我们把目的地址改写（DNAT）加回来，接着看端口转发里 NAT、路由和防火墙过滤是怎么串起来的。[^nft] [^fw4-rule-template] [^nat]
+排查复杂规则时，加 `counter` 看命中数、或者加 `log` 打日志都很有用。不过 `log` 本身只是打印一条「包经过了这里」的记录，并不是裁决动作；另外如果想限制日志刷屏频率，千万别把限速和 `drop` 写在同一条规则里，不然超过频率限制的包匹配不上 `limit`，就会顺带着把后面的 `drop` 也跳过。[^nft] [^fw4-rule-template]
 
 [^doc-addr]: [RFC 5737 §3：IPv4 文档示例地址](https://www.rfc-editor.org/rfc/rfc5737.html#section-3)
 [^hooks]: [nftables 文档：Netfilter hooks 与报文路径](https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks)

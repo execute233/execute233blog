@@ -10,8 +10,6 @@ draft: true
 lang: "zh-CN"
 ---
 
-[上一篇](/posts/computer/network/从openwrt到计网十四端口转发/)把包一路追到了服务器，确认 TCP 三次握手能走通。接下来向同一个服务请求 `/hello`：走 HTTP 入口时，抓包里直接能搜到 `GET /hello HTTP/1.1`；走 HTTPS 入口时，客户端照样拿到了 `hello`，抓包里却怎么也找不着这行字。底层用的明明都是 TCP，区别就出在数据交到 HTTP 这一层前多了一道加密和验证。[^http-wire] [^tls13]
-
 ## 一条 HTTP 消息长什么样
 
 在 HTTP/1.1 里，客户端发个没有正文的请求，长得跟纯文本差不多——第一行写请求行，接着写首部字段，最后留一行空行收尾：
@@ -37,9 +35,9 @@ hello
 
 状态码看三位数字的门道：`200` 是成功返回，`204` 是成功了但没有正文；`404` 找不到资源，`503` 则是服务暂时忙不过来。遇到跳转时，响应会用 `Location` 给出新地址：`301`（永久）和 `302`（临时）允许浏览器把原来的 `POST` 改成 `GET` 去跳；`303` 专门用来把表单提交后的请求跳去 `GET` 结果页；要是希望跳转后还保持原方法不动，就得用 `307`（临时）和 `308`（永久）。[^http-semantics]
 
-HTTP 方法还有两个常被搞混的词：**安全**指的是「不让服务器改资源」，像 `GET`、`HEAD` 都是（服务器自己顺手记条访问日志不算）；**幂等**指的是「同一件事连干多遍，结果和干一遍一样」，比如 `PUT` 和 `DELETE`——第一次 `DELETE` 返回 `204`，第二次返回 `404`，状态码虽然变了，但资源都是「已被删掉」的状态。`POST` 就不保证幂等：比如提交支付超时了，客户端并不知道服务器到底扣款没有，不能直接自动重发。[^http-semantics]
+HTTP 方法还有两个常被搞混的词：**安全**指的是「不让服务器改资源」，像 `GET`、`HEAD` 都是；**幂等**指的是「同一件事连干多遍，结果和干一遍一样」，比如 `PUT` 和 `DELETE`——第一次 `DELETE` 返回 `204`，第二次返回 `404`，状态码虽然变了，但资源都是「已被删掉」的状态。`POST` 就不保证幂等：比如提交支付超时了，客户端并不知道服务器到底扣款没有，不能直接自动重发。[^http-semantics]
 
-## TCP 收到一批数据，不等于收完一条消息
+## TCP 如何收到一批数据
 
 TCP 交给应用的是有序数据流，不管哪儿是一条 HTTP 请求的开头、哪儿是结尾。发一次 `send()`，收端可能拆成几次才读完；一次 `recv()` 也可能把消息头末尾和半截正文打包读进来。要切出完整的 HTTP 消息，全靠 HTTP 自己在头部里写明的边界规则。[^tcp] [^http-wire]
 
@@ -52,7 +50,7 @@ TCP 交给应用的是有序数据流，不管哪儿是一条 HTTP 请求的开�
 | `Transfer-Encoding: chunked` | 每块先读十六进制长度，再读对应长度的数据；遇到零长度块后，读完可选的尾部字段和最后的空行。 |
 | 有有效的 `Content-Length`，且无 `Transfer-Encoding` | 从首部结束处开始，读满声明的长度。 |
 | 请求没有这两种长度信息 | HTTP/1.1 将它视为没有正文。 |
-| 可以带正文的响应没有明确长度 | 读到连接关闭；不能把同一条连接继续当作下一条响应的输入，客户端也很难区分正常结束和中途断开。 |
+| 可以带正文的响应没有明确长度 | 读到连接关闭。 |
 
 发送方不能在同一条消息里同时带 `Transfer-Encoding` 和 `Content-Length`（完整优先级见 RFC 9112 §6.3）。而且中间代理和后端服务器必须按同一套规则切消息，不然同一段数据流在两边切歪了，后面整个连接的请求都会错位。[^http-wire]
 
@@ -66,57 +64,9 @@ TCP 交给应用的是有序数据流，不管哪儿是一条 HTTP 请求的开�
 
 只要边界清楚，不用断开 TCP 就能知道上一条消息结束了，所以 HTTP/1.1 默认开启持久连接，同一条 TCP 连接可以连续收发好几轮。复用有个前提：双方必须把当前这条消息读干净，或者直接关连接。不过在一条 HTTP/1.1 连接上「连续发」不等于「并行回」——就算开了流水线，服务端也必须按请求顺序一条接一条回响应，前面慢的那条照样会把后面的堵死。另外，HTTP 持久连接管的是「复用连接」，跟传输层探测空闲死链的 TCP Keepalive 不是一回事。[^http-wire] [^tcp]
 
-### 用 C 看清读写边界
+### HTTP 自己攒齐消息边界
 
-下面用两段简化的 C 读写代码看清边界处理：服务端一次性写入固定响应，客户端每次故意最多只收 `7 bytes` 把消息头和正文拆散，直到找齐 `\r\n\r\n` 并且攒够后面的 `6 bytes` 才收工。[^http-wire] [^tcp]
-
-```c title="固定响应的服务端写入与客户端读取"
-#include <errno.h>
-#include <stddef.h>
-#include <string.h>
-#include <sys/socket.h>
-
-static int send_reply(int fd)
-{
-    static const char reply[] =
-        "HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nhello\n";
-    size_t sent = 0;
-    while (sent < sizeof(reply) - 1) {
-        ssize_t n = send(fd, reply + sent, sizeof(reply) - 1 - sent, 0);
-        if (n < 0 && errno == EINTR)
-            continue;
-        if (n <= 0)
-            return -1;
-        sent += (size_t)n;
-    }
-    return 0;
-}
-
-static int read_reply(int fd, char body[6])
-{
-    char buf[512];
-    size_t used = 0;
-    while (used < sizeof(buf)) {
-        /* 刻意每次最多读 7 bytes，消息头和正文都可能被拆开。 */
-        size_t room = sizeof(buf) - used;
-        ssize_t n = recv(fd, buf + used, room < 7 ? room : 7, 0);
-        if (n < 0 && errno == EINTR)
-            continue;
-        if (n <= 0)
-            return -1;
-        used += (size_t)n;
-        for (size_t i = 4; i <= used; i++) {
-            if (memcmp(buf + i - 4, "\r\n\r\n", 4) != 0)
-                continue;
-            if (used - i < 6)
-                break;
-            memcpy(body, buf + i, 6);
-            return 0;
-        }
-    }
-    return -1;
-}
-```
+就算服务端一次性把 `HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nhello\n` 写进 socket，客户端一次 `recv()` 也未必刚好拿完整——比如每次只收到 `7 bytes` 时，消息头和正文就会被拆散在几次读取里。应用只能边收边往缓冲区里攒，先找到 `\r\n\r\n` 切出首部，再按 `Content-Length` 攒够后面的 `6 bytes`，这才算收完一条响应。[^http-wire] [^tcp]
 
 OpenWrt 里的 `uhttpd` 干的也是同一件事，只不过换成了状态机：回调 `uh_client_read_cb()` 不断从 socket 拿数据，先由 `client_parse_request()` 切出请求行，接着按行吃掉首部字段，最后按 `Content-Length` 或分块状态读正文。底下的 Linux 内核 `tcp_recvmsg()` 只管把接收队列里的数据往外倒，根本不管什么 `\r\n\r\n`。就算给 `uhttpd` 加上 HTTPS，TLS 层解出明文后也还是回到这同一个 HTTP 读取入口。[^uhttpd-client] [^uhttpd-tls] [^linux-tcp]
 
@@ -138,9 +88,7 @@ OpenWrt 里的 `uhttpd` 干的也是同一件事，只不过换成了状态机�
 
 ![TLS 1.3 加密记录由可见的外层头和受保护的内容组成，端点验证解密后才把 HTTP 数据交给应用](./images/openwrt/http-tls/tls-record-stack.svg)
 
-TLS 1.3 每条记录开头都有一个 `5 bytes` 的明文外层头：`1 byte` 内容类型、`2 bytes` 旧版记录版本字段、`2 bytes` 记录长度。加密之后，外层类型统一写成 `application_data`，里面实际装的是握手消息、告警还是应用数据，要等解密之后看内层类型才知道。注意这条长度管的是 TLS 记录自己，跟 HTTP 的长度没关系——一条记录可以跨好几个 TCP 段，解开一条记录也不保证里面刚好是一整条 HTTP 消息。[^tls13] [^http-wire]
-
-在 OpenWrt 上，管理后台的 `uhttpd` 用 `listen_http` 和 `listen_https` 分别开入口，也能配证书、私钥和 `redirect_https`。访问路由器管理页时，OpenWrt 自己就是 TLS 端点；如果是把公网 HTTPS 端口转发给内网服务器，握手和证书都在内网服务器那边做，去改路由器的 `uhttpd` 配置是修不好内网证书报错的。另外 `redirect_https` 本质上还是 HTTP 跳转，浏览器还是得先发一次明文请求、拿到明文响应，再去连 HTTPS 端口。[^uhttpd-config] [^uhttpd-tls] [^http-semantics]
+TLS 1.3 每条记录开头都有一个 `5 bytes` 的明文外层头：`1 byte` 内容类型、`2 bytes` 旧版记录版本字段、`2 bytes` 记录长度。加密之后，外层类型统一写成 `application_data`，里面实际装的是握手消息、告警还是应用数据，要等解密之后看内层类型才知道。[^tls13] [^http-wire]
 
 ## 证书可信，还要确认它就是那个站点
 
@@ -180,13 +128,11 @@ TLS 1.2 早期还允许静态 RSA 密钥交换——客户端直接拿服务器�
 | 新建 TCP，恢复之前的 TLS 1.3 会话 | 根据先前收到的票据建立 PSK，服务端接受恢复就能省去这次证书交换，但仍要等新的 TLS 握手完成。 |
 | 在恢复时尝试发送 0-RTT 早期数据 | 客户端可以在收到服务端本次握手确认前送出应用数据；服务端可拒绝，且早期数据有重放风险。 |
 
-实际拿 `demo.test` 测两次新建连接：第一次跑完完整握手拿到服务端下发的票据（PSK），第二次新建 TCP 连接时带上票据恢复会话，客户端确实报告「会话已恢复」、省掉了再验一遍证书的开销，但 `GET /hello` 依然是等握手建好才发出去的，这还不是 0-RTT。想要把 HTTP 请求塞在 `ClientHello` 后面抢跑，得额外开启 0-RTT 早期数据；因为 0-RTT 数据在网线上有被截获重放的风险，服务端遇到不能安全重放的请求时，可以回 `425 Too Early` 让客户端等握手彻底完成再重发。[^tls13] [^early-http]
-
 至于 TCP Fast Open（TFO），它管的是更底下的传输层：双方支持并满足条件时，可以直接把一部分 TLS `ClientHello` 塞进 TCP `SYN` 包里捎带出去，让 TLS 握手更早启动。它装进去的是 TLS 握手数据，跟上层有没有用 TLS 会话恢复或 0-RTT 发 HTTP 数据是不同层面的事。[^tfo] [^tls13]
 
 ## 把抓包和端点结果摆在一起看
 
-回到开头那个对比，把同一份 `/hello` 的抓包和两端日志摆一起就全通了：明文 HTTP 在线上就能搜到 `GET /hello HTTP/1.1` 和 `hello`；HTTPS 在路由器抓包里只看得到 TCP 连接、记录头，还有 `ClientHello` 里的 SNI `demo.test`，后面的消息全在加密记录里。到端点这边打开调试跟踪才能看清细节：TLS 1.2 下会看到明文的 `ServerKeyExchange`，套件名 `ECDHE-RSA-AES256-GCM-SHA384` 里写着 `ECDHE` 做密钥协商、`RSA` 做身份签名；TLS 1.3 则在 `ServerHello` 之后直接解出了加密保护着的 `EncryptedExtensions` 和 `CertificateVerify`。[^tls12] [^ecdhe] [^tls13]
+把同一份 `/hello` 的抓包和两端日志摆在一起对比，细节就全清了：明文 HTTP 在线上就能搜到 `GET /hello HTTP/1.1` 和 `hello`；HTTPS 在路由器抓包里只看得到 TCP 连接、记录头，还有 `ClientHello` 里的 SNI `demo.test`，后面的消息全在加密记录里。到端点这边打开调试跟踪才能看清细节：TLS 1.2 下会看到明文的 `ServerKeyExchange`，套件名 `ECDHE-RSA-AES256-GCM-SHA384` 里写着 `ECDHE` 做密钥协商、`RSA` 做身份签名；TLS 1.3 则在 `ServerHello` 之后直接解出了加密保护着的 `EncryptedExtensions` 和 `CertificateVerify`。[^tls12] [^ecdhe] [^tls13]
 
 排查时按层次一段段剥就行：TCP 没通先查网络，TLS 没过看握手与证书，已经拿到 HTTP 状态码和正文，问题就已经来到应用层了：[^tls13] [^http-semantics]
 
@@ -196,8 +142,6 @@ TLS 1.2 早期还允许静态 RSA 密钥交换——客户端直接拿服务器�
 | TCP 成功，TLS 握手失败 | 看两端的 TLS 告警、版本和协议协商；证书错误再查链、目标名称和验证方的时钟。 |
 | TLS 完成，应用返回 `404` 或 `503` | 检查实际访问的站点、路径和上游应用，由 HTTP 响应说明原因。 |
 | 页面显示了旧资源，源站又没有新的 `GET` | 看缓存是否仍新鲜、响应的 `Cache-Control` 和缓存键，再确认有没有发送条件请求。 |
-
-下一篇接着看 ALPN 选中 `h2` 后，同样的请求和响应怎样在一条连接里并行传输。[^alpn]
 
 [^http-semantics]: [RFC 9110：HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)，参见方法、条件请求、内容编码和状态码。
 [^http-cache]: [RFC 9111：HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html)，参见新鲜度、验证和缓存指令。
