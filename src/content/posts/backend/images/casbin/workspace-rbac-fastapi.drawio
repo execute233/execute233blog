@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="drawio">
+  <diagram id="workspace-rbac-fastapi" name="workspace-rbac-fastapi">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="430" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="多租户 Domains 隔离与「认证 → Casbin 授权」落地架构" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;fontStyle=1;spacing=2;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="16" width="832" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="dom-bg" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="58" width="832" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="dom-lbl" value="多租户 Domain 隔离：同一用户在不同工作区权限独立" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=left;verticalAlign=middle;fontStyle=1;spacing=2;" vertex="1" parent="canvas">
+          <mxGeometry x="38" y="66" width="400" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="alice" value="&lt;b&gt;alice&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:13px'&gt;同一账号&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="48" y="108" width="120" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-a" value="&lt;b&gt;ws-alpha&lt;/b&gt; → &lt;b&gt;admin&lt;/b&gt;（可删文档）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="232" y="98" width="278" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-b" value="&lt;b&gt;ws-beta&lt;/b&gt; → &lt;b&gt;viewer&lt;/b&gt;（仅可读）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="232" y="150" width="278" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="role-chain" value="&lt;b&gt;域内继承互不串台&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:13px'&gt;g, admin, editor, ws-alpha&lt;br/&gt;g, editor, viewer, ws-alpha&lt;br/&gt;跨到 ws-beta 必须重新匹配域内规则&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="558" y="98" width="274" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="168" y="126" as="sourcePoint" />
+            <mxPoint x="232" y="119" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="168" y="158" as="sourcePoint" />
+            <mxPoint x="232" y="171" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#333333;labelBackgroundColor=none;dashed=1;dashPattern=6 4;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="142" as="sourcePoint" />
+            <mxPoint x="558" y="142" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="app-bg" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="224" width="832" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="app-lbl" value="职责分离：先由业务完成身份认证（保安），再交 Casbin 授权（门禁）" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=left;verticalAlign=middle;fontStyle=1;spacing=2;" vertex="1" parent="canvas">
+          <mxGeometry x="38" y="232" width="480" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="authn-zone" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="40" y="264" width="344" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="authn-lbl" value="① 身份认证（Authentication）" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontColor=#3b6ea5;fontSize=13;align=left;verticalAlign=middle;fontStyle=1;spacing=2;" vertex="1" parent="canvas">
+          <mxGeometry x="50" y="268" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="authz-zone" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="412" y="264" width="428" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="authz-lbl" value="② 权限决策与持久化（Authorization）" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontColor=#4d7a36;fontSize=13;align=left;verticalAlign=middle;fontStyle=1;spacing=2;" vertex="1" parent="canvas">
+          <mxGeometry x="422" y="268" width="300" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="req-http" value="&lt;b&gt;HTTP 请求&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:12px'&gt;DELETE /workspaces/&lt;br/&gt;ws-alpha/docs/9&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="52" y="298" width="144" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="authn" value="&lt;b&gt;JWT / Session&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:12px'&gt;校验身份拿到 user&lt;br/&gt;未登录直接 401&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="222" y="298" width="148" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="enforcer" value="&lt;b&gt;Casbin Enforcer&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:12px'&gt;Depends 调 enforce()&lt;br/&gt;无权限直接 403&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="426" y="298" width="174" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter" value="&lt;b&gt;SQLAlchemy Adapter&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:12px'&gt;读写 casbin_rule 表&lt;br/&gt;启动加载 / 动态落库&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="656" y="298" width="170" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="196" y="337" as="sourcePoint" />
+            <mxPoint x="222" y="337" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="337" as="sourcePoint" />
+            <mxPoint x="426" y="337" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3" value="读写规则" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#555555;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="337" as="sourcePoint" />
+            <mxPoint x="656" y="337" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
