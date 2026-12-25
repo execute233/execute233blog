@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="session-pgid-sighup" name="session-pgid-sighup">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1360" pageHeight="760" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1360" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="控制终端、会话（Session）与进程组（PGID）中的 SIGHUP 传播路径" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="18" width="1300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="对比普通 SSH 会话断开时的信号联动，以及 nohup / disown / tmux 三种防断开机制的底层差异" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#555555;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="56" width="1300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ssh" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="96" width="650" height="636" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ssh_t" value="普通 SSH 会话：断网或关闭窗口如何带走后台任务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_ssh">
+          <mxGeometry x="18" y="10" width="614" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ssh_pty" value="sshd 与伪终端（PTY Master ↔ Slave /dev/pts/0）&lt;br&gt;网络连接中断或客户端关闭 → PTY 主端关闭（Hangup）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_ssh">
+          <mxGeometry x="18" y="46" width="614" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sess" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="p_ssh">
+          <mxGeometry x="18" y="172" width="614" height="344" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sess_t" value="登录会话（Session SID = 3100，绑定控制终端 /dev/pts/0）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_sess">
+          <mxGeometry x="16" y="8" width="450" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="s_leader" value="会话首进程（Session Leader）：交互式登录 Bash&lt;br&gt;PID = 3100 | PGID = 3100 | SID = 3100&lt;br&gt;维护作业表（jobs），收到 SIGHUP 后向表内全部作业转发 SIGHUP" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_sess">
+          <mxGeometry x="16" y="42" width="582" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="s_fg" value="前台进程组（FG PGID = 3140）&lt;br&gt;例如：tail -f app.log | grep ERR&lt;br&gt;接收键盘 Ctrl+C（SIGINT）&lt;br&gt;与 Ctrl+Z（SIGTSTP）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_sess">
+          <mxGeometry x="16" y="186" width="276" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="s_bg" value="后台进程组（BG PGID = 3180）&lt;br&gt;例如：python3 worker.py &amp;amp;&lt;br&gt;不收 Ctrl+C，但仍在作业表中&lt;br&gt;若读终端触发 SIGTTIN 暂停" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_sess">
+          <mxGeometry x="322" y="186" width="276" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hup1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="208" as="sourcePoint" />
+            <mxPoint x="565" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_hup1" value="① 内核发 SIGHUP 给会话首进程" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=right;fontColor=#a33c38;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="316" y="224" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hup2" value="② 转发 SIGHUP" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=#f5f5f5;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="202" y="396" as="sourcePoint" />
+            <mxPoint x="202" y="454" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_hup3" value="② 转发 SIGHUP / SIGCONT" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=#f5f5f5;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="508" y="396" as="sourcePoint" />
+            <mxPoint x="508" y="454" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_foot" value="注意：仅正常输入 exit 退出登录 Shell 时，默认 shopt huponexit=off 不会向运行中后台作业发 SIGHUP；&lt;br&gt;但直接断开 SSH / 关闭终端会触发内核 SIGHUP，Bash 收到后会向作业表内所有进程转发。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_ssh">
+          <mxGeometry x="18" y="532" width="614" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="p_esc" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="706" y="96" width="624" height="636" as="geometry" />
+        </mxCell>
+        <mxCell id="p_esc_t" value="脱离终端断连影响的三种常见方式（按隔离深度递增）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_esc">
+          <mxGeometry x="18" y="10" width="588" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nohup" value="&lt;b&gt;方式一：nohup cmd &amp;lt;/dev/null &amp;gt;app.log 2&amp;gt;&amp;amp;1 &amp;amp;&lt;/b&gt;&lt;br&gt;• 启动前将 SIGHUP 设为 SIG_IGN，并把终端输入输出改向文件或 /dev/null&lt;br&gt;• 局限：进程仍留在原会话内，断开后无法重新接管交互界面" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;spacingLeft=14;spacingRight=12;" vertex="1" parent="p_esc">
+          <mxGeometry x="18" y="46" width="588" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e_disown" value="&lt;b&gt;方式二：disown -h %1（或 disown %1）&lt;/b&gt;&lt;br&gt;• 用于补救已启动的后台作业：从 Bash 作业表摘除，或标记免收转发的 SIGHUP&lt;br&gt;• 局限：若 stdout 仍连着已关闭的 /dev/pts/0，后续写入仍可能收到 EIO 或 SIGPIPE" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;spacingLeft=14;spacingRight=12;" vertex="1" parent="p_esc">
+          <mxGeometry x="18" y="194" width="588" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tmux" value="&lt;b&gt;方式三：tmux（客户端 / 服务端架构，运维首选）&lt;/b&gt;&lt;br&gt;• tmux server 通过 setsid 在独立后台会话运行，自带伪终端与 Unix 套接字&lt;br&gt;• 套接字默认位于 /tmp/tmux-&amp;lt;uid&amp;gt;/default；SSH 断开只关 client，任务零中断&lt;br&gt;• 重新登录执行 tmux attach 即可完整恢复原终端现场与滚动输出" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;spacingLeft=14;spacingRight=12;" vertex="1" parent="p_esc">
+          <mxGeometry x="18" y="342" width="588" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="e_logind" value="&lt;b&gt;Ubuntu 26.04 LTS 边界提示（systemd-logind）&lt;/b&gt;&lt;br&gt;• 默认 KillUserProcesses=no，登出 SSH 后 tmux 与后台守护可继续存活&lt;br&gt;• 若遇到开启 KillUserProcesses=yes 的主机，需 loginctl enable-linger 或改用 systemd 服务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;spacingLeft=14;spacingRight=12;" vertex="1" parent="p_esc">
+          <mxGeometry x="18" y="532" width="588" height="86" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

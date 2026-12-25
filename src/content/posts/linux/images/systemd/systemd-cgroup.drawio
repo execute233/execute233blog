@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="systemd-cgroup" name="systemd-cgroup">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="640" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="systemd 用 cgroup v2 追踪服务的整棵进程树" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=25;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="1072" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="root" value="/sys/fs/cgroup/&lt;br&gt;cgroup v2 unified hierarchy" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="420" y="78" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="system" value="system.slice&lt;br&gt;systemd 管理的系统服务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="420" y="218" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="service" value="demo.service&lt;br&gt;memory.max&lt;br&gt;cpu.max&lt;br&gt;pids.max" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="420" y="358" width="280" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="MainPID&lt;br&gt;python server" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="90" y="510" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" value="worker 1 / worker 2&lt;br&gt;fork 或线程" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="450" y="510" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="child" value="子进程&lt;br&gt;即使换了 PID 仍在组内" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="810" y="510" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="root-system" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="160" as="sourcePoint" />
+            <mxPoint x="560" y="217" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="system-service" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="300" as="sourcePoint" />
+            <mxPoint x="560" y="357" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service-main" value="cgroup.procs" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="462" as="sourcePoint" />
+            <mxPoint x="200" y="509" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="360" y="462" />
+              <mxPoint x="360" y="546" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service-worker" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="462" as="sourcePoint" />
+            <mxPoint x="560" y="509" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service-child" value="同一资源边界" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="462" as="sourcePoint" />
+            <mxPoint x="920" y="509" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="760" y="462" />
+              <mxPoint x="760" y="546" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="systemctl status、systemd-cgls 和 /proc/PID/cgroup 应该指向同一个服务边界。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="80" y="602" width="960" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

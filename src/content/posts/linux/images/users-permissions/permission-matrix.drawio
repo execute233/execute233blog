@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="permission-matrix" name="permission-matrix">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="920" pageHeight="610" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="920" height="610" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Linux 文件与目录权限位（r / w / x）及特殊位（SUID / SGID / Sticky）速查矩阵" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="872" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p-mode" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="54" width="872" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="t-mode" value="1. 10 位权限字符串与八进制权重（示例：-rwxr-x--- = 0750）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#333333;fontStyle=1;" vertex="1" parent="p-mode">
+          <mxGeometry x="14" y="8" width="844" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="m-type" value="&lt;b&gt;文件类型（1 位）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;- 普通文件 ｜ d 目录 ｜ l 软链接&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-mode">
+          <mxGeometry x="14" y="36" width="204" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m-u" value="&lt;b&gt;属主 u（rwx = 7）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;r=4, w=2, x=1 ｜ 特殊位 SUID&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-mode">
+          <mxGeometry x="232" y="36" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m-g" value="&lt;b&gt;属组 g（r-x = 5）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;r=4, w=0, x=1 ｜ 特殊位 SGID&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-mode">
+          <mxGeometry x="446" y="36" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="m-o" value="&lt;b&gt;其他 o（--- = 0）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;r=0, w=0, x=0 ｜ 特殊位 Sticky&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-mode">
+          <mxGeometry x="660" y="36" width="198" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p-file" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="162" width="426" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="t-file" value="2A. 普通文件上的 r / w / x" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="10" width="398" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="f-r" value="&lt;b&gt;r（读 = 4）&lt;/b&gt;：读取文件内容（cat / head / open 只读）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="40" width="398" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f-w" value="&lt;b&gt;w（写 = 2）&lt;/b&gt;：修改或截断内容；&lt;b&gt;不决定能否删除或重命名该文件&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="92" width="398" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="f-x" value="&lt;b&gt;x（执行 = 1）&lt;/b&gt;：允许 execve() 执行（脚本还须同时有 r 位）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="146" width="398" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p-dir" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="470" y="162" width="426" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="t-dir" value="2B. 目录上的 r / w / x（排障最高频盲区）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;fontStyle=1;" vertex="1" parent="p-dir">
+          <mxGeometry x="14" y="10" width="398" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d-r" value="&lt;b&gt;r（读 = 4）&lt;/b&gt;：列出目录内文件名（ls）；无 x 时读不到 inode 属性" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-dir">
+          <mxGeometry x="14" y="40" width="398" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d-w" value="&lt;b&gt;w（写 = 2）&lt;/b&gt;：在目录内新建、删除或改名（须配合目录 x 位）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-dir">
+          <mxGeometry x="14" y="92" width="398" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="d-x" value="&lt;b&gt;x（搜索/穿越 = 1）&lt;/b&gt;：cd 进入、经此路径访问内部文件与 stat" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-dir">
+          <mxGeometry x="14" y="146" width="398" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p-spec" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="382" width="872" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="t-spec" value="3. 三个特殊权限位（位于八进制第 1 位，与 x 共享显示槽位：小写 s/t 表示同时有 x，大写 S/T 表示无 x）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#5d3f70;fontStyle=1;" vertex="1" parent="p-spec">
+          <mxGeometry x="14" y="10" width="844" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="sp-suid" value="&lt;b&gt;SUID（4000 / u+s）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;作用：执行 ELF 时，euid 切换为文件属主&lt;br&gt;示例：/usr/bin/passwd（-rwsr-xr-x）&lt;br&gt;边界：Linux 会忽略 #! 脚本上的 SUID&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-spec">
+          <mxGeometry x="14" y="40" width="274" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="sp-sgid" value="&lt;b&gt;SGID（2000 / g+s）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;作用（文件）：执行时 egid 切为文件属组&lt;br&gt;作用（目录）：新建文件自动继承目录属组&lt;br&gt;示例：团队共享目录（chmod 2775 /srv/team）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-spec">
+          <mxGeometry x="299" y="40" width="274" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="sp-sticky" value="&lt;b&gt;Sticky Bit（1000 / +t）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;作用：仅文件属主、目录属主或 root 可删改&lt;br&gt;示例：/tmp（drwxrwxrwt / 1777）&lt;br&gt;配合：fs.protected_regular / symlinks&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-spec">
+          <mxGeometry x="584" y="40" width="274" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="note-umask" value="默认新建权限由 umask 掩码按位扣除（而非算术减法）：普通文件 = 0666 &amp;amp; ~umask（默认不给 x 位），目录 = 0777 &amp;amp; ~umask。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="556" width="872" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

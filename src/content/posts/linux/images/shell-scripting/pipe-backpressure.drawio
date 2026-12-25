@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="pipe-backpressure" name="pipe-backpressure">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="960" pageHeight="522" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="960" height="522" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="同样是终端没输出，数据停在哪里？" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=25;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="912" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="scope" value="截取 tail -f | grep | awk 中的后半段，假设 awk 直接写终端" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="60" width="912" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="grep-heading" value="用户态  ·  grep" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="110" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="grep" value="已匹配的行&lt;br&gt;先进入输出缓冲" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="154" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="pipe-heading" value="内核态  ·  pipe" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="370" y="110" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="pipe" value="有限容量的字节流&lt;br&gt;没有行边界" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="370" y="154" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="awk-heading" value="用户态  ·  awk" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="716" y="110" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="awk" value="从输入中取记录&lt;br&gt;按字段处理" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="716" y="154" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="call-0" value="write(1, …)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="245" y="162" width="124" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-0" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="245" y="205" as="sourcePoint" />
+            <mxPoint x="368" y="205" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="call-1" value="read(0, …)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="591" y="162" width="124" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="591" y="205" as="sourcePoint" />
+            <mxPoint x="714" y="205" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pressure" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;dashed=1;dashPattern=6 4;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="824" y="250" as="sourcePoint" />
+            <mxPoint x="134" y="250" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="824" y="292" />
+              <mxPoint x="134" y="292" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pressure-label" value="背压：下游读得慢，管道写满，上游阻塞" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#a33c38;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="52" y="299" width="856" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="latency" value="零星请求，迟迟看不到第一行&lt;br&gt;检查 grep 是否已调用 write()&lt;br&gt;试用 grep --line-buffered" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="360" width="442" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="throughput" value="持续积压，写端等待可用空间&lt;br&gt;检查下游处理速度&lt;br&gt;改成行缓冲不能让下游变快" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="494" y="360" width="442" height="134" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

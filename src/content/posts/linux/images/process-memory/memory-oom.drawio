@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="memory-oom" name="memory-oom">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="650" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="free -h 的数字，最后如何连到 OOM Killer" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=25;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="1072" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="memtotal" value="MemTotal&lt;br&gt;物理内存总量" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="42" y="100" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="free" value="free&lt;br&gt;当前未使用" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="42" y="218" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cache" value="buff/cache&lt;br&gt;可回收的缓冲与缓存" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="42" y="336" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="available" value="available&lt;br&gt;估算仍可启动程序的内存" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="42" y="454" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="reclaim" value="回收路径&lt;br&gt;page cache → slab → swap" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="426" y="144" width="270" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="pressure" value="仍无法满足分配&lt;br&gt;回收、压缩、换出" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="426" y="304" width="270" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="oom" value="OOM Killer&lt;br&gt;选择牺牲任务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="426" y="464" width="270" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="score" value="oom_score + oom_score_adj&lt;br&gt;内存 / swap 占用与保护调整" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="812" y="214" width="264" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="log" value="内核日志&lt;br&gt;journalctl -k / dmesg&lt;br&gt;记录被杀进程和原因" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="812" y="420" width="264" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="total-free" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="138" as="sourcePoint" />
+            <mxPoint x="425" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="total-cache" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="374" as="sourcePoint" />
+            <mxPoint x="425" y="194" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="free-available" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="256" as="sourcePoint" />
+            <mxPoint x="425" y="332" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cache-available" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="374" as="sourcePoint" />
+            <mxPoint x="425" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="available-reclaim" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="696" y="190" as="sourcePoint" />
+            <mxPoint x="811" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reclaim-pressure" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="561" y="238" as="sourcePoint" />
+            <mxPoint x="561" y="302" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pressure-oom" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="561" y="400" as="sourcePoint" />
+            <mxPoint x="561" y="462" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="score-oom" value="候选任务" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="812" y="262" as="sourcePoint" />
+            <mxPoint x="697" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oom-log" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="697" y="510" as="sourcePoint" />
+            <mxPoint x="811" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="warning" value="不要把 buff/cache 当成泄漏，也不要只看 free。先看 available、Swap、PSI 和内核日志。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#a33c38;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="42" y="590" width="1036" height="36" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

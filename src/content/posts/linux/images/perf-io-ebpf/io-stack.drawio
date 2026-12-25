@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="io-stack" name="io-stack">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1260" pageHeight="790" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1260" height="790" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Linux 存储 I/O 路径：缓冲写、fsync 与 O_DIRECT 分支" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=27;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="20" y="16" width="1220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="app" value="用户态应用&lt;br&gt;read() / write() / fsync()" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="420" y="88" width="420" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="vfs" value="VFS 与文件系统&lt;br&gt;ext4 / XFS" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="420" y="222" width="420" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="app-vfs" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="176" as="sourcePoint" />
+            <mxPoint x="630" y="221" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pc" value="Page Cache（默认缓冲 I/O）&lt;br&gt;读命中直接返回；写先标 dirty&lt;br&gt;由内核后台回写线程异步刷盘" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="90" y="368" width="430" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="odirect" value="O_DIRECT（直接 I/O）&lt;br&gt;绕过 Page Cache&lt;br&gt;要求缓冲区与偏移按块对齐" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="740" y="368" width="430" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="vfs-pc" value="默认路径" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="306" as="sourcePoint" />
+            <mxPoint x="305" y="367" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vfs-direct" value="O_DIRECT" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="306" as="sourcePoint" />
+            <mxPoint x="955" y="367" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="blk" value="通用块层与 blk-mq 多队列&lt;br&gt;struct bio → request → 每 CPU 软件队列 → 硬件提交队列&lt;br&gt;（I/O 调度器：none / mq-deadline / kyber / bfq）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="190" y="548" width="880" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="pc-blk" value="dirty 回写 / fsync" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="486" as="sourcePoint" />
+            <mxPoint x="460" y="547" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="direct-blk" value="直接构造 bio" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="955" y="486" as="sourcePoint" />
+            <mxPoint x="800" y="547" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dev" value="块设备驱动与硬件（NVMe / virtio-blk / SCSI）&lt;br&gt;设备缓存、并发队列与持久化介质" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="280" y="700" width="700" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="blk-dev" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="656" as="sourcePoint" />
+            <mxPoint x="630" y="699" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fsync-note" value="fsync() / fdatasync()&lt;br&gt;强推 dirty 页落到设备" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="55" y="492" width="235" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="direct-note" value="常见于数据库自行管缓存&lt;br&gt;不等于「保证掉电不丢」" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="970" y="492" width="240" height="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="ebpf-arch" name="ebpf-arch">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1260" pageHeight="760" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1260" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="eBPF 观测工具在 Linux 内核里的工作流程" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=27;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="20" y="16" width="1220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="p_user" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="88" width="1170" height="225" as="geometry" />
+        </mxCell>
+        <mxCell id="p_user_t" value="用户态（bpftrace / libbpf-tools / BCC）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_user">
+          <mxGeometry x="20" y="12" width="500" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="p_kern" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="375" width="1170" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="p_kern_t" value="Linux 内核态（BTF：/sys/kernel/btf/vmlinux）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_kern">
+          <mxGeometry x="20" y="12" width="560" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="prog" value="1. 编写或加载 eBPF 程序&lt;br&gt;libbpf-tools（CO-RE 预编译）&lt;br&gt;或 bpftrace / bcc 现场编译" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_user">
+          <mxGeometry x="35" y="58" width="320" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="loader" value="2. bpf(2) 系统调用&lt;br&gt;把字节码和 Map 定义&lt;br&gt;提交给内核" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_user">
+          <mxGeometry x="425" y="58" width="280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="read" value="6. 用户态工具读取并展示&lt;br&gt;直方图（biolatency / runqlat）&lt;br&gt;事件流（execsnoop / opensnoop）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_user">
+          <mxGeometry x="775" y="58" width="360" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="prog-loader" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="211" as="sourcePoint" />
+            <mxPoint x="469" y="211" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="verify" value="3. Verifier 安全校验&lt;br&gt;检查边界、空指针、有界循环&lt;br&gt;防止崩溃内核" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_kern">
+          <mxGeometry x="35" y="68" width="280" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="jit" value="4. JIT 编译&lt;br&gt;把 eBPF 字节码转成&lt;br&gt;本机 CPU 指令" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_kern">
+          <mxGeometry x="375" y="68" width="220" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="hook" value="5. 挂载到内核钩子&lt;br&gt;Tracepoint（稳定）&lt;br&gt;kprobe / fentry（函数级）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_kern">
+          <mxGeometry x="655" y="68" width="240" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="BPF Map / Ring Buffer&lt;br&gt;内核内聚合直方图&lt;br&gt;或低开销回传事件" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_kern">
+          <mxGeometry x="945" y="68" width="195" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-jit" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="506" as="sourcePoint" />
+            <mxPoint x="419" y="506" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jit-hook" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="506" as="sourcePoint" />
+            <mxPoint x="699" y="506" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hook-data" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="506" as="sourcePoint" />
+            <mxPoint x="989" y="506" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="load-to-verify" value="bpf(BPF_PROG_LOAD)" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="276" as="sourcePoint" />
+            <mxPoint x="220" y="442" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="data-to-read" value="mmap / 轮询读取" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1087" y="442" as="sourcePoint" />
+            <mxPoint x="1000" y="276" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k-note" value="关键差异：libbpf-tools 靠内核自带 BTF 实现「一次编译到处跑」，不需要在目标服务器装 Clang/LLVM 或内核头文件。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_kern">
+          <mxGeometry x="35" y="222" width="1100" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="对比 strace：eBPF 在内核态原地过滤和统计，不用每次系统调用都切换回用户态进程。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="696" width="1170" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

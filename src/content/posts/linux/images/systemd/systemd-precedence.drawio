@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="systemd-precedence" name="systemd-precedence">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="610" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="610" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="不要直接改 /usr/lib：用 /etc 的 drop-in 覆盖" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=25;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="1072" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="vendor" value="/usr/lib/systemd/system&lt;br&gt;发行版或软件包提供&lt;br&gt;可被升级覆盖" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="48" y="118" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="local" value="/etc/systemd/system&lt;br&gt;管理员的完整 Unit&lt;br&gt;优先级更高" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="410" y="118" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="dropin" value="/etc/systemd/system/app.service.d/&lt;br&gt;override.conf&lt;br&gt;只写要覆盖的字段" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="772" y="118" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="merged" value="systemd 读取并合并&lt;br&gt;systemctl cat app.service&lt;br&gt;systemd-delta 检查差异" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="410" y="340" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="daemon" value="daemon-reload&lt;br&gt;重新读取 Unit 文件&lt;br&gt;不等于重启服务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="772" y="340" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="vendor-local" value="覆盖" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="348" y="177" as="sourcePoint" />
+            <mxPoint x="409" y="177" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local-drop" value="drop-in" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="177" as="sourcePoint" />
+            <mxPoint x="771" y="177" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="drop-merge" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="922" y="237" as="sourcePoint" />
+            <mxPoint x="560" y="339" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="922" y="286" />
+              <mxPoint x="560" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local-merge" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="237" as="sourcePoint" />
+            <mxPoint x="560" y="339" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="merge-daemon" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="399" as="sourcePoint" />
+            <mxPoint x="771" y="399" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="warning" value="systemctl edit app.service 负责创建 drop-in；修改后先 daemon-reload，再决定是否 restart。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#a33c38;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="48" y="520" width="1024" height="36" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

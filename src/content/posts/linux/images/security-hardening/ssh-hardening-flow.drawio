@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="ssh-hardening-flow" name="ssh-hardening-flow">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1260" pageHeight="730" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1260" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="SSH 加固防锁死流程与端口转发方向" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=26;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="20" y="16" width="1220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lock" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="40" y="82" width="1180" height="278" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lock_t" value="防锁死五步操作（第 1～4 步全程保留原 SSH 会话别关）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_lock">
+          <mxGeometry x="24" y="14" width="820" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="1. 先放公钥&lt;br&gt;&lt;br&gt;Ed25519 密钥对&lt;br&gt;ssh-copy-id 写入&lt;br&gt;authorized_keys" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lock">
+          <mxGeometry x="24" y="64" width="200" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-0" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="264" y="219" as="sourcePoint" />
+            <mxPoint x="296" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2" value="2. 写高优先级配置&lt;br&gt;&lt;br&gt;sshd_config.d/&lt;br&gt;00-hardening.conf&lt;br&gt;盖过 50-cloud-init" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lock">
+          <mxGeometry x="257" y="64" width="200" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="497" y="219" as="sourcePoint" />
+            <mxPoint x="529" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3" value="3. 校验语法和终值&lt;br&gt;&lt;br&gt;sudo sshd -t&lt;br&gt;sudo sshd -T&lt;br&gt;确认最终生效值" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lock">
+          <mxGeometry x="490" y="64" width="200" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="219" as="sourcePoint" />
+            <mxPoint x="762" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4" value="4. 重载 SSH 组件&lt;br&gt;&lt;br&gt;restart ssh.socket&lt;br&gt;或 ssh.service&lt;br&gt;旧会话保持连接" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lock">
+          <mxGeometry x="723" y="64" width="200" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-3" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="963" y="219" as="sourcePoint" />
+            <mxPoint x="995" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s5" value="5. 新窗口实测登录&lt;br&gt;&lt;br&gt;密钥登录成功&lt;br&gt;且密码登录被拒&lt;br&gt;再关旧窗口" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lock">
+          <mxGeometry x="956" y="64" width="200" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="lock-note" value="翻车回退路径：只要旧会话还在，或者云厂商 VNC 控制台还能进，直接改回或删掉 00-hardening.conf 并重新 sshd -t &amp;amp;&amp;amp; restart。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_lock">
+          <mxGeometry x="24" y="226" width="1132" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fwd" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="40" y="392" width="1180" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fwd_t" value="三种 SSH 端口转发：方向和用途对照" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_fwd">
+          <mxGeometry x="24" y="14" width="620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cL" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="p_fwd">
+          <mxGeometry x="24" y="60" width="360" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-h" value="-L 本地转发（拉进来）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="cL">
+          <mxGeometry x="16" y="12" width="328" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-cmd" value="-L 127.0.0.1:5432:127.0.0.1:5432" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cL">
+          <mxGeometry x="16" y="44" width="328" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-a" value="本机&lt;br&gt;:5432" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cL">
+          <mxGeometry x="16" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-b" value="跳板/SSH&lt;br&gt;服务端" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cL">
+          <mxGeometry x="134" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-c" value="内网 DB&lt;br&gt;:5432" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cL">
+          <mxGeometry x="252" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cL-e1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="172" y="564" as="sourcePoint" />
+            <mxPoint x="197" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cL-e2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="564" as="sourcePoint" />
+            <mxPoint x="315" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cL-n" value="场景：本地客户端直连&lt;br&gt;远端未暴露公网的数据库或后台" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cL">
+          <mxGeometry x="16" y="152" width="328" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="cR" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="p_fwd">
+          <mxGeometry x="410" y="60" width="360" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-h" value="-R 远程转发（推出去）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="cR">
+          <mxGeometry x="16" y="12" width="328" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-cmd" value="-R 8080:127.0.0.1:3000" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cR">
+          <mxGeometry x="16" y="44" width="328" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-a" value="远端监听&lt;br&gt;:8080" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cR">
+          <mxGeometry x="16" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-b" value="SSH 隧道&lt;br&gt;（反连）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cR">
+          <mxGeometry x="134" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-c" value="本地服务&lt;br&gt;:3000" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cR">
+          <mxGeometry x="252" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cR-e1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558" y="564" as="sourcePoint" />
+            <mxPoint x="583" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cR-e2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="676" y="564" as="sourcePoint" />
+            <mxPoint x="701" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cR-n" value="场景：把内网测试服务&lt;br&gt;临时映射到公网跳板机调试回调" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cR">
+          <mxGeometry x="16" y="152" width="328" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="cD" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="p_fwd">
+          <mxGeometry x="796" y="60" width="360" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-h" value="-D 动态转发（SOCKS5）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=17;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="cD">
+          <mxGeometry x="16" y="12" width="328" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-cmd" value="-D 127.0.0.1:1080" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cD">
+          <mxGeometry x="16" y="44" width="328" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-a" value="浏览器 /&lt;br&gt;客户端" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cD">
+          <mxGeometry x="16" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-b" value="本地 SOCKS&lt;br&gt;:1080" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cD">
+          <mxGeometry x="134" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-c" value="远端可及&lt;br&gt;任意目标" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="cD">
+          <mxGeometry x="252" y="84" width="92" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cD-e1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="944" y="564" as="sourcePoint" />
+            <mxPoint x="969" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cD-e2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062" y="564" as="sourcePoint" />
+            <mxPoint x="1087" y="564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cD-n" value="场景：临时经由跳板机&lt;br&gt;访问内网多个 HTTP 管理界面" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="cD">
+          <mxGeometry x="16" y="152" width="328" height="48" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -96,7 +96,7 @@ RBAC 落到多租户工作台时会立刻遇到一个问题：**同一个人，�
 | **Authing** | 托管式身份云（IDaaS） | 认证协议 + 内置 RBAC / ABAC + 图形控制台 + 多语言 SDK | 省去自研登录与运维，接入快 | 依赖外部托管服务，细粒度业务定制受平台边界限制 |
 | **Ory（Kratos + Keto）** | 模块化开源安全套件 | Kratos 负责认证、Keto 负责授权（支持 ReBAC） | 认证与授权解耦彻底、云原生与高扩展性好 | 初期架构学习与集成配置曲线较陡 |
 
-一句话收口：**如果项目已经有现成的登录态（JWT / Session）和用户体系，只是想把散落的权限 `if/else` 抽干净，直接用 Casbin 最轻快**；如果从零搭建多应用单点登录、外部身份源联合认证和可视化身份治理，再考虑 Keycloak、Authing 或 Ory。
+**如果项目已经有现成的登录态（JWT / Session）和用户体系，只是想把散落的权限 `if/else` 抽干净，直接用 Casbin 最轻快**；如果从零搭建多应用单点登录、外部身份源联合认证和可视化身份治理，再考虑 Keycloak、Authing 或 Ory。
 
 ## Casbin 核心：看懂 PERM 元模型怎么求值
 
@@ -352,5 +352,3 @@ def delete_doc(ws: str, doc_id: str, user: str = Depends(authorize)):
 3. **持久化原则（必须接 Adapter）**：`Enforcer` 本身是无状态的内存执行器，上线必须通过 Adapter 落库，并在服务启动初始化时把 `casbin_rule` 表加载进内存。
 4. **动态管理原则（通过 API 维护，不手改 CSV）**：`.csv` 只适合本地测试或初始种子数据；线上角色赋权、回收和黑名单调整应由管理后台调用 `add_policy`、`remove_policy`、`add_grouping_policy` 等 API 动态完成。
 5. **分布式同步原则（多实例要配 Watcher）**：多 Worker 或多容器部署时，A 节点调用 `add_policy()` 写库后，B 节点内存里的规则不会自动更新。分布式环境下应接入 Watcher（如 Redis Pub/Sub Watcher）广播变更通知，让其他节点及时触发 `load_policy()`。
-
-最后还要守住一条**数据查询边界**：Casbin 擅长回答单次请求「能不能做」，但遇到「分页查出当前用户可见的 1 万篇文档」时，不应该把整表数据拉到 Python 里逐条 `enforce()`，列表的行级数据过滤仍然应该下推给数据库的 `WHERE` 条件（例如按工作区成员关系和 `owner_id` 索引直接筛选）。

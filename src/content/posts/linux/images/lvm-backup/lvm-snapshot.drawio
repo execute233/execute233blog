@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="lvm-snapshot" name="lvm-snapshot">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="650" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="LVM 快照：第一次写入前，先保存原块" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=27;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="20" y="16" width="1080" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="before" value="创建快照后，原卷与快照共享未变化的块" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="44" y="78" width="470" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="after" value="原卷写入 B 后，旧 B 被复制到快照池" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="606" y="78" width="470" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="leftorigin" value="源 LV&lt;br&gt;A | B | C" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="44" y="140" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="leftpool" value="快照池&lt;br&gt;CoW 元数据 + 旧块" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="298" y="140" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="leftsnap" value="快照 LV&lt;br&gt;读取一致视图" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="171" y="310" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="rightorigin" value="源 LV&lt;br&gt;A | B | C" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="606" y="140" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="rightpool" value="快照池&lt;br&gt;CoW 元数据 + 旧块" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="860" y="140" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="rightsnap" value="快照 LV&lt;br&gt;读取一致视图" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=20;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="733" y="310" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="left-share1" value="共享" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="254" y="181" as="sourcePoint" />
+            <mxPoint x="297" y="181" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="left-share2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="464" y="181" as="sourcePoint" />
+            <mxPoint x="551" y="351" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="right-copy" value="B → 旧 B" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="181" as="sourcePoint" />
+            <mxPoint x="859" y="181" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="right-view" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="711" y="222" as="sourcePoint" />
+            <mxPoint x="711" y="309" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="right-old" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;dashed=1;dashPattern=6 4;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="816" y="181" as="sourcePoint" />
+            <mxPoint x="816" y="309" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="write" value="应用写 B&lt;br&gt;源 LV 得到新 B" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="733" y="430" width="210" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="write-arrow" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="838" y="392" as="sourcePoint" />
+            <mxPoint x="838" y="429" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="warning" value="快照不是备份：快照池写满后可能失效，源卷也不等于有了第二份独立副本。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=21;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="44" y="520" width="1032" height="55" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

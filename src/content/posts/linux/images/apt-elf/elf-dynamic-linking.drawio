@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="elf-dynamic-linking" name="elf-dynamic-linking">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="940" pageHeight="622" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="940" height="622" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="ELF 动态链接加载过程与 ld-linux 共享库（.so）查找顺序" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="892" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p-load" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="54" width="892" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="t-load" value="1. 执行一个动态链接 ELF 二进制时的控制权交接" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="p-load">
+          <mxGeometry x="16" y="8" width="860" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="l-exec" value="&lt;b&gt;① execve(&amp;quot;/usr/bin/app&amp;quot;)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;内核读取 ELF Program Header&lt;br&gt;发现 &lt;b&gt;PT_INTERP&lt;/b&gt; 段（动态链接器）&lt;br&gt;/lib64/ld-linux-x86-64.so.2&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-load">
+          <mxGeometry x="16" y="38" width="262" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="l-ld" value="&lt;b&gt;② ld-linux 解析 DT_NEEDED&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;按下方 5 级顺序寻找 .so 共享库&lt;br&gt;mmap 映射进虚拟内存&lt;br&gt;完成符号重定位（GOT / PLT）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-load">
+          <mxGeometry x="318" y="38" width="262" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="l-main" value="&lt;b&gt;③ 进入程序入口（_start / main）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;所有依赖就绪后正常执行；&lt;br&gt;任一 .so 缺失或 GLIBC 版本不够&lt;br&gt;立即报错退出（未进入 main）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-load">
+          <mxGeometry x="620" y="38" width="256" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="e-l1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="302" y="148" as="sourcePoint" />
+            <mxPoint x="342" y="148" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-l2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="604" y="148" as="sourcePoint" />
+            <mxPoint x="644" y="148" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p-ord" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="240" width="892" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="t-ord" value="2. 动态链接器 ld.so(8) 查找共享库（DT_NEEDED 不含路径斜杠时）的严格优先级" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#5d3f70;fontStyle=1;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="8" width="860" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="o1-k" value="&lt;b&gt;1. DT_RPATH（已弃用）&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="38" width="218" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o1-v" value="仅在二进制未设置 DT_RUNPATH 时生效；会向下传递给间接依赖，新工具链默认改用 DT_RUNPATH" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-ord">
+          <mxGeometry x="246" y="38" width="630" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o2-k" value="&lt;b&gt;2. LD_LIBRARY_PATH&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="90" width="218" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o2-v" value="运行时环境变量；若触发 AT_SECURE=1（SUID / SGID / 文件 Capabilities 安全模式）会被直接忽略" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-ord">
+          <mxGeometry x="246" y="90" width="630" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o3-k" value="&lt;b&gt;3. DT_RUNPATH（现代默认）&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="142" width="218" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o3-v" value="编译期写入二进制（-Wl,-rpath + --enable-new-dtags）；仅作用于直接依赖，优先级低于 LD_LIBRARY_PATH" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-ord">
+          <mxGeometry x="246" y="142" width="630" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o4-k" value="&lt;b&gt;4. /etc/ld.so.cache&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="194" width="218" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o4-v" value="由 sudo ldconfig 扫描 /etc/ld.so.conf.d/*.conf 生成的二进制索引缓存，新增共享库后须刷新" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-ord">
+          <mxGeometry x="246" y="194" width="630" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o5-k" value="&lt;b&gt;5. 系统默认库目录&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ord">
+          <mxGeometry x="16" y="246" width="218" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="o5-v" value="最后回退至标准路径 /lib、/usr/lib（Ubuntu Multiarch 路径如 /usr/lib/x86_64-linux-gnu 由 conf 纳入缓存）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="p-ord">
+          <mxGeometry x="246" y="246" width="630" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="note-diag" value="排障速查：file（看静态/动态）｜ readelf -d（安全查 NEEDED/RPATH/RUNPATH）｜ ldd（仅查可信程序）｜ ldconfig -p（查缓存）。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="560" width="892" height="46" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

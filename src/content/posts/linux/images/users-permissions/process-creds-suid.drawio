@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="process-creds-suid" name="process-creds-suid">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="920" pageHeight="520" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="920" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="进程凭证（ruid / euid / suid / fsuid）与 SUID execve 提权切换过程" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="872" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p-ctx" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="54" width="872" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ctx-bin" value="&lt;b&gt;被执行程序：/usr/bin/passwd&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;权限：-rwsr-xr-x（04755）｜ 属主：root（UID 0）｜ 含 SUID 位&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ctx">
+          <mxGeometry x="16" y="13" width="412" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ctx-shadow" value="&lt;b&gt;待写入目标：/etc/shadow&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;权限：-rw-r-----（0640）｜ 属主：root（UID 0），属组：shadow&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-ctx">
+          <mxGeometry x="444" y="13" width="412" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="152" width="252" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-t" value="1. 普通用户 Shell（bash）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="s1">
+          <mxGeometry x="12" y="10" width="228" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-cred" value="&lt;b&gt;/proc/&amp;lt;pid&amp;gt;/status&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;&lt;b&gt;ruid&lt;/b&gt;  = 1000（alice，实际启动者）&lt;br&gt;&lt;b&gt;euid&lt;/b&gt;  = 1000（当前有效身份）&lt;br&gt;&lt;b&gt;suid&lt;/b&gt;  = 1000（已保存 UID）&lt;br&gt;&lt;b&gt;fsuid&lt;/b&gt; = 1000（文件访问校验 UID）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="s1">
+          <mxGeometry x="14" y="42" width="224" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-res" value="&lt;b&gt;访问 /etc/shadow&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;fsuid=1000，无写权限 → 拒绝&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="s1">
+          <mxGeometry x="14" y="164" width="224" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="332" y="152" width="256" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-t" value="2. execve() 命中 SUID 位" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#7c5d0b;fontStyle=1;" vertex="1" parent="s2">
+          <mxGeometry x="12" y="10" width="232" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-cred" value="&lt;b&gt;内核更新进程凭证&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;&lt;b&gt;ruid&lt;/b&gt;  = 1000（不变：仍记录 alice）&lt;br&gt;&lt;b&gt;euid&lt;/b&gt;  = 0（切换为文件属主 root）&lt;br&gt;&lt;b&gt;suid&lt;/b&gt;  = 0（备份新 euid，供恢复）&lt;br&gt;&lt;b&gt;fsuid&lt;/b&gt; = 0（随 euid 同步更新）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="s2">
+          <mxGeometry x="14" y="42" width="228" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-cond" value="&lt;b&gt;内核生效前提（缺一即忽略）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;ELF 非脚本 ｜ 非 nosuid ｜ NoNewPrivs=0&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="s2">
+          <mxGeometry x="14" y="164" width="228" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="644" y="152" width="252" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-t" value="3. 受控执行与特权切换" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;fontStyle=1;" vertex="1" parent="s3">
+          <mxGeometry x="12" y="10" width="228" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-check" value="&lt;b&gt;校验 ruid 与最小特权&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;• 核对 ruid=1000，仅允许改 alice 密码&lt;br&gt;• 非关键步骤用 seteuid(1000) 临时降权&lt;br&gt;• 写盘时借 suid=0 切回 euid=0&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;align=left;" vertex="1" parent="s3">
+          <mxGeometry x="14" y="42" width="224" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-ok" value="&lt;b&gt;写入 /etc/shadow 后退出&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;父进程 bash 凭证始终保持 1000&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="s3">
+          <mxGeometry x="14" y="164" width="224" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="276" y="268" as="sourcePoint" />
+            <mxPoint x="332" y="268" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-e12" value="execve" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#7c5d0b;" vertex="1" parent="canvas">
+          <mxGeometry x="278" y="244" width="52" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="588" y="268" as="sourcePoint" />
+            <mxPoint x="644" y="268" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-e23" value="运行期" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;" vertex="1" parent="canvas">
+          <mxGeometry x="590" y="244" width="52" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p-cap" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="404" width="872" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="t-cap" value="现代替代方向：为什么 Linux Capabilities 正在逐步取代传统 SUID root？" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#5d3f70;fontStyle=1;" vertex="1" parent="p-cap">
+          <mxGeometry x="16" y="8" width="840" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="cap-old" value="&lt;b&gt;传统 SUID root（全有或全无）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;程序拿到 UID 0 即拥有全部超级权限，一旦存在漏洞即整机失陷&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-cap">
+          <mxGeometry x="16" y="36" width="412" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="cap-new" value="&lt;b&gt;Linux Capabilities（按能力拆分）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;仅授单项能力（如 CAP_NET_BIND_SERVICE 绑定 80/443，无需 root）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-cap">
+          <mxGeometry x="444" y="36" width="412" height="46" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

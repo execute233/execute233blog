@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="dentry-inode-links" name="dentry-inode-links">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="530" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="530" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="目录项、inode、数据块与硬链接 / 软链接的底层区别" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="832" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p-dentry" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="56" width="236" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="t-dentry" value="1. 目录项（dentry）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="p-dentry">
+          <mxGeometry x="12" y="8" width="212" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-dentry" value="上级目录保存：文件名 → inode 号" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-dentry">
+          <mxGeometry x="12" y="30" width="212" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="d-orig" value="&lt;b&gt;app.log（原文件名）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;目录项映射 → #524290&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-dentry">
+          <mxGeometry x="16" y="62" width="204" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="d-hard" value="&lt;b&gt;app.hard（硬链接）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;同映射 → #524290&lt;br&gt;不可跨文件系统&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-dentry">
+          <mxGeometry x="16" y="154" width="204" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="d-sym" value="&lt;b&gt;app.sym（软链接）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;映射到独立 #524311&lt;br&gt;可跨文件系统 / 可指目录&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-dentry">
+          <mxGeometry x="16" y="252" width="204" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="p-inode" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="312" y="56" width="266" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="t-inode" value="2. inode（元数据）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;fontStyle=1;" vertex="1" parent="p-inode">
+          <mxGeometry x="12" y="8" width="242" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-inode" value="不含文件名，存属性、计数与块指针" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-inode">
+          <mxGeometry x="12" y="30" width="242" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="i-orig" value="&lt;b&gt;inode #524290（普通文件）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;类型: - ｜ 权限: 0644 ｜ UID / GID&lt;br&gt;大小与时间戳（atime/mtime/ctime）&lt;br&gt;&lt;b&gt;Links (i_nlink) = 2&lt;/b&gt;&lt;br&gt;数据块指针 / extents&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-inode">
+          <mxGeometry x="16" y="62" width="234" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="i-sym" value="&lt;b&gt;inode #524311（符号链接）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;类型: l ｜ &lt;b&gt;Links (i_nlink) = 1&lt;/b&gt;&lt;br&gt;指向目标路径字符串（非原 inode）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-inode">
+          <mxGeometry x="16" y="252" width="234" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="p-data" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="626" y="56" width="226" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="t-data" value="3. 数据块（Data Blocks）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#5d3f70;fontStyle=1;" vertex="1" parent="p-data">
+          <mxGeometry x="12" y="8" width="202" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-data" value="磁盘上实际存储的文件内容" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-data">
+          <mxGeometry x="12" y="30" width="202" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="b-orig" value="&lt;b&gt;实际文件内容块&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;Block #90120 ... #92679&lt;br&gt;&lt;br&gt;日志正文数据&lt;br&gt;（app.log 与 app.hard 共享）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-data">
+          <mxGeometry x="16" y="74" width="194" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="b-sym" value="&lt;b&gt;目标路径文本&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;&amp;quot;app.log&amp;quot;&lt;br&gt;访问时按路径重查目录项&lt;br&gt;（短路径可内联在 inode 内）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-data">
+          <mxGeometry x="16" y="252" width="194" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="248" y="155" as="sourcePoint" />
+            <mxPoint x="328" y="155" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="248" y="249" as="sourcePoint" />
+            <mxPoint x="328" y="249" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="248" y="351" as="sourcePoint" />
+            <mxPoint x="328" y="351" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="203" as="sourcePoint" />
+            <mxPoint x="642" y="203" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="351" as="sourcePoint" />
+            <mxPoint x="642" y="351" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p-del" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="426" width="824" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="del-hard" value="&lt;b&gt;执行 rm app.log 后：硬链接 app.hard 仍有效&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;仅删除一条目录项，#524290 的 i_nlink 从 2 降为 1，数据块完好&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-del">
+          <mxGeometry x="14" y="9" width="390" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="del-sym" value="&lt;b&gt;执行 rm app.log 后：软链接 app.sym 立即悬空&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;按路径 &amp;quot;app.log&amp;quot; 查找目录项失败，返回 No such file or directory&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-del">
+          <mxGeometry x="420" y="9" width="390" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-0" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="108" y="504" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-0" value="目录项层（文件名映射）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="132" y="500" width="150" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-1" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="296" y="504" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-1" value="inode 元数据 / 硬链接" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="320" y="500" width="140" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-2" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="474" y="504" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-2" value="软链接独立路径对象" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="498" y="500" width="140" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-3" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="652" y="504" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-3" value="磁盘数据块" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="676" y="500" width="80" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

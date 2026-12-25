@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="boot-chain" name="boot-chain">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="480" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Ubuntu 26.04 LTS 服务器从通电到 SSH 登录的启动流程" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=19;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="16" width="832" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="uefi" value="&lt;b&gt;1. UEFI / BIOS 固件&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;硬件自检（POST）&lt;br&gt;从 EFI 分区加载引导器&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="66" width="244" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="grub" value="&lt;b&gt;2. GRUB 2 引导程序&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;读取 /boot/grub/grub.cfg&lt;br&gt;加载内核与 initrd 并传参&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="318" y="66" width="244" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="kernel" value="&lt;b&gt;3. Kernel + initramfs&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;驱动初始化，由 dracut 镜像&lt;br&gt;挂载真正根分区 / 后切换根&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="608" y="66" width="244" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="systemd" value="&lt;b&gt;4. PID 1（systemd）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;接管用户空间，按依赖树并行启动&lt;br&gt;networkd、journald、sshd 等单元&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="460" y="214" width="392" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="ready" value="&lt;b&gt;5. 登录与业务就绪&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;sshd 监听 22 端口 / getty 就绪&lt;br&gt;接受 SSH 会话并运行托管服务&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="214" width="368" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="272" y="114" as="sourcePoint" />
+            <mxPoint x="318" y="114" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="114" as="sourcePoint" />
+            <mxPoint x="608" y="114" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="162" as="sourcePoint" />
+            <mxPoint x="730" y="214" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="265" as="sourcePoint" />
+            <mxPoint x="396" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="diag-bg" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="342" width="824" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="diag-title" value="排障对应入口（卡在哪一段，就从哪里查）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="diag-bg">
+          <mxGeometry x="14" y="6" width="420" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="diag-1" value="固件 / GRUB：控制台 / VNC 选旧内核" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="diag-bg">
+          <mxGeometry x="14" y="36" width="252" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="diag-2" value="内核 / initramfs：dmesg 或救援 Shell" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="diag-bg">
+          <mxGeometry x="284" y="36" width="256" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="diag-3" value="用户空间：systemd-analyze / journalctl -b" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="diag-bg">
+          <mxGeometry x="558" y="36" width="252" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-0" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="150" y="446" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-0" value="固件层" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="174" y="442" width="64" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-1" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="252" y="446" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-1" value="引导程序" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="276" y="442" width="78" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-2" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="368" y="446" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-2" value="内核与临时根" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="392" y="442" width="104" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-sw-3" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;rounded=0;spacing=0;" vertex="1" parent="canvas">
+          <mxGeometry x="510" y="446" width="18" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-tx-3" value="用户空间初始化与服务" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;" vertex="1" parent="canvas">
+          <mxGeometry x="534" y="442" width="160" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

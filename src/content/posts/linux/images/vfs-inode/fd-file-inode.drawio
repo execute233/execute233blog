@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="fd-file-inode" name="fd-file-inode">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="504" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="504" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="进程打开文件的三层内核对象：FD 表 → struct file → struct inode" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="832" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p-fd" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="56" width="252" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="t-fd" value="1. 进程级：FD 表" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="p-fd">
+          <mxGeometry x="12" y="8" width="228" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-fd" value="每个进程独立（/proc/&amp;lt;pid&amp;gt;/fd）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-fd">
+          <mxGeometry x="12" y="30" width="228" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="proc-a" value="&lt;b&gt;进程 A（写日志服务）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;fd 0 / 1 / 2 → 标准流&lt;br&gt;&lt;b&gt;fd 3&lt;/b&gt; → open(&amp;quot;app.log&amp;quot;)&lt;br&gt;&lt;b&gt;fd 4&lt;/b&gt; → dup(3) 复制句柄&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-fd">
+          <mxGeometry x="14" y="68" width="224" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="proc-b" value="&lt;b&gt;进程 B（日志采集 / tail）&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;fd 0 / 1 / 2 → 标准流&lt;br&gt;&lt;b&gt;fd 3&lt;/b&gt; → 独立 open(&amp;quot;app.log&amp;quot;)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-fd">
+          <mxGeometry x="14" y="236" width="224" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="p-file" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="332" y="56" width="244" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="t-file" value="2. 系统级：struct file" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#7c5d0b;fontStyle=1;" vertex="1" parent="p-file">
+          <mxGeometry x="12" y="8" width="220" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-file" value="打开文件描述（存偏移量与标志）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-file">
+          <mxGeometry x="12" y="30" width="220" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="sf-1" value="&lt;b&gt;struct file #1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;flags: O_WRONLY | O_APPEND&lt;br&gt;&lt;b&gt;offset (f_pos) = 1048576&lt;/b&gt;&lt;br&gt;引用数 = 2（fd 3 与 fd 4 共享）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="78" width="216" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="sf-2" value="&lt;b&gt;struct file #2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;flags: O_RDONLY&lt;br&gt;&lt;b&gt;offset (f_pos) = 512000&lt;/b&gt;&lt;br&gt;引用数 = 1（独立读偏移）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-file">
+          <mxGeometry x="14" y="238" width="216" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p-in" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="628" y="56" width="224" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="t-in" value="3. VFS 内存 inode" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;fontStyle=1;" vertex="1" parent="p-in">
+          <mxGeometry x="12" y="8" width="200" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s-in" value="全局唯一文件实体与块映射" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#444444;" vertex="1" parent="p-in">
+          <mxGeometry x="12" y="30" width="200" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="in-node" value="&lt;b&gt;struct inode #524290&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;磁盘元数据内存副本&lt;br&gt;&lt;b&gt;i_nlink = 1&lt;/b&gt;（目录项计数）&lt;br&gt;&lt;b&gt;i_count = 2&lt;/b&gt;（打开引用数）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-in">
+          <mxGeometry x="14" y="78" width="196" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="disk-blk" value="&lt;b&gt;Page Cache / 磁盘块&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px'&gt;ext4 / XFS 实际数据块&lt;br&gt;多进程读写共享同一页缓存&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p-in">
+          <mxGeometry x="14" y="262" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="266" y="174" as="sourcePoint" />
+            <mxPoint x="346" y="174" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-a1" value="fd 3" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;" vertex="1" parent="canvas">
+          <mxGeometry x="282" y="152" width="48" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="266" y="224" as="sourcePoint" />
+            <mxPoint x="346" y="224" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-a2" value="fd 4" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;" vertex="1" parent="canvas">
+          <mxGeometry x="282" y="202" width="48" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="266" y="349" as="sourcePoint" />
+            <mxPoint x="346" y="349" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-a3" value="fd 3" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#2c537e;" vertex="1" parent="canvas">
+          <mxGeometry x="282" y="327" width="48" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="193" as="sourcePoint" />
+            <mxPoint x="642" y="193" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="349" as="sourcePoint" />
+            <mxPoint x="642" y="244" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="602" y="349" />
+              <mxPoint x="602" y="244" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="268" as="sourcePoint" />
+            <mxPoint x="740" y="318" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note-box" value="关键规律：dup() 与 fork() 继承共享同一 struct file（共享偏移量）；两次独立 open() 创建独立 struct file（读写偏移互不干扰）。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="438" width="824" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

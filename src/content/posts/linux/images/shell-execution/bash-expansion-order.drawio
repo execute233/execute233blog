@@ -1,0 +1,171 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="bash-expansion-order" name="bash-expansion-order">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1360" pageHeight="740" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1360" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Bash 命令解析、展开顺序与命令查找优先级" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=22;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="18" width="1300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="依据 GNU Bash Reference Manual：先分词与展开，最后移除引号并定位可执行目标" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#555555;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="56" width="1300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lex" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="96" width="1300" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lex_t" value="1. 读取命令行与词法切分（Tokenization）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_lex">
+          <mxGeometry x="18" y="8" width="520" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lex_in" value="原始输入字符串&lt;br&gt;例如：ll ~/logs/{app,err}_$ENV_*.log" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lex">
+          <mxGeometry x="18" y="38" width="360" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lex_tok" value="按元字符切分为词元（Token）&lt;br&gt;识别管道 |、重定向 &amp;gt;、引号边界" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lex">
+          <mxGeometry x="438" y="38" width="370" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lex_alias" value="别名替换（Alias Expansion）&lt;br&gt;仅交互式 Shell 默认启用，发生在展开之前" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lex">
+          <mxGeometry x="868" y="38" width="412" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_lex1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="162" as="sourcePoint" />
+            <mxPoint x="468" y="162" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_lex2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="838" y="162" as="sourcePoint" />
+            <mxPoint x="898" y="162" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_exp" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="224" width="1300" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="p_exp_t" value="2. Shell 展开严格按以下阶段顺序执行（引号在最末步才剥离，因此能控制中间步骤）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_exp">
+          <mxGeometry x="18" y="10" width="960" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="① 花括号展开&lt;br&gt;{a,b} → a b&lt;br&gt;{1..3} → 1 2 3" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="18" y="44" width="380" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="② 波浪号展开&lt;br&gt;~/logs → /home/ubuntu/logs&lt;br&gt;~root → /root" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="458" y="44" width="380" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="③ 参数 / 命令 / 算术 / 进程替换（左到右扫描）&lt;br&gt;$VAR、$(cmd)、$((1+2))、&amp;lt;(cmd)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="898" y="44" width="384" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="④ 单词拆分（Word Splitting）&lt;br&gt;按 $IFS 切分未加引号的展开结果&lt;br&gt;双引号内跳过此步" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="18" y="144" width="380" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="⑤ 路径名展开（Globbing）&lt;br&gt;展开 *、?、[a-z] 匹配真实文件名&lt;br&gt;双引号内跳过此步" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="458" y="144" width="380" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="⑥ 引号移除（Quote Removal）&lt;br&gt;剥离未被转义的 &amp;#x27;、&amp;quot;、\&lt;br&gt;生成最终 argv[] 参数数组" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_exp">
+          <mxGeometry x="898" y="144" width="384" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="a_top_to_exp" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="204" as="sourcePoint" />
+            <mxPoint x="680" y="224" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_e12" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="428" y="305" as="sourcePoint" />
+            <mxPoint x="488" y="305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_e23" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="868" y="305" as="sourcePoint" />
+            <mxPoint x="928" y="305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_e34" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="342" as="sourcePoint" />
+            <mxPoint x="238" y="368" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1120" y="355" />
+              <mxPoint x="238" y="355" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_e45" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="428" y="405" as="sourcePoint" />
+            <mxPoint x="488" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_e56" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="868" y="405" as="sourcePoint" />
+            <mxPoint x="928" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_quote" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="30" y="480" width="620" height="234" as="geometry" />
+        </mxCell>
+        <mxCell id="p_quote_t" value="引号对展开的屏蔽边界（排错核心）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_quote">
+          <mxGeometry x="18" y="10" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="q_single" value="单引号 &amp;#x27; ... &amp;#x27;（强引用）&lt;br&gt;所有字符保留字面值，屏蔽变量、命令替换、拆分与 Glob" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_quote">
+          <mxGeometry x="18" y="44" width="584" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="q_double" value="双引号 &amp;quot; ... &amp;quot;（弱引用 — 变量展开首选）&lt;br&gt;允许 $VAR、$(cmd)、$((...))，屏蔽单词拆分与 Glob" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_quote">
+          <mxGeometry x="18" y="106" width="584" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="q_none" value="不加引号（高危区）&lt;br&gt;变量值若含空格或 *，会被 ④ 拆分、⑤ 展开成多参数或文件列表" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_quote">
+          <mxGeometry x="18" y="168" width="584" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lookup" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;" vertex="1" parent="canvas">
+          <mxGeometry x="680" y="480" width="650" height="234" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lookup_t" value="3. 命令查找顺序（不含 / 时；可用 type -a 核验）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#222222;fontStyle=1;" vertex="1" parent="p_lookup">
+          <mxGeometry x="18" y="10" width="600" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="1. Shell 函数&lt;br&gt;当前进程直接执行" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lookup">
+          <mxGeometry x="18" y="48" width="144" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="2. 内建命令&lt;br&gt;cd / export / echo" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lookup">
+          <mxGeometry x="178" y="48" width="144" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="3. $PATH 外部程序&lt;br&gt;优先查 hash 缓存表" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lookup">
+          <mxGeometry x="338" y="48" width="144" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="l4" value="4. 未找到&lt;br&gt;退出码 127" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lookup">
+          <mxGeometry x="498" y="48" width="134" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="a_l12" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="842" y="570" as="sourcePoint" />
+            <mxPoint x="858" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_l23" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1002" y="570" as="sourcePoint" />
+            <mxPoint x="1018" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_l34" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1162" y="570" as="sourcePoint" />
+            <mxPoint x="1178" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_note" value="若命令含斜杠（如 ./app、/usr/bin/ls）：跳过函数与 $PATH，直接由内核 execve()&lt;br&gt;强制绕过别名/函数：用 command ls 或 \ls；仅执行内建命令：用 builtin echo" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="p_lookup">
+          <mxGeometry x="18" y="152" width="614" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="a_e6_lookup" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="456" as="sourcePoint" />
+            <mxPoint x="1120" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

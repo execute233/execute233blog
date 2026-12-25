@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="user-kernel-procfs" name="user-kernel-procfs">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="880" pageHeight="494" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="880" height="494" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="运维命令怎样向内核要数据：系统调用边界与 /proc、/sys 伪文件系统" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="24" y="14" width="832" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="user-zone" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="56" width="824" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="user-lbl" value="用户空间（User Space · 非特权级，不能直接读写硬件与内核内存）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#2c537e;fontStyle=1;" vertex="1" parent="user-zone">
+          <mxGeometry x="14" y="8" width="560" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="cmd-proc" value="&lt;b&gt;文件视图类观测命令&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;ps / free / lscpu / lsblk / cat&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="user-zone">
+          <mxGeometry x="20" y="42" width="372" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="cmd-net" value="&lt;b&gt;直接系统调用 / Netlink 类命令&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;ip / ss / uname / df（statfs）&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="user-zone">
+          <mxGeometry x="432" y="42" width="372" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="系统调用边界（经 glibc 封装：open / read / uname / statfs / socket + Netlink）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="228" width="824" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kern-zone" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=16;align=center;verticalAlign=middle;spacing=6;container=1;collapsible=0;pointerEvents=0;arcSize=6;dashed=1;dashPattern=6 4;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="294" width="824" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="procfs" value="&lt;b&gt;/proc 伪文件系统&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;进程 /proc/&amp;lt;pid&amp;gt; · 内存 meminfo&lt;br&gt;CPU cpuinfo · 内核参数 /proc/sys&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="kern-zone">
+          <mxGeometry x="20" y="18" width="250" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="sysfs" value="&lt;b&gt;/sys 伪文件系统&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;设备拓扑 /sys/block、/sys/class&lt;br&gt;cgroup v2 层级 /sys/fs/cgroup&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="kern-zone">
+          <mxGeometry x="287" y="18" width="250" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="subsys" value="&lt;b&gt;内核子系统与内存数据结构&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px'&gt;调度器 · 页表与 Page Cache&lt;br&gt;VFS · 网络栈（Netlink）· 驱动&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="kern-zone">
+          <mxGeometry x="554" y="18" width="250" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="kern-lbl" value="内核空间（Kernel Space · 特权级，统一管理 CPU、内存、文件系统、网络与设备）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=14;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#3b6327;fontStyle=1;" vertex="1" parent="kern-zone">
+          <mxGeometry x="14" y="118" width="796" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="a-proc1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173" y="166" as="sourcePoint" />
+            <mxPoint x="173" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-proc" value="open / read" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=right;fontColor=#2c537e;" vertex="1" parent="canvas">
+          <mxGeometry x="90" y="194" width="78" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a-proc2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173" y="266" as="sourcePoint" />
+            <mxPoint x="173" y="312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a-sys1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="166" as="sourcePoint" />
+            <mxPoint x="440" y="228" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="340" y="202" />
+              <mxPoint x="440" y="202" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a-sys2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="266" as="sourcePoint" />
+            <mxPoint x="440" y="312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a-net1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="707" y="166" as="sourcePoint" />
+            <mxPoint x="707" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-net" value="Netlink / syscall" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=left;fontColor=#2c537e;" vertex="1" parent="canvas">
+          <mxGeometry x="714" y="194" width="110" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a-net2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="707" y="266" as="sourcePoint" />
+            <mxPoint x="707" y="312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k1" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;dashed=1;dashPattern=6 4;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="582" y="355" as="sourcePoint" />
+            <mxPoint x="565" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k2" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#555555;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;dashed=1;dashPattern=6 4;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="355" as="sourcePoint" />
+            <mxPoint x="298" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="提示：/proc 与 /sys 的内容保存在内存中，不占用磁盘空间；读取时由内核根据当前运行状态实时生成文本。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=13;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#555555;" vertex="1" parent="canvas">
+          <mxGeometry x="28" y="460" width="824" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -19,6 +19,15 @@ export const seriesList: SeriesConfig[] = [
 		section: "learning",
 		category: "计算机网络",
 	},
+	{
+		id: "linux-server",
+		slug: "linux-server",
+		title: "从一台服务器学 Linux",
+		description:
+			"从一台 Debian/Ubuntu 服务器出发，依次梳理文件系统、权限、Shell、systemd、日志、存储、网络排障、性能观测、安全与容器底层。",
+		section: "learning",
+		category: "Linux",
+	},
 ];
 
 const seriesById = new Map<string, SeriesConfig>();

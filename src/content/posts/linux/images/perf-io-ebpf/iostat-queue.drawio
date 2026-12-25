@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram id="iostat-queue" name="iostat-queue">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1260" pageHeight="740" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=15;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=none;rounded=0;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1260" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="iostat -xz 指标在块队列中的位置（为什么 NVMe 不能只看 %util）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=27;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="20" y="16" width="1220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="in" value="上层提交 I/O&lt;br&gt;r/s、w/s（IOPS）&lt;br&gt;rMB/s、wMB/s（吞吐）&lt;br&gt;rareq-sz / wareq-sz" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="165" width="290" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="sched" value="块层等待队列&lt;br&gt;merged（合并请求）&lt;br&gt;调度器排队等待" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="395" y="165" width="250" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="hw" value="多队列设备并发执行&lt;br&gt;（NVMe 可同时处理多个请求）&lt;br&gt;aqu-sz：平均在途请求数" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="705" y="165" width="275" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="done" value="I/O 完成返回&lt;br&gt;r_await / w_await&lt;br&gt;（含排队 + 设备服务时间）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="1035" y="165" width="185" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="in-sched" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#37679c;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="335" y="248" as="sourcePoint" />
+            <mxPoint x="394" y="248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sched-hw" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#8a670f;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="248" as="sourcePoint" />
+            <mxPoint x="704" y="248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hw-done" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#6f4e82;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="980" y="248" as="sourcePoint" />
+            <mxPoint x="1034" y="248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="await-box" value="r_await / w_await 覆盖整段延迟（毫秒）&lt;br&gt;排队变长或设备变慢，这里都会先抬起来" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="395" y="395" width="825" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="sched-await" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="330" as="sourcePoint" />
+            <mxPoint x="520" y="394" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="done-await" value="" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#4c7534;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1127" y="330" as="sourcePoint" />
+            <mxPoint x="1127" y="394" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="util-box" value="%util 误区：只统计「至少有 1 个请求在飞」的时间占比&lt;br&gt;单盘串行 HDD 接近 100% 通常真饱和了&lt;br&gt;多队列 NVMe 哪怕只跑了一半并发，%util 也可能顶到 100%" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="550" width="1175" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="await-util" value="真饱和看 aqu-sz + await + IOPS" style="rounded=1;html=1;strokeWidth=1.8;strokeColor=#a33c38;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#333333;labelBackgroundColor=none;" edge="1" parent="canvas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="808" y="487" as="sourcePoint" />
+            <mxPoint x="808" y="549" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="判断 NVMe 或云盘是不是真打满：把 aqu-sz、r_await / w_await 和吞吐 / IOPS 放在同一时间窗口里对照。" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontColor=#222222;fontSize=18;align=center;verticalAlign=middle;spacing=6;fillColor=none;strokeColor=none;spacing=2;align=center;fontColor=#222222;fontStyle=1;" vertex="1" parent="canvas">
+          <mxGeometry x="45" y="686" width="1175" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
